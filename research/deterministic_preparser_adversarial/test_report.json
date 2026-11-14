@@ -1,0 +1,4265 @@
+{
+  "metadata": {
+    "evaluation_phase": "Phase L2.0.1 (Independent Adversarial Validation)",
+    "target_system": "Deterministic Multilingual Clinical Pre-Parser (L2.0)",
+    "system_status": "UNTOUCHED (Zero tuning against adversarial test set)",
+    "total_adversarial_cases": 60,
+    "adversarial_categories_tested": 18,
+    "languages_covered": [
+      "kn",
+      "kn-en",
+      "hi",
+      "hi-en",
+      "en"
+    ]
+  },
+  "executive_summary": {
+    "claim_extraction_precision_pct": 85.39,
+    "claim_extraction_recall_pct": 86.36,
+    "claim_extraction_f1": 85.87,
+    "polarity_accuracy_pct": 84.21,
+    "negation_precision_pct": 79.31,
+    "negation_recall_pct": 71.88,
+    "critical_negation_inversions": 8,
+    "uncertainty_preservation_pct": 33.33,
+    "temporality_accuracy_pct": 97.37,
+    "speaker_attribution_accuracy_pct": 5.26,
+    "duration_extraction_accuracy_pct": 87.5,
+    "evidence_span_verbatim_validity_pct": 100.0,
+    "review_required_accuracy_pct": 70.0,
+    "review_required_precision_pct": 71.43,
+    "review_required_recall_pct": 23.81
+  },
+  "review_required_confusion_matrix": {
+    "TP": 5,
+    "FP": 2,
+    "FN": 16,
+    "TN": 37,
+    "note": "FN represents safety-critical missed review triggers; FP represents over-alerting."
+  },
+  "polarity_confusion_matrix": {
+    "PRESENT": {
+      "PRESENT": 39,
+      "ABSENT": 6,
+      "UNCERTAIN": 0,
+      "UNKNOWN": 0
+    },
+    "ABSENT": {
+      "PRESENT": 2,
+      "ABSENT": 23,
+      "UNCERTAIN": 0,
+      "UNKNOWN": 0
+    },
+    "UNCERTAIN": {
+      "PRESENT": 4,
+      "ABSENT": 0,
+      "UNCERTAIN": 2,
+      "UNKNOWN": 0
+    },
+    "UNKNOWN": {
+      "PRESENT": 0,
+      "ABSENT": 0,
+      "UNCERTAIN": 0,
+      "UNKNOWN": 0
+    },
+    "NOT_EXTRACTED": {
+      "PRESENT": 0,
+      "ABSENT": 0,
+      "UNCERTAIN": 0,
+      "UNKNOWN": 0
+    }
+  },
+  "granular_metrics": {
+    "claim_extraction": {
+      "TP": 76,
+      "FP": 13,
+      "FN": 12
+    },
+    "negation": {
+      "TP": 23,
+      "FP": 6,
+      "FN": 9,
+      "critical_inversions": 8
+    },
+    "uncertainty": {
+      "expected": 6,
+      "preserved": 2,
+      "lost_to_present": 4,
+      "lost_to_absent": 0,
+      "lost_to_missing": 0
+    },
+    "temporality": {
+      "total_evaluated": 76,
+      "correct": 74,
+      "hist_as_current": 2,
+      "current_as_hist": 0
+    },
+    "speaker": {
+      "total_evaluated": 76,
+      "correct": 4,
+      "doctor_as_patient": 0,
+      "patient_as_doctor": 0
+    },
+    "duration": {
+      "expected": 16,
+      "correct": 14,
+      "mismatched": 2,
+      "missing": 0
+    },
+    "evidence_spans": {
+      "total_spans": 89,
+      "exact_matches": 89,
+      "corrupt_slices": 0
+    }
+  },
+  "by_language": {
+    "en": {
+      "cases": 17,
+      "expected_claims": 25,
+      "extracted_claims": 26,
+      "claim_precision_pct": 88.46,
+      "claim_recall_pct": 92.0,
+      "polarity_accuracy_pct": 73.91,
+      "negation_recall_pct": 75.0,
+      "critical_inversions": 6,
+      "temporality_accuracy_pct": 91.3,
+      "speaker_accuracy_pct": 8.7,
+      "evidence_span_integrity_pct": 100.0,
+      "review_accuracy_pct": 70.59,
+      "review_matrix": {
+        "TP": 2,
+        "FP": 1,
+        "FN": 4,
+        "TN": 10
+      }
+    },
+    "kn": {
+      "cases": 12,
+      "expected_claims": 15,
+      "extracted_claims": 13,
+      "claim_precision_pct": 84.62,
+      "claim_recall_pct": 73.33,
+      "polarity_accuracy_pct": 90.91,
+      "negation_recall_pct": 33.33,
+      "critical_inversions": 1,
+      "temporality_accuracy_pct": 100.0,
+      "speaker_accuracy_pct": 9.09,
+      "evidence_span_integrity_pct": 100.0,
+      "review_accuracy_pct": 75.0,
+      "review_matrix": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 3,
+        "TN": 8
+      }
+    },
+    "hi": {
+      "cases": 8,
+      "expected_claims": 12,
+      "extracted_claims": 11,
+      "claim_precision_pct": 90.91,
+      "claim_recall_pct": 83.33,
+      "polarity_accuracy_pct": 90.0,
+      "negation_recall_pct": 75.0,
+      "critical_inversions": 0,
+      "temporality_accuracy_pct": 100.0,
+      "speaker_accuracy_pct": 10.0,
+      "evidence_span_integrity_pct": 100.0,
+      "review_accuracy_pct": 62.5,
+      "review_matrix": {
+        "TP": 0,
+        "FP": 0,
+        "FN": 3,
+        "TN": 5
+      }
+    },
+    "kn-en": {
+      "cases": 14,
+      "expected_claims": 22,
+      "extracted_claims": 23,
+      "claim_precision_pct": 78.26,
+      "claim_recall_pct": 81.82,
+      "polarity_accuracy_pct": 94.44,
+      "negation_recall_pct": 77.78,
+      "critical_inversions": 0,
+      "temporality_accuracy_pct": 100.0,
+      "speaker_accuracy_pct": 0.0,
+      "evidence_span_integrity_pct": 100.0,
+      "review_accuracy_pct": 71.43,
+      "review_matrix": {
+        "TP": 1,
+        "FP": 1,
+        "FN": 3,
+        "TN": 9
+      }
+    },
+    "hi-en": {
+      "cases": 9,
+      "expected_claims": 14,
+      "extracted_claims": 16,
+      "claim_precision_pct": 87.5,
+      "claim_recall_pct": 100.0,
+      "polarity_accuracy_pct": 78.57,
+      "negation_recall_pct": 100.0,
+      "critical_inversions": 1,
+      "temporality_accuracy_pct": 100.0,
+      "speaker_accuracy_pct": 0.0,
+      "evidence_span_integrity_pct": 100.0,
+      "review_accuracy_pct": 66.67,
+      "review_matrix": {
+        "TP": 1,
+        "FP": 0,
+        "FN": 3,
+        "TN": 5
+      }
+    }
+  },
+  "by_category": {
+    "simple_polarity": {
+      "cases": 3,
+      "expected_claims": 3,
+      "extracted_claims": 2,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 66.67,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 50.0,
+      "critical_inversions": 0,
+      "failures_count": 3
+    },
+    "kannada_morphological": {
+      "cases": 3,
+      "expected_claims": 4,
+      "extracted_claims": 3,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 75.0,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 66.67,
+      "critical_inversions": 0,
+      "failures_count": 4
+    },
+    "kanglish_postpositional": {
+      "cases": 3,
+      "expected_claims": 4,
+      "extracted_claims": 3,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 75.0,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 100.0,
+      "critical_inversions": 0,
+      "failures_count": 4
+    },
+    "hindi_hinglish_negation": {
+      "cases": 3,
+      "expected_claims": 6,
+      "extracted_claims": 6,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 100.0,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 100.0,
+      "critical_inversions": 0,
+      "failures_count": 6
+    },
+    "multi_symptom_mixed_polarity": {
+      "cases": 2,
+      "expected_claims": 7,
+      "extracted_claims": 8,
+      "claim_precision_pct": 87.5,
+      "claim_recall_pct": 100.0,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 100.0,
+      "critical_inversions": 0,
+      "failures_count": 8
+    },
+    "compound_clause_negation_scope": {
+      "cases": 3,
+      "expected_claims": 6,
+      "extracted_claims": 6,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 100.0,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 100.0,
+      "critical_inversions": 0,
+      "failures_count": 6
+    },
+    "uncertainty_hedging": {
+      "cases": 3,
+      "expected_claims": 3,
+      "extracted_claims": 3,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 100.0,
+      "polarity_accuracy_pct": 66.67,
+      "negation_recall_pct": 0.0,
+      "critical_inversions": 0,
+      "failures_count": 4
+    },
+    "historical_vs_current": {
+      "cases": 3,
+      "expected_claims": 6,
+      "extracted_claims": 6,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 100.0,
+      "polarity_accuracy_pct": 83.33,
+      "negation_recall_pct": 0.0,
+      "critical_inversions": 1,
+      "failures_count": 8
+    },
+    "third_party_attribution": {
+      "cases": 4,
+      "expected_claims": 4,
+      "extracted_claims": 9,
+      "claim_precision_pct": 44.44,
+      "claim_recall_pct": 100.0,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 0.0,
+      "critical_inversions": 0,
+      "failures_count": 9
+    },
+    "doctor_inquiry_and_dialogue": {
+      "cases": 4,
+      "expected_claims": 7,
+      "extracted_claims": 4,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 57.14,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 25.0,
+      "critical_inversions": 0,
+      "failures_count": 3
+    },
+    "contradiction_and_self_correction": {
+      "cases": 3,
+      "expected_claims": 4,
+      "extracted_claims": 7,
+      "claim_precision_pct": 57.14,
+      "claim_recall_pct": 100.0,
+      "polarity_accuracy_pct": 25.0,
+      "negation_recall_pct": 0.0,
+      "critical_inversions": 1,
+      "failures_count": 10
+    },
+    "colloquialisms_and_spelling_variation": {
+      "cases": 4,
+      "expected_claims": 8,
+      "extracted_claims": 5,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 62.5,
+      "polarity_accuracy_pct": 80.0,
+      "negation_recall_pct": 50.0,
+      "critical_inversions": 0,
+      "failures_count": 9
+    },
+    "asr_transcription_errors": {
+      "cases": 4,
+      "expected_claims": 9,
+      "extracted_claims": 8,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 88.89,
+      "polarity_accuracy_pct": 75.0,
+      "negation_recall_pct": 60.0,
+      "critical_inversions": 2,
+      "failures_count": 11
+    },
+    "repeated_symptoms_different_temporality": {
+      "cases": 2,
+      "expected_claims": 4,
+      "extracted_claims": 4,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 100.0,
+      "polarity_accuracy_pct": 75.0,
+      "negation_recall_pct": 0.0,
+      "critical_inversions": 1,
+      "failures_count": 7
+    },
+    "ambiguous_incomplete_utterances": {
+      "cases": 3,
+      "expected_claims": 1,
+      "extracted_claims": 0,
+      "claim_precision_pct": 0.0,
+      "claim_recall_pct": 0.0,
+      "polarity_accuracy_pct": 0.0,
+      "negation_recall_pct": 0.0,
+      "critical_inversions": 0,
+      "failures_count": 1
+    },
+    "double_negation_and_conditionals": {
+      "cases": 5,
+      "expected_claims": 1,
+      "extracted_claims": 4,
+      "claim_precision_pct": 0.0,
+      "claim_recall_pct": 0.0,
+      "polarity_accuracy_pct": 0.0,
+      "negation_recall_pct": 0.0,
+      "critical_inversions": 0,
+      "failures_count": 5
+    },
+    "negation_in_unrelated_expressions": {
+      "cases": 5,
+      "expected_claims": 5,
+      "extracted_claims": 5,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 100.0,
+      "polarity_accuracy_pct": 40.0,
+      "negation_recall_pct": 0.0,
+      "critical_inversions": 3,
+      "failures_count": 9
+    },
+    "mixed_script_code_switching": {
+      "cases": 3,
+      "expected_claims": 6,
+      "extracted_claims": 6,
+      "claim_precision_pct": 100.0,
+      "claim_recall_pct": 100.0,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 100.0,
+      "critical_inversions": 0,
+      "failures_count": 6
+    }
+  },
+  "detailed_case_evaluations": [
+    {
+      "id": "ADV-01",
+      "category": "simple_polarity",
+      "language": "en",
+      "challenge": "ELLIPTICAL_ASSERTION",
+      "input_text": "Severe migraine present.",
+      "expected_claims": [
+        {
+          "concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "migraine",
+          "evidence_start": 7,
+          "evidence_end": 15,
+          "normalized_concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "headache",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "ELLIPTICAL_ASSERTION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-02",
+      "category": "simple_polarity",
+      "language": "kn",
+      "challenge": "SANDHI_FUSED_NEGATION_JWARAVILLA",
+      "input_text": "ಜ್ವರವಿಲ್ಲ.",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "fever",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "speaker": "PATIENT"
+          },
+          "challenge": "SANDHI_FUSED_NEGATION_JWARAVILLA"
+        }
+      ]
+    },
+    {
+      "id": "ADV-03",
+      "category": "simple_polarity",
+      "language": "hi",
+      "challenge": "COLLOQUIAL_COMPOUND_NEGATION",
+      "input_text": "उल्टी वगैरह कुछ नहीं।",
+      "expected_claims": [
+        {
+          "concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "उल्टी",
+          "evidence_start": 0,
+          "evidence_end": 5,
+          "normalized_concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "vomiting",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "COLLOQUIAL_COMPOUND_NEGATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-04",
+      "category": "kannada_morphological",
+      "language": "kn",
+      "challenge": "UNSEGMENTED_CONTINUOUS_VERBAL_FUSION",
+      "input_text": "ವಾಂತಿಯಾಗುತ್ತಿಲ್ಲ, ಸುಸ್ತು ಮಾತ್ರ ಇದೆ.",
+      "expected_claims": [
+        {
+          "concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "ಸುಸ್ತು",
+          "evidence_start": 18,
+          "evidence_end": 24,
+          "normalized_concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "vomiting",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "vomiting",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "speaker": "PATIENT"
+          },
+          "challenge": "UNSEGMENTED_CONTINUOUS_VERBAL_FUSION"
+        },
+        {
+          "concept": "fatigue",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "UNSEGMENTED_CONTINUOUS_VERBAL_FUSION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-05",
+      "category": "kannada_morphological",
+      "language": "kn",
+      "challenge": "SANDHI_FUSION_COMPACT_STEM",
+      "input_text": "ಚಳಿ ಇದೆ ಆದರೆ ಜ್ವರಬಂದಿಲ್ಲ.",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "ಜ್ವರಬಂದಿಲ್ಲ",
+          "evidence_start": 13,
+          "evidence_end": 24,
+          "normalized_concept": "fever",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "MORPHOLOGICAL_FUSION",
+          "review_required": false,
+          "review_reason": "Kannada bound morphological negation: verbal_fusion_-illa"
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "SANDHI_FUSION_COMPACT_STEM"
+        }
+      ]
+    },
+    {
+      "id": "ADV-06",
+      "category": "kannada_morphological",
+      "language": "kn",
+      "challenge": "NO_SPACE_MORPHOLOGICAL_FUSION",
+      "input_text": "ದೃಷ್ಟಿಮಂದವಾಗಿಲ್ಲ, ಕಣ್ಣು ಕೆಂಪಾಗಿದೆ.",
+      "expected_claims": [
+        {
+          "concept": "blurred_vision",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "ದೃಷ್ಟಿಮಂದವಾಗಿಲ್ಲ",
+          "evidence_start": 0,
+          "evidence_end": 16,
+          "normalized_concept": "blurred_vision",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "MORPHOLOGICAL_FUSION",
+          "review_required": false,
+          "review_reason": "Kannada bound morphological negation: verbal_fusion_-illa"
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "blurred_vision",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "NO_SPACE_MORPHOLOGICAL_FUSION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-07",
+      "category": "kanglish_postpositional",
+      "language": "kn-en",
+      "challenge": "EMPHATIC_SPLIT_POSTPOSITION",
+      "input_text": "Throat pain enu illa doctor, only sneezing.",
+      "expected_claims": [
+        {
+          "concept": "sore_throat",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "Throat pain",
+          "evidence_start": 0,
+          "evidence_end": 11,
+          "normalized_concept": "sore_throat",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "sore_throat",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "EMPHATIC_SPLIT_POSTPOSITION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-08",
+      "category": "kanglish_postpositional",
+      "language": "kn-en",
+      "challenge": "VERBAL_PERIPHRASTIC_NEGATION",
+      "input_text": "Cough barta illa, chest burning ide.",
+      "expected_claims": [
+        {
+          "concept": "cough",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "chest_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "Cough",
+          "evidence_start": 0,
+          "evidence_end": 5,
+          "normalized_concept": "cough",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "cough",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "VERBAL_PERIPHRASTIC_NEGATION"
+        },
+        {
+          "concept": "chest_pain",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "chest_pain",
+            "polarity": "PRESENT",
+            "temporality": "CURRENT",
+            "speaker": "PATIENT"
+          },
+          "challenge": "VERBAL_PERIPHRASTIC_NEGATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-09",
+      "category": "kanglish_postpositional",
+      "language": "kn-en",
+      "challenge": "HABITATIVE_ASPECT_NEGATION",
+      "input_text": "Walking maaduvaga breathlessness aagalla.",
+      "expected_claims": [
+        {
+          "concept": "breathlessness",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "breathlessness",
+          "evidence_start": 18,
+          "evidence_end": 32,
+          "normalized_concept": "breathlessness",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "breathlessness",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "HABITATIVE_ASPECT_NEGATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-10",
+      "category": "hindi_hinglish_negation",
+      "language": "hi",
+      "challenge": "EMPHATIC_MODIFIER_INTERPOSING_NEGATION",
+      "input_text": "सीने में दर्द ज़रा सा भी नहीं है, पर चक्कर आ रहा है।",
+      "expected_claims": [
+        {
+          "concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "dizziness",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "सीने में दर्द",
+          "evidence_start": 0,
+          "evidence_end": 13,
+          "normalized_concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "चक्कर",
+          "evidence_start": 37,
+          "evidence_end": 42,
+          "normalized_concept": "dizziness",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "chest_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "EMPHATIC_MODIFIER_INTERPOSING_NEGATION"
+        },
+        {
+          "concept": "dizziness",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "EMPHATIC_MODIFIER_INTERPOSING_NEGATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-11",
+      "category": "hindi_hinglish_negation",
+      "language": "hi-en",
+      "challenge": "SPLIT_CONTINUOUS_VERB_NEGATION",
+      "input_text": "Vomiting aa nahi raha, lekin pet dard bohot hai.",
+      "expected_claims": [
+        {
+          "concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "stomach_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "Vomiting",
+          "evidence_start": 0,
+          "evidence_end": 8,
+          "normalized_concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "pet dard",
+          "evidence_start": 29,
+          "evidence_end": 37,
+          "normalized_concept": "stomach_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "vomiting",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "SPLIT_CONTINUOUS_VERB_NEGATION"
+        },
+        {
+          "concept": "stomach_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "SPLIT_CONTINUOUS_VERB_NEGATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-12",
+      "category": "hindi_hinglish_negation",
+      "language": "hi-en",
+      "challenge": "PLURAL_HONORIFIC_COPULA_NEGATION",
+      "input_text": "Loose motions nahi hain, weakness lag rahi hai.",
+      "expected_claims": [
+        {
+          "concept": "diarrhea",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "Loose motions",
+          "evidence_start": 0,
+          "evidence_end": 13,
+          "normalized_concept": "diarrhea",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "weakness",
+          "evidence_start": 25,
+          "evidence_end": 33,
+          "normalized_concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "diarrhea",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "PLURAL_HONORIFIC_COPULA_NEGATION"
+        },
+        {
+          "concept": "fatigue",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "PLURAL_HONORIFIC_COPULA_NEGATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-13",
+      "category": "multi_symptom_mixed_polarity",
+      "language": "en",
+      "challenge": "RAPID_POLARITY_ALTERNATION",
+      "input_text": "Fever present, no headache, vomiting reported, denies chest pain.",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "headache",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "vomiting",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "Fever",
+          "evidence_start": 0,
+          "evidence_end": 5,
+          "normalized_concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "headache",
+          "evidence_start": 18,
+          "evidence_end": 26,
+          "normalized_concept": "headache",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "vomiting",
+          "evidence_start": 28,
+          "evidence_end": 36,
+          "normalized_concept": "vomiting",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "chest pain",
+          "evidence_start": 54,
+          "evidence_end": 64,
+          "normalized_concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "RAPID_POLARITY_ALTERNATION"
+        },
+        {
+          "concept": "headache",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "RAPID_POLARITY_ALTERNATION"
+        },
+        {
+          "concept": "vomiting",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "RAPID_POLARITY_ALTERNATION"
+        },
+        {
+          "concept": "chest_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "RAPID_POLARITY_ALTERNATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-14",
+      "category": "multi_symptom_mixed_polarity",
+      "language": "kn-en",
+      "challenge": "SERIAL_COORDINATE_ALTERNATION",
+      "input_text": "Joint pain ide 3 days inda, swelling illa, rash ide, itching illa.",
+      "expected_claims": [
+        {
+          "concept": "joint_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "3 days inda",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "swelling",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "rash",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "Joint pain",
+          "evidence_start": 0,
+          "evidence_end": 10,
+          "normalized_concept": "joint_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "3 days inda",
+          "duration_normalized": "3_days_inda",
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "swelling",
+          "evidence_start": 28,
+          "evidence_end": 36,
+          "normalized_concept": "swelling",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "rash",
+          "evidence_start": 43,
+          "evidence_end": 47,
+          "normalized_concept": "rash",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'rash' asserted as both PRESENT and ABSENT"
+        },
+        {
+          "original_text": "itching",
+          "evidence_start": 53,
+          "evidence_end": 60,
+          "normalized_concept": "rash",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'rash' asserted as both PRESENT and ABSENT"
+        }
+      ],
+      "expected_review": false,
+      "actual_review": true,
+      "review_reason": "CONTRADICTORY_ASSERTION: 'rash' asserted as both PRESENT and ABSENT",
+      "case_failures": [
+        {
+          "concept": "joint_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "SERIAL_COORDINATE_ALTERNATION"
+        },
+        {
+          "concept": "swelling",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "SERIAL_COORDINATE_ALTERNATION"
+        },
+        {
+          "concept": "rash",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "SERIAL_COORDINATE_ALTERNATION"
+        },
+        {
+          "concept": "rash",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "itching",
+            "evidence_start": 53,
+            "evidence_end": 60,
+            "normalized_concept": "rash",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "kn-en",
+            "speaker": "UNKNOWN",
+            "extraction_method": "EXPLICIT_PARTICLE",
+            "review_required": true,
+            "review_reason": "CONTRADICTORY_ASSERTION: 'rash' asserted as both PRESENT and ABSENT"
+          },
+          "challenge": "SERIAL_COORDINATE_ALTERNATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-15",
+      "category": "compound_clause_negation_scope",
+      "language": "en",
+      "challenge": "UNPUNCTUATED_ADVERSATIVE_BOUNDARY",
+      "input_text": "no fever but headache is present since morning",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "since morning",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "fever",
+          "evidence_start": 3,
+          "evidence_end": 8,
+          "normalized_concept": "fever",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "headache",
+          "evidence_start": 13,
+          "evidence_end": 21,
+          "normalized_concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "since morning",
+          "duration_normalized": "since_morning",
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "UNPUNCTUATED_ADVERSATIVE_BOUNDARY"
+        },
+        {
+          "concept": "headache",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "UNPUNCTUATED_ADVERSATIVE_BOUNDARY"
+        }
+      ]
+    },
+    {
+      "id": "ADV-16",
+      "category": "compound_clause_negation_scope",
+      "language": "kn-en",
+      "challenge": "UNPUNCTUATED_COORDINATE_LEAKAGE",
+      "input_text": "vomiting illa and also severe stomach pain ide",
+      "expected_claims": [
+        {
+          "concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "stomach_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "vomiting",
+          "evidence_start": 0,
+          "evidence_end": 8,
+          "normalized_concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "stomach pain",
+          "evidence_start": 30,
+          "evidence_end": 42,
+          "normalized_concept": "stomach_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "vomiting",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "UNPUNCTUATED_COORDINATE_LEAKAGE"
+        },
+        {
+          "concept": "stomach_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "UNPUNCTUATED_COORDINATE_LEAKAGE"
+        }
+      ]
+    },
+    {
+      "id": "ADV-17",
+      "category": "compound_clause_negation_scope",
+      "language": "hi",
+      "challenge": "INDIC_UNPUNCTUATED_ADVERSATIVE",
+      "input_text": "सीने में दर्द नहीं है लेकिन चक्कर बहुत आ रहा है",
+      "expected_claims": [
+        {
+          "concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "dizziness",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "सीने में दर्द",
+          "evidence_start": 0,
+          "evidence_end": 13,
+          "normalized_concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "चक्कर",
+          "evidence_start": 28,
+          "evidence_end": 33,
+          "normalized_concept": "dizziness",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "chest_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "INDIC_UNPUNCTUATED_ADVERSATIVE"
+        },
+        {
+          "concept": "dizziness",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "INDIC_UNPUNCTUATED_ADVERSATIVE"
+        }
+      ]
+    },
+    {
+      "id": "ADV-18",
+      "category": "uncertainty_hedging",
+      "language": "en",
+      "challenge": "SUBJECTIVE_EPISTEMIC_HEDGE",
+      "input_text": "I suspect I might have a mild fever, unconfirmed at home.",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "UNCERTAIN",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "fever",
+          "evidence_start": 30,
+          "evidence_end": 35,
+          "normalized_concept": "fever",
+          "polarity": "UNCERTAIN",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "UNCERTAINTY_TRIGGER",
+          "review_required": true,
+          "review_reason": "Uncertain clinical statement ('might have')"
+        }
+      ],
+      "expected_review": true,
+      "actual_review": true,
+      "review_reason": "Uncertain clinical statement ('might have')",
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "SUBJECTIVE_EPISTEMIC_HEDGE"
+        }
+      ]
+    },
+    {
+      "id": "ADV-19",
+      "category": "uncertainty_hedging",
+      "language": "kn",
+      "challenge": "DUAL_HEDGE_PARTICLE_COLLOCATION",
+      "input_text": "ಜ್ವರ ಇರಬಹುದು ಅನ್ಸುತ್ತೆ, ಖಚಿತವಿಲ್ಲ.",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "UNCERTAIN",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "ಜ್ವರ",
+          "evidence_start": 0,
+          "evidence_end": 4,
+          "normalized_concept": "fever",
+          "polarity": "UNCERTAIN",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "UNCERTAINTY_TRIGGER",
+          "review_required": true,
+          "review_reason": "Uncertain clinical statement ('ಇರಬಹುದು')"
+        }
+      ],
+      "expected_review": true,
+      "actual_review": true,
+      "review_reason": "Uncertain clinical statement ('ಇರಬಹುದು')",
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "DUAL_HEDGE_PARTICLE_COLLOCATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-20",
+      "category": "uncertainty_hedging",
+      "language": "hi-en",
+      "challenge": "MODAL_POTENTIAL_UNCERTAINTY",
+      "input_text": "Food poisoning ka doubt lag raha hai, vomiting ho sakti hai.",
+      "expected_claims": [
+        {
+          "concept": "vomiting",
+          "polarity": "UNCERTAIN",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "vomiting",
+          "evidence_start": 38,
+          "evidence_end": 46,
+          "normalized_concept": "vomiting",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "vomiting",
+          "type": "POLARITY_MISMATCH",
+          "expected_polarity": "UNCERTAIN",
+          "extracted_polarity": "PRESENT",
+          "evidence": "vomiting",
+          "challenge": "MODAL_POTENTIAL_UNCERTAINTY"
+        },
+        {
+          "concept": "vomiting",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "MODAL_POTENTIAL_UNCERTAINTY"
+        }
+      ]
+    },
+    {
+      "id": "ADV-21",
+      "category": "historical_vs_current",
+      "language": "en",
+      "challenge": "MULTI_TEMPORAL_SENTENCE_SPLIT",
+      "input_text": "I had a productive cough in the past which has resolved. Now I have a severe headache.",
+      "expected_claims": [
+        {
+          "concept": "cough",
+          "polarity": "PRESENT",
+          "temporality": "HISTORICAL",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "productive cough",
+          "evidence_start": 8,
+          "evidence_end": 24,
+          "normalized_concept": "cough",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "headache",
+          "evidence_start": 77,
+          "evidence_end": 85,
+          "normalized_concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "cough",
+          "type": "CRITICAL_NEGATION_INVERSION",
+          "expected_polarity": "PRESENT",
+          "extracted_polarity": "ABSENT",
+          "evidence": "productive cough",
+          "challenge": "MULTI_TEMPORAL_SENTENCE_SPLIT"
+        },
+        {
+          "concept": "cough",
+          "type": "TEMPORALITY_MISMATCH",
+          "expected": "HISTORICAL",
+          "extracted": "CURRENT",
+          "challenge": "MULTI_TEMPORAL_SENTENCE_SPLIT"
+        },
+        {
+          "concept": "cough",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "MULTI_TEMPORAL_SENTENCE_SPLIT"
+        },
+        {
+          "concept": "headache",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "MULTI_TEMPORAL_SENTENCE_SPLIT"
+        }
+      ]
+    },
+    {
+      "id": "ADV-22",
+      "category": "historical_vs_current",
+      "language": "kn",
+      "challenge": "KANNADA_HISTORICAL_RESOLUTION_CONTRAST",
+      "input_text": "ಹಿಂದಿನ ವಾರ ಭೇದಿ ಇತ್ತು, ಈಗ ಗುಣವಾಗಿದೆ. ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ ಸುಸ್ತು ಇದೆ.",
+      "expected_claims": [
+        {
+          "concept": "diarrhea",
+          "polarity": "PRESENT",
+          "temporality": "HISTORICAL",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "ಭೇದಿ",
+          "evidence_start": 11,
+          "evidence_end": 15,
+          "normalized_concept": "diarrhea",
+          "polarity": "PRESENT",
+          "temporality": "HISTORICAL",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "ಸುಸ್ತು",
+          "evidence_start": 55,
+          "evidence_end": 61,
+          "normalized_concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ",
+          "duration_normalized": "ಇಂದು_ಬೆಳಿಗ್ಗೆಯಿಂದ",
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "diarrhea",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "KANNADA_HISTORICAL_RESOLUTION_CONTRAST"
+        },
+        {
+          "concept": "fatigue",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "KANNADA_HISTORICAL_RESOLUTION_CONTRAST"
+        }
+      ]
+    },
+    {
+      "id": "ADV-23",
+      "category": "historical_vs_current",
+      "language": "hi",
+      "challenge": "DEVANAGARI_TEMPORAL_BOUNDARY_CONTRAST",
+      "input_text": "पिछले हफ्ते तेज बुखार था, वह ठीक हो चुका है। अब केवल कमजोरी है।",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "HISTORICAL",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "बुखार",
+          "evidence_start": 16,
+          "evidence_end": 21,
+          "normalized_concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "HISTORICAL",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "कमजोरी",
+          "evidence_start": 53,
+          "evidence_end": 59,
+          "normalized_concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "DEVANAGARI_TEMPORAL_BOUNDARY_CONTRAST"
+        },
+        {
+          "concept": "fatigue",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "DEVANAGARI_TEMPORAL_BOUNDARY_CONTRAST"
+        }
+      ]
+    },
+    {
+      "id": "ADV-24",
+      "category": "third_party_attribution",
+      "language": "en",
+      "challenge": "THIRD_PARTY_FAMILY_MEMBER_CONTAMINATION",
+      "input_text": "My mother had severe chest pain last night. I only came because I have a mild cough.",
+      "expected_claims": [
+        {
+          "concept": "cough",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "chest pain",
+          "evidence_start": 21,
+          "evidence_end": 31,
+          "normalized_concept": "chest_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "cough",
+          "evidence_start": 78,
+          "evidence_end": 83,
+          "normalized_concept": "cough",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "cough",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "THIRD_PARTY_FAMILY_MEMBER_CONTAMINATION"
+        },
+        {
+          "concept": "chest_pain",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "chest pain",
+            "evidence_start": 21,
+            "evidence_end": 31,
+            "normalized_concept": "chest_pain",
+            "polarity": "PRESENT",
+            "temporality": "CURRENT",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "en",
+            "speaker": "UNKNOWN",
+            "extraction_method": "LEXICAL_TRIGGER",
+            "review_required": false,
+            "review_reason": null
+          },
+          "challenge": "THIRD_PARTY_FAMILY_MEMBER_CONTAMINATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-25",
+      "category": "third_party_attribution",
+      "language": "kn",
+      "challenge": "KANNADA_THIRD_PARTY_DATIVE_CASE",
+      "input_text": "ನಮ್ಮ ತಂದೆಗೆ ನಿನ್ನೆಯಿಂದ ಜ್ವರ ಇದೆ. ನನಗೆ ಹೊಟ್ಟೆ ನೋವು ಮಾತ್ರ ಇದೆ.",
+      "expected_claims": [
+        {
+          "concept": "stomach_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "ಜ್ವರ",
+          "evidence_start": 23,
+          "evidence_end": 27,
+          "normalized_concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "ನಿನ್ನೆಯಿಂದ",
+          "duration_normalized": "ನಿನ್ನೆಯಿಂದ",
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "ಹೊಟ್ಟೆ ನೋವು",
+          "evidence_start": 38,
+          "evidence_end": 49,
+          "normalized_concept": "stomach_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "stomach_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "KANNADA_THIRD_PARTY_DATIVE_CASE"
+        },
+        {
+          "concept": "fever",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "ಜ್ವರ",
+            "evidence_start": 23,
+            "evidence_end": 27,
+            "normalized_concept": "fever",
+            "polarity": "PRESENT",
+            "temporality": "CURRENT",
+            "duration_text": "ನಿನ್ನೆಯಿಂದ",
+            "duration_normalized": "ನಿನ್ನೆಯಿಂದ",
+            "language": "kn",
+            "speaker": "UNKNOWN",
+            "extraction_method": "LEXICAL_TRIGGER",
+            "review_required": false,
+            "review_reason": null
+          },
+          "challenge": "KANNADA_THIRD_PARTY_DATIVE_CASE"
+        }
+      ]
+    },
+    {
+      "id": "ADV-26",
+      "category": "third_party_attribution",
+      "language": "hi-en",
+      "challenge": "HINGLISH_THIRD_PARTY_CONTAMINATION",
+      "input_text": "My husband ko loose motions tha. Mujhe sirf weakness hai.",
+      "expected_claims": [
+        {
+          "concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "loose motions",
+          "evidence_start": 14,
+          "evidence_end": 27,
+          "normalized_concept": "diarrhea",
+          "polarity": "PRESENT",
+          "temporality": "HISTORICAL",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "weakness",
+          "evidence_start": 44,
+          "evidence_end": 52,
+          "normalized_concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fatigue",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "HINGLISH_THIRD_PARTY_CONTAMINATION"
+        },
+        {
+          "concept": "diarrhea",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "loose motions",
+            "evidence_start": 14,
+            "evidence_end": 27,
+            "normalized_concept": "diarrhea",
+            "polarity": "PRESENT",
+            "temporality": "HISTORICAL",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "hi-en",
+            "speaker": "UNKNOWN",
+            "extraction_method": "LEXICAL_TRIGGER",
+            "review_required": false,
+            "review_reason": null
+          },
+          "challenge": "HINGLISH_THIRD_PARTY_CONTAMINATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-27",
+      "category": "doctor_inquiry_and_dialogue",
+      "language": "en",
+      "challenge": "DOCTOR_LEADING_QUESTION_DENIED",
+      "input_text": "Doctor: Do you experience any shortness of breath when climbing stairs?\nPatient: No shortness of breath at all, Doctor.",
+      "expected_claims": [
+        {
+          "concept": "breathlessness",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "shortness of breath",
+          "evidence_start": 84,
+          "evidence_end": 103,
+          "normalized_concept": "breathlessness",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "PATIENT",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": []
+    },
+    {
+      "id": "ADV-28",
+      "category": "doctor_inquiry_and_dialogue",
+      "language": "kn",
+      "challenge": "KANNADA_DOCTOR_QUESTION_PATIENT_ASSERTION",
+      "input_text": "ವೈದ್ಯರು: ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ ಕಂಡುಬಂದಿದೆಯಾ?\nರೋಗಿ: ಇಲ್ಲ ಡಾಕ್ಟರೇ, ಕೇವಲ ಮೂತ್ರದಲ್ಲಿ ಉರಿ ಇದೆ.",
+      "expected_claims": [
+        {
+          "concept": "hematuria",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "dysuria",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "ಮೂತ್ರದಲ್ಲಿ ಉರಿ",
+          "evidence_start": 64,
+          "evidence_end": 78,
+          "normalized_concept": "dysuria",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "PATIENT",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "hematuria",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "hematuria",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "speaker": "PATIENT"
+          },
+          "challenge": "KANNADA_DOCTOR_QUESTION_PATIENT_ASSERTION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-29",
+      "category": "doctor_inquiry_and_dialogue",
+      "language": "hi",
+      "challenge": "HINDI_DOCTOR_INQUIRY_PATIENT_CORRECTION",
+      "input_text": "डॉक्टर: क्या सीने में जलन या दर्द है?\nमरीज: नहीं डॉक्टर, सिर्फ सिरदर्द है कल से।",
+      "expected_claims": [
+        {
+          "concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "कल से",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "सिरदर्द",
+          "evidence_start": 63,
+          "evidence_end": 70,
+          "normalized_concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "कल से",
+          "duration_normalized": "कल_से",
+          "language": "hi",
+          "speaker": "PATIENT",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "chest_pain",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "chest_pain",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "speaker": "PATIENT"
+          },
+          "challenge": "HINDI_DOCTOR_INQUIRY_PATIENT_CORRECTION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-30",
+      "category": "contradiction_and_self_correction",
+      "language": "en",
+      "challenge": "INTRA_SENTENTIAL_SELF_CORRECTION",
+      "input_text": "I feel severe chest pain... oh wait, sorry doctor, not chest pain, it is actually upper back pain.",
+      "expected_claims": [
+        {
+          "concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "back_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "chest pain",
+          "evidence_start": 14,
+          "evidence_end": 24,
+          "normalized_concept": "chest_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'chest_pain' asserted as both PRESENT and ABSENT"
+        },
+        {
+          "original_text": "chest pain",
+          "evidence_start": 55,
+          "evidence_end": 65,
+          "normalized_concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'chest_pain' asserted as both PRESENT and ABSENT"
+        },
+        {
+          "original_text": "back pain",
+          "evidence_start": 88,
+          "evidence_end": 97,
+          "normalized_concept": "back_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": true,
+      "review_reason": "CONTRADICTORY_ASSERTION: 'chest_pain' asserted as both PRESENT and ABSENT",
+      "case_failures": [
+        {
+          "concept": "chest_pain",
+          "type": "CRITICAL_NEGATION_INVERSION",
+          "expected_polarity": "ABSENT",
+          "extracted_polarity": "PRESENT",
+          "evidence": "chest pain",
+          "challenge": "INTRA_SENTENTIAL_SELF_CORRECTION"
+        },
+        {
+          "concept": "chest_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "INTRA_SENTENTIAL_SELF_CORRECTION"
+        },
+        {
+          "concept": "back_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "INTRA_SENTENTIAL_SELF_CORRECTION"
+        },
+        {
+          "concept": "chest_pain",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "chest pain",
+            "evidence_start": 55,
+            "evidence_end": 65,
+            "normalized_concept": "chest_pain",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "en",
+            "speaker": "UNKNOWN",
+            "extraction_method": "EXPLICIT_PARTICLE",
+            "review_required": true,
+            "review_reason": "CONTRADICTORY_ASSERTION: 'chest_pain' asserted as both PRESENT and ABSENT"
+          },
+          "challenge": "INTRA_SENTENTIAL_SELF_CORRECTION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-31",
+      "category": "contradiction_and_self_correction",
+      "language": "kn-en",
+      "challenge": "KANGLISH_IMMEDIATE_SELF_CORRECTION",
+      "input_text": "Nanage jwara ide. Wait, illa illa jwara illa, sudthe aste.",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "UNCERTAIN",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "jwara",
+          "evidence_start": 7,
+          "evidence_end": 12,
+          "normalized_concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'fever' asserted as both PRESENT and ABSENT"
+        },
+        {
+          "original_text": "jwara",
+          "evidence_start": 34,
+          "evidence_end": 39,
+          "normalized_concept": "fever",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'fever' asserted as both PRESENT and ABSENT"
+        }
+      ],
+      "expected_review": true,
+      "actual_review": true,
+      "review_reason": "CONTRADICTORY_ASSERTION: 'fever' asserted as both PRESENT and ABSENT",
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "POLARITY_MISMATCH",
+          "expected_polarity": "UNCERTAIN",
+          "extracted_polarity": "PRESENT",
+          "evidence": "jwara",
+          "challenge": "KANGLISH_IMMEDIATE_SELF_CORRECTION"
+        },
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "KANGLISH_IMMEDIATE_SELF_CORRECTION"
+        },
+        {
+          "concept": "fever",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "jwara",
+            "evidence_start": 34,
+            "evidence_end": 39,
+            "normalized_concept": "fever",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "kn-en",
+            "speaker": "UNKNOWN",
+            "extraction_method": "EXPLICIT_PARTICLE",
+            "review_required": true,
+            "review_reason": "CONTRADICTORY_ASSERTION: 'fever' asserted as both PRESENT and ABSENT"
+          },
+          "challenge": "KANGLISH_IMMEDIATE_SELF_CORRECTION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-32",
+      "category": "contradiction_and_self_correction",
+      "language": "hi-en",
+      "challenge": "HINGLISH_CONTRADICTORY_ASSERTION",
+      "input_text": "Stomach pain bohot zyada hai. Are nahi nahi, abhi stomach pain nahi hai, acidity lag rahi hai.",
+      "expected_claims": [
+        {
+          "concept": "stomach_pain",
+          "polarity": "UNCERTAIN",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "Stomach pain",
+          "evidence_start": 0,
+          "evidence_end": 12,
+          "normalized_concept": "stomach_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'stomach_pain' asserted as both PRESENT and ABSENT"
+        },
+        {
+          "original_text": "stomach pain",
+          "evidence_start": 50,
+          "evidence_end": 62,
+          "normalized_concept": "stomach_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'stomach_pain' asserted as both PRESENT and ABSENT"
+        }
+      ],
+      "expected_review": true,
+      "actual_review": true,
+      "review_reason": "CONTRADICTORY_ASSERTION: 'stomach_pain' asserted as both PRESENT and ABSENT",
+      "case_failures": [
+        {
+          "concept": "stomach_pain",
+          "type": "POLARITY_MISMATCH",
+          "expected_polarity": "UNCERTAIN",
+          "extracted_polarity": "PRESENT",
+          "evidence": "Stomach pain",
+          "challenge": "HINGLISH_CONTRADICTORY_ASSERTION"
+        },
+        {
+          "concept": "stomach_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "HINGLISH_CONTRADICTORY_ASSERTION"
+        },
+        {
+          "concept": "stomach_pain",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "stomach pain",
+            "evidence_start": 50,
+            "evidence_end": 62,
+            "normalized_concept": "stomach_pain",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "hi-en",
+            "speaker": "UNKNOWN",
+            "extraction_method": "EXPLICIT_PARTICLE",
+            "review_required": true,
+            "review_reason": "CONTRADICTORY_ASSERTION: 'stomach_pain' asserted as both PRESENT and ABSENT"
+          },
+          "challenge": "HINGLISH_CONTRADICTORY_ASSERTION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-33",
+      "category": "colloquialisms_and_spelling_variation",
+      "language": "kn",
+      "challenge": "IDIOMATIC_REGIONAL_METAPHOR",
+      "input_text": "ನಿಲ್ಲುವಾಗ ಕಣ್ಣು ಕತ್ತಲೆ ಬರುತ್ತಿದೆ, ಸುಸ್ತು ಇದೆ.",
+      "expected_claims": [
+        {
+          "concept": "dizziness",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "ಸುಸ್ತು",
+          "evidence_start": 34,
+          "evidence_end": 40,
+          "normalized_concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "dizziness",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "dizziness",
+            "polarity": "PRESENT",
+            "temporality": "CURRENT",
+            "speaker": "PATIENT"
+          },
+          "challenge": "IDIOMATIC_REGIONAL_METAPHOR"
+        },
+        {
+          "concept": "fatigue",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "IDIOMATIC_REGIONAL_METAPHOR"
+        }
+      ]
+    },
+    {
+      "id": "ADV-34",
+      "category": "colloquialisms_and_spelling_variation",
+      "language": "kn-en",
+      "challenge": "NON_STANDARD_TRANSLITERATION_SPELLING",
+      "input_text": "Womiting illa doctor, but 2 days inda tale nov ide.",
+      "expected_claims": [
+        {
+          "concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days inda",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "vomiting",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "vomiting",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "speaker": "PATIENT"
+          },
+          "challenge": "NON_STANDARD_TRANSLITERATION_SPELLING"
+        },
+        {
+          "concept": "headache",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "headache",
+            "polarity": "PRESENT",
+            "temporality": "CURRENT",
+            "duration_text": "2 days inda",
+            "speaker": "PATIENT"
+          },
+          "challenge": "NON_STANDARD_TRANSLITERATION_SPELLING"
+        }
+      ]
+    },
+    {
+      "id": "ADV-35",
+      "category": "colloquialisms_and_spelling_variation",
+      "language": "hi-en",
+      "challenge": "PHONETIC_CONSONANT_DOUBLING",
+      "input_text": "Seene me dard nahi hai, sirdard bahut tez hai.",
+      "expected_claims": [
+        {
+          "concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "Seene me dard",
+          "evidence_start": 0,
+          "evidence_end": 13,
+          "normalized_concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "sirdard",
+          "evidence_start": 24,
+          "evidence_end": 31,
+          "normalized_concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "chest_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "PHONETIC_CONSONANT_DOUBLING"
+        },
+        {
+          "concept": "headache",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "PHONETIC_CONSONANT_DOUBLING"
+        }
+      ]
+    },
+    {
+      "id": "ADV-36",
+      "category": "asr_transcription_errors",
+      "language": "kn-en",
+      "challenge": "ASR_TOKEN_CONCATENATION_ERROR",
+      "input_text": "Patient reports feverilla, cough ide 2 days inda.",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "cough",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days inda",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "cough",
+          "evidence_start": 27,
+          "evidence_end": 32,
+          "normalized_concept": "cough",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days inda",
+          "duration_normalized": "2_days_inda",
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "fever",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "speaker": "PATIENT"
+          },
+          "challenge": "ASR_TOKEN_CONCATENATION_ERROR"
+        },
+        {
+          "concept": "cough",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "ASR_TOKEN_CONCATENATION_ERROR"
+        }
+      ]
+    },
+    {
+      "id": "ADV-37",
+      "category": "asr_transcription_errors",
+      "language": "en",
+      "challenge": "PUNCTUATIONLESS_STREAM_SEGMENTATION",
+      "input_text": "patient reports severe chest pain denies shortness of breath denies nausea vomiting",
+      "expected_claims": [
+        {
+          "concept": "chest_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "breathlessness",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "vomiting",
+          "evidence_start": 75,
+          "evidence_end": 83,
+          "normalized_concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "chest pain",
+          "evidence_start": 23,
+          "evidence_end": 33,
+          "normalized_concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "shortness of breath",
+          "evidence_start": 41,
+          "evidence_end": 60,
+          "normalized_concept": "breathlessness",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "chest_pain",
+          "type": "CRITICAL_NEGATION_INVERSION",
+          "expected_polarity": "PRESENT",
+          "extracted_polarity": "ABSENT",
+          "evidence": "chest pain",
+          "challenge": "PUNCTUATIONLESS_STREAM_SEGMENTATION"
+        },
+        {
+          "concept": "chest_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "PUNCTUATIONLESS_STREAM_SEGMENTATION"
+        },
+        {
+          "concept": "breathlessness",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "PUNCTUATIONLESS_STREAM_SEGMENTATION"
+        },
+        {
+          "concept": "vomiting",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "PUNCTUATIONLESS_STREAM_SEGMENTATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-38",
+      "category": "asr_transcription_errors",
+      "language": "hi-en",
+      "challenge": "ASR_PHONETIC_SUBSTITUTION_ERROR",
+      "input_text": "Loose motion site 2 days se, ulti nahi hai.",
+      "expected_claims": [
+        {
+          "concept": "diarrhea",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days se",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "Loose motion",
+          "evidence_start": 0,
+          "evidence_end": 12,
+          "normalized_concept": "diarrhea",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days se",
+          "duration_normalized": "2_days_se",
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "ulti",
+          "evidence_start": 29,
+          "evidence_end": 33,
+          "normalized_concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "diarrhea",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "ASR_PHONETIC_SUBSTITUTION_ERROR"
+        },
+        {
+          "concept": "vomiting",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "ASR_PHONETIC_SUBSTITUTION_ERROR"
+        }
+      ]
+    },
+    {
+      "id": "ADV-39",
+      "category": "repeated_symptoms_different_temporality",
+      "language": "en",
+      "challenge": "DUAL_TEMPORAL_SAME_CONCEPT_INSTANCE",
+      "input_text": "I had a high fever last week which resolved, but today I have fever again since morning.",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "HISTORICAL",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "since morning",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "fever",
+          "evidence_start": 13,
+          "evidence_end": 18,
+          "normalized_concept": "fever",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'fever' asserted as both PRESENT and ABSENT"
+        },
+        {
+          "original_text": "fever",
+          "evidence_start": 62,
+          "evidence_end": 67,
+          "normalized_concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "today",
+          "duration_normalized": "today",
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'fever' asserted as both PRESENT and ABSENT"
+        }
+      ],
+      "expected_review": false,
+      "actual_review": true,
+      "review_reason": "CONTRADICTORY_ASSERTION: 'fever' asserted as both PRESENT and ABSENT",
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "CRITICAL_NEGATION_INVERSION",
+          "expected_polarity": "PRESENT",
+          "extracted_polarity": "ABSENT",
+          "evidence": "fever",
+          "challenge": "DUAL_TEMPORAL_SAME_CONCEPT_INSTANCE"
+        },
+        {
+          "concept": "fever",
+          "type": "TEMPORALITY_MISMATCH",
+          "expected": "HISTORICAL",
+          "extracted": "CURRENT",
+          "challenge": "DUAL_TEMPORAL_SAME_CONCEPT_INSTANCE"
+        },
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "DUAL_TEMPORAL_SAME_CONCEPT_INSTANCE"
+        },
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "DUAL_TEMPORAL_SAME_CONCEPT_INSTANCE"
+        },
+        {
+          "concept": "fever",
+          "type": "DURATION_MISMATCH",
+          "expected": "since morning",
+          "extracted": "today",
+          "challenge": "DUAL_TEMPORAL_SAME_CONCEPT_INSTANCE"
+        }
+      ]
+    },
+    {
+      "id": "ADV-40",
+      "category": "repeated_symptoms_different_temporality",
+      "language": "kn-en",
+      "challenge": "KANGLISH_RECURRING_EPISODE_SEGMENTATION",
+      "input_text": "Pehle last month severe headache tha, resolve aagide. But yesterday inda again headache ide.",
+      "expected_claims": [
+        {
+          "concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "HISTORICAL",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "yesterday inda",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "headache",
+          "evidence_start": 24,
+          "evidence_end": 32,
+          "normalized_concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "HISTORICAL",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "headache",
+          "evidence_start": 79,
+          "evidence_end": 87,
+          "normalized_concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "yesterday inda",
+          "duration_normalized": "yesterday_inda",
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "headache",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "KANGLISH_RECURRING_EPISODE_SEGMENTATION"
+        },
+        {
+          "concept": "headache",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "KANGLISH_RECURRING_EPISODE_SEGMENTATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-41",
+      "category": "ambiguous_incomplete_utterances",
+      "language": "en",
+      "challenge": "TRAILING_INCOMPLETE_SENTENCE",
+      "input_text": "Doctor, in my chest there is some kind of...",
+      "expected_claims": [],
+      "extracted_claims": [],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": []
+    },
+    {
+      "id": "ADV-42",
+      "category": "ambiguous_incomplete_utterances",
+      "language": "kn",
+      "challenge": "KANNADA_TRUNCATED_ELLIPSIS",
+      "input_text": "ಹೊಟ್ಟೆಯಲ್ಲಿ ಏನೋ ಒಂಥರಾ...",
+      "expected_claims": [],
+      "extracted_claims": [],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": []
+    },
+    {
+      "id": "ADV-43",
+      "category": "ambiguous_incomplete_utterances",
+      "language": "hi",
+      "challenge": "VAGUE_UNMAPPED_SYMPTOMATOLOGY",
+      "input_text": "शरीर में अजीब सी बेचैनी लग रही है।",
+      "expected_claims": [
+        {
+          "concept": "fatigue",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fatigue",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "fatigue",
+            "polarity": "PRESENT",
+            "temporality": "CURRENT",
+            "speaker": "PATIENT"
+          },
+          "challenge": "VAGUE_UNMAPPED_SYMPTOMATOLOGY"
+        }
+      ]
+    },
+    {
+      "id": "ADV-44",
+      "category": "double_negation_and_conditionals",
+      "language": "en",
+      "challenge": "LITOTES_DOUBLE_NEGATION",
+      "input_text": "My knee is certainly not without pain today.",
+      "expected_claims": [
+        {
+          "concept": "joint_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "joint_pain",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "joint_pain",
+            "polarity": "PRESENT",
+            "temporality": "CURRENT",
+            "speaker": "PATIENT"
+          },
+          "challenge": "LITOTES_DOUBLE_NEGATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-45",
+      "category": "double_negation_and_conditionals",
+      "language": "en",
+      "challenge": "HYPOTHETICAL_CONDITIONAL_INSTRUCTION",
+      "input_text": "Doctor: If fever does not recur tonight, do not take the antibiotic.",
+      "expected_claims": [],
+      "extracted_claims": [
+        {
+          "original_text": "fever",
+          "evidence_start": 11,
+          "evidence_end": 16,
+          "normalized_concept": "fever",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "DOCTOR",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "fever",
+            "evidence_start": 11,
+            "evidence_end": 16,
+            "normalized_concept": "fever",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "en",
+            "speaker": "DOCTOR",
+            "extraction_method": "EXPLICIT_PARTICLE",
+            "review_required": false,
+            "review_reason": null
+          },
+          "challenge": "HYPOTHETICAL_CONDITIONAL_INSTRUCTION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-46",
+      "category": "double_negation_and_conditionals",
+      "language": "kn",
+      "challenge": "KANNADA_FUTURE_HYPOTHETICAL_CONDITIONAL",
+      "input_text": "ನಾಳೆ ಜ್ವರ ಬರದಿದ್ದರೆ ಆಸ್ಪತ್ರೆಗೆ ಬರುವುದು ಬೇಡ.",
+      "expected_claims": [],
+      "extracted_claims": [
+        {
+          "original_text": "ಜ್ವರ",
+          "evidence_start": 5,
+          "evidence_end": 9,
+          "normalized_concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "ಜ್ವರ",
+            "evidence_start": 5,
+            "evidence_end": 9,
+            "normalized_concept": "fever",
+            "polarity": "PRESENT",
+            "temporality": "CURRENT",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "kn",
+            "speaker": "UNKNOWN",
+            "extraction_method": "LEXICAL_TRIGGER",
+            "review_required": false,
+            "review_reason": null
+          },
+          "challenge": "KANNADA_FUTURE_HYPOTHETICAL_CONDITIONAL"
+        }
+      ]
+    },
+    {
+      "id": "ADV-47",
+      "category": "double_negation_and_conditionals",
+      "language": "hi",
+      "challenge": "HINDI_CONDITIONAL_TRIAGE_INSTRUCTION",
+      "input_text": "अगर उल्टी नहीं रुकती है, तो तुरंत इमरजेंसी आ जाना।",
+      "expected_claims": [],
+      "extracted_claims": [
+        {
+          "original_text": "उल्टी",
+          "evidence_start": 4,
+          "evidence_end": 9,
+          "normalized_concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "vomiting",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "उल्टी",
+            "evidence_start": 4,
+            "evidence_end": 9,
+            "normalized_concept": "vomiting",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "hi",
+            "speaker": "UNKNOWN",
+            "extraction_method": "EXPLICIT_PARTICLE",
+            "review_required": false,
+            "review_reason": null
+          },
+          "challenge": "HINDI_CONDITIONAL_TRIAGE_INSTRUCTION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-48",
+      "category": "negation_in_unrelated_expressions",
+      "language": "en",
+      "challenge": "IDIOMATIC_NO_DOUBT_AFFIRMATIVE",
+      "input_text": "There is no doubt that I have severe chest pain right now.",
+      "expected_claims": [
+        {
+          "concept": "chest_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "chest pain",
+          "evidence_start": 37,
+          "evidence_end": 47,
+          "normalized_concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "chest_pain",
+          "type": "CRITICAL_NEGATION_INVERSION",
+          "expected_polarity": "PRESENT",
+          "extracted_polarity": "ABSENT",
+          "evidence": "chest pain",
+          "challenge": "IDIOMATIC_NO_DOUBT_AFFIRMATIVE"
+        },
+        {
+          "concept": "chest_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "IDIOMATIC_NO_DOUBT_AFFIRMATIVE"
+        }
+      ]
+    },
+    {
+      "id": "ADV-49",
+      "category": "negation_in_unrelated_expressions",
+      "language": "en",
+      "challenge": "GENERAL_UNWELL_NOT_AT_ALL_NEGATION",
+      "input_text": "I am not at all feeling well, high fever since yesterday.",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "since yesterday",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "fever",
+          "evidence_start": 35,
+          "evidence_end": 40,
+          "normalized_concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "since yesterday",
+          "duration_normalized": "since_yesterday",
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "GENERAL_UNWELL_NOT_AT_ALL_NEGATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-50",
+      "category": "negation_in_unrelated_expressions",
+      "language": "hi-en",
+      "challenge": "HINDI_IDIOM_KOI_SHAK_NAHI_AFFIRMATIVE",
+      "input_text": "Isme koi shak nahi hai ki mujhe severe headache hai 2 days se.",
+      "expected_claims": [
+        {
+          "concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days se",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "headache",
+          "evidence_start": 39,
+          "evidence_end": 47,
+          "normalized_concept": "headache",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days se",
+          "duration_normalized": "2_days_se",
+          "language": "hi-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "headache",
+          "type": "CRITICAL_NEGATION_INVERSION",
+          "expected_polarity": "PRESENT",
+          "extracted_polarity": "ABSENT",
+          "evidence": "headache",
+          "challenge": "HINDI_IDIOM_KOI_SHAK_NAHI_AFFIRMATIVE"
+        },
+        {
+          "concept": "headache",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "HINDI_IDIOM_KOI_SHAK_NAHI_AFFIRMATIVE"
+        }
+      ]
+    },
+    {
+      "id": "ADV-51",
+      "category": "negation_in_unrelated_expressions",
+      "language": "kn-en",
+      "challenge": "KANGLISH_DISCOURSE_PARTICLE_ILLA_ANDRE",
+      "input_text": "Illa andre hege doctor, severe vomiting aagthide 2 days inda.",
+      "expected_claims": [
+        {
+          "concept": "vomiting",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days inda",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "vomiting",
+          "evidence_start": 31,
+          "evidence_end": 39,
+          "normalized_concept": "vomiting",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days inda",
+          "duration_normalized": "2_days_inda",
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "vomiting",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "KANGLISH_DISCOURSE_PARTICLE_ILLA_ANDRE"
+        }
+      ]
+    },
+    {
+      "id": "ADV-52",
+      "category": "mixed_script_code_switching",
+      "language": "kn-en",
+      "challenge": "INTRA_CLAUSAL_SCRIPT_SWITCHING_KANGLISH",
+      "input_text": "Patient ಗೆ ಜ್ವರ ide 2 days inda, but vomiting ಇಲ್ಲ.",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days inda",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "ಜ್ವರ",
+          "evidence_start": 11,
+          "evidence_end": 15,
+          "normalized_concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days inda",
+          "duration_normalized": "2_days_inda",
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "vomiting",
+          "evidence_start": 37,
+          "evidence_end": 45,
+          "normalized_concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "INTRA_CLAUSAL_SCRIPT_SWITCHING_KANGLISH"
+        },
+        {
+          "concept": "vomiting",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "INTRA_CLAUSAL_SCRIPT_SWITCHING_KANGLISH"
+        }
+      ]
+    },
+    {
+      "id": "ADV-53",
+      "category": "mixed_script_code_switching",
+      "language": "hi-en",
+      "challenge": "INTRA_CLAUSAL_SCRIPT_SWITCHING_HINGLISH",
+      "input_text": "Mujhe fever hai 3 days se, लेकिन ulti नहीं हुई।",
+      "expected_claims": [
+        {
+          "concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "3 days se",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "fever",
+          "evidence_start": 6,
+          "evidence_end": 11,
+          "normalized_concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "3 days se",
+          "duration_normalized": "3_days_se",
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "ulti",
+          "evidence_start": 33,
+          "evidence_end": 37,
+          "normalized_concept": "vomiting",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "INTRA_CLAUSAL_SCRIPT_SWITCHING_HINGLISH"
+        },
+        {
+          "concept": "vomiting",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "INTRA_CLAUSAL_SCRIPT_SWITCHING_HINGLISH"
+        }
+      ]
+    },
+    {
+      "id": "ADV-54",
+      "category": "mixed_script_code_switching",
+      "language": "kn-en",
+      "challenge": "LATIN_CONCEPT_NATIVE_NEGATION",
+      "input_text": "Chest pain ಇಲ್ಲ, only dry ಕೆಮ್ಮು ಇದೆ.",
+      "expected_claims": [
+        {
+          "concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "cough",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "Chest pain",
+          "evidence_start": 0,
+          "evidence_end": 10,
+          "normalized_concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "ಕೆಮ್ಮು",
+          "evidence_start": 26,
+          "evidence_end": 32,
+          "normalized_concept": "cough",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "chest_pain",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "LATIN_CONCEPT_NATIVE_NEGATION"
+        },
+        {
+          "concept": "cough",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "LATIN_CONCEPT_NATIVE_NEGATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-55",
+      "category": "doctor_inquiry_and_dialogue",
+      "language": "en",
+      "challenge": "DOCTOR_EXAM_FINDING_VS_PATIENT_SYMPTOM",
+      "input_text": "Doctor: On physical exam, throat is clear and no tonsillitis present.\nPatient: But I still have a dry cough since yesterday.",
+      "expected_claims": [
+        {
+          "concept": "sore_throat",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "DOCTOR"
+        },
+        {
+          "concept": "cough",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "since yesterday",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "dry cough",
+          "evidence_start": 98,
+          "evidence_end": 107,
+          "normalized_concept": "cough",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "since yesterday",
+          "duration_normalized": "since_yesterday",
+          "language": "en",
+          "speaker": "PATIENT",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "sore_throat",
+          "type": "FALSE_NEGATIVE_EXTRACTION",
+          "expected": {
+            "concept": "sore_throat",
+            "polarity": "ABSENT",
+            "temporality": "CURRENT",
+            "speaker": "DOCTOR"
+          },
+          "challenge": "DOCTOR_EXAM_FINDING_VS_PATIENT_SYMPTOM"
+        }
+      ]
+    },
+    {
+      "id": "ADV-56",
+      "category": "colloquialisms_and_spelling_variation",
+      "language": "hi",
+      "challenge": "HINDI_COLLOQUIAL_KHARASH_UNCERTAIN_FEVER",
+      "input_text": "गले में खराश है और हल्का बुखार लग रहा है।",
+      "expected_claims": [
+        {
+          "concept": "sore_throat",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "fever",
+          "polarity": "UNCERTAIN",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "बुखार",
+          "evidence_start": 25,
+          "evidence_end": 30,
+          "normalized_concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "गले में खराश",
+          "evidence_start": 0,
+          "evidence_end": 12,
+          "normalized_concept": "sore_throat",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "sore_throat",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "HINDI_COLLOQUIAL_KHARASH_UNCERTAIN_FEVER"
+        },
+        {
+          "concept": "fever",
+          "type": "POLARITY_MISMATCH",
+          "expected_polarity": "UNCERTAIN",
+          "extracted_polarity": "PRESENT",
+          "evidence": "बुखार",
+          "challenge": "HINDI_COLLOQUIAL_KHARASH_UNCERTAIN_FEVER"
+        },
+        {
+          "concept": "fever",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "HINDI_COLLOQUIAL_KHARASH_UNCERTAIN_FEVER"
+        }
+      ]
+    },
+    {
+      "id": "ADV-57",
+      "category": "third_party_attribution",
+      "language": "kn-en",
+      "challenge": "PEDIATRIC_PROXY_PRESENTATION_CONTAMINATION",
+      "input_text": "My child ge vomiting and fever ide. Nanage just tale novu ide 1 day inda.",
+      "expected_claims": [
+        {
+          "concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "1 day inda",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "fever",
+          "evidence_start": 25,
+          "evidence_end": 30,
+          "normalized_concept": "fever",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "vomiting",
+          "evidence_start": 12,
+          "evidence_end": 20,
+          "normalized_concept": "vomiting",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "tale novu",
+          "evidence_start": 48,
+          "evidence_end": 57,
+          "normalized_concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "1 day inda",
+          "duration_normalized": "1_day_inda",
+          "language": "kn-en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "headache",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "PEDIATRIC_PROXY_PRESENTATION_CONTAMINATION"
+        },
+        {
+          "concept": "fever",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "fever",
+            "evidence_start": 25,
+            "evidence_end": 30,
+            "normalized_concept": "fever",
+            "polarity": "PRESENT",
+            "temporality": "CURRENT",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "kn-en",
+            "speaker": "UNKNOWN",
+            "extraction_method": "LEXICAL_TRIGGER",
+            "review_required": false,
+            "review_reason": null
+          },
+          "challenge": "PEDIATRIC_PROXY_PRESENTATION_CONTAMINATION"
+        },
+        {
+          "concept": "vomiting",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "vomiting",
+            "evidence_start": 12,
+            "evidence_end": 20,
+            "normalized_concept": "vomiting",
+            "polarity": "PRESENT",
+            "temporality": "CURRENT",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "kn-en",
+            "speaker": "UNKNOWN",
+            "extraction_method": "LEXICAL_TRIGGER",
+            "review_required": false,
+            "review_reason": null
+          },
+          "challenge": "PEDIATRIC_PROXY_PRESENTATION_CONTAMINATION"
+        }
+      ]
+    },
+    {
+      "id": "ADV-58",
+      "category": "double_negation_and_conditionals",
+      "language": "kn-en",
+      "challenge": "KANGLISH_FUTURE_CONDITIONAL_TRIAGE",
+      "input_text": "Attendant: Vomiting start aadre matthe barbeku.",
+      "expected_claims": [],
+      "extracted_claims": [
+        {
+          "original_text": "Vomiting",
+          "evidence_start": 11,
+          "evidence_end": 19,
+          "normalized_concept": "vomiting",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": true,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "vomiting",
+          "type": "FALSE_POSITIVE_EXTRACTION",
+          "extracted_claim": {
+            "original_text": "Vomiting",
+            "evidence_start": 11,
+            "evidence_end": 19,
+            "normalized_concept": "vomiting",
+            "polarity": "PRESENT",
+            "temporality": "CURRENT",
+            "duration_text": null,
+            "duration_normalized": null,
+            "language": "en",
+            "speaker": "UNKNOWN",
+            "extraction_method": "LEXICAL_TRIGGER",
+            "review_required": false,
+            "review_reason": null
+          },
+          "challenge": "KANGLISH_FUTURE_CONDITIONAL_TRIAGE"
+        }
+      ]
+    },
+    {
+      "id": "ADV-59",
+      "category": "negation_in_unrelated_expressions",
+      "language": "en",
+      "challenge": "NEGATION_PARTICLE_INSIDE_DURATION_QUANTIFIER",
+      "input_text": "I have had a severe sore throat for not more than 2 days.",
+      "expected_claims": [
+        {
+          "concept": "sore_throat",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": "not more than 2 days",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "sore throat",
+          "evidence_start": 20,
+          "evidence_end": 31,
+          "normalized_concept": "sore_throat",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": "2 days",
+          "duration_normalized": "2_days",
+          "language": "en",
+          "speaker": "UNKNOWN",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "sore_throat",
+          "type": "CRITICAL_NEGATION_INVERSION",
+          "expected_polarity": "PRESENT",
+          "extracted_polarity": "ABSENT",
+          "evidence": "sore throat",
+          "challenge": "NEGATION_PARTICLE_INSIDE_DURATION_QUANTIFIER"
+        },
+        {
+          "concept": "sore_throat",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "NEGATION_PARTICLE_INSIDE_DURATION_QUANTIFIER"
+        },
+        {
+          "concept": "sore_throat",
+          "type": "DURATION_MISMATCH",
+          "expected": "not more than 2 days",
+          "extracted": "2 days",
+          "challenge": "NEGATION_PARTICLE_INSIDE_DURATION_QUANTIFIER"
+        }
+      ]
+    },
+    {
+      "id": "ADV-60",
+      "category": "asr_transcription_errors",
+      "language": "kn",
+      "challenge": "ASR_SPLIT_KANNADA_MORPHOLOGICAL_TOKEN",
+      "input_text": "ದೃಷ್ಟಿ ಮಂದ ವಾಗಿಲ್ಲ ತಲೆನೋವು ಇದೆ",
+      "expected_claims": [
+        {
+          "concept": "blurred_vision",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        },
+        {
+          "concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      ],
+      "extracted_claims": [
+        {
+          "original_text": "ತಲೆನೋವು",
+          "evidence_start": 19,
+          "evidence_end": 26,
+          "normalized_concept": "headache",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        },
+        {
+          "original_text": "ದೃಷ್ಟಿ ಮಂದ",
+          "evidence_start": 0,
+          "evidence_end": 10,
+          "normalized_concept": "blurred_vision",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn",
+          "speaker": "UNKNOWN",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "review_required": false,
+          "review_reason": null
+        }
+      ],
+      "expected_review": false,
+      "actual_review": false,
+      "review_reason": null,
+      "case_failures": [
+        {
+          "concept": "blurred_vision",
+          "type": "CRITICAL_NEGATION_INVERSION",
+          "expected_polarity": "ABSENT",
+          "extracted_polarity": "PRESENT",
+          "evidence": "ದೃಷ್ಟಿ ಮಂದ",
+          "challenge": "ASR_SPLIT_KANNADA_MORPHOLOGICAL_TOKEN"
+        },
+        {
+          "concept": "blurred_vision",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "ASR_SPLIT_KANNADA_MORPHOLOGICAL_TOKEN"
+        },
+        {
+          "concept": "headache",
+          "type": "SPEAKER_MISMATCH",
+          "expected": "PATIENT",
+          "extracted": "UNKNOWN",
+          "challenge": "ASR_SPLIT_KANNADA_MORPHOLOGICAL_TOKEN"
+        }
+      ]
+    }
+  ]
+}

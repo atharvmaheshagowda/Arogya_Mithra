@@ -12,6 +12,7 @@ from app.models.patient_medication import PatientMedication
 from app.models.vital_sign import VitalSign
 from app.schemas.clinical_note import (
     ClinicalNoteStatus,
+    ExtractionExecutionStatus,
     NoteReviewRequest,
     SOAPGenerateRequest,
     SOAPPayload,
@@ -310,9 +311,43 @@ class SOAPNoteService:
         prefix = request.encounter_id or request.patient_id or "GEN"
         note_id = f"NOTE-{prefix}-{uuid.uuid4().hex[:6].upper()}"
 
-        confidence_text = (
-            "Deterministic rule-based draft extraction. Requires licensed physician verification before clinical sign-off."
-        )
+        meta = soap_payload.extraction_metadata
+        if meta and meta.execution_status == ExtractionExecutionStatus.DETERMINISTIC_ONLY:
+            confidence_text = (
+                f"[WARNING: AI Model Offline/Degraded - Fallback to Deterministic Extractions Active] "
+                f"Model '{meta.model_id}' failed: {meta.fallback_reason or 'Unavailable'}. "
+                "Output generated strictly via deterministic rule engine. "
+                "Requires licensed physician verification before clinical sign-off."
+            )
+            unextracted.append(f"AI candidate extraction unavailable: {meta.fallback_reason or 'Model offline'}")
+            if meta.review_required and meta.review_reasons:
+                for r in meta.review_reasons:
+                    if r not in unextracted:
+                        unextracted.append(f"Review flag: {r}")
+        elif meta and meta.execution_status == ExtractionExecutionStatus.MODEL_ASSISTED:
+            if meta.review_required:
+                reasons_str = "; ".join(meta.review_reasons) if meta.review_reasons else "Safety review triggered"
+                confidence_text = (
+                    f"[ATTENTION: Clinician Review Required] Model-assisted extraction using '{meta.model_id}' completed with safety flags: "
+                    f"{reasons_str}. Requires licensed physician verification before clinical sign-off."
+                )
+                for r in meta.review_reasons:
+                    if r not in unextracted:
+                        unextracted.append(f"Review flag: {r}")
+            else:
+                confidence_text = (
+                    f"Model-assisted extraction verified using local model '{meta.model_id}'. "
+                    "Candidates reconciled against deterministic safety rules. "
+                    "Unverified clinical aid. Requires licensed physician verification before clinical sign-off."
+                )
+        elif meta and meta.execution_status == ExtractionExecutionStatus.MOCK:
+            confidence_text = (
+                "Deterministic rule-based draft extraction. Requires licensed physician verification before clinical sign-off."
+            )
+        else:
+            confidence_text = (
+                "Deterministic rule-based draft extraction. Requires licensed physician verification before clinical sign-off."
+            )
         if request.language_code.lower() in ["kn", "hi"]:
             confidence_text += (
                 f" Note: Language code tagged as '{request.language_code}' (Latin-script/transliteration). "
@@ -353,6 +388,29 @@ class SOAPNoteService:
         db.commit()
         db.refresh(draft_note)
         return draft_note
+
+    def list_notes(
+        self,
+        db: Session,
+        skip: int = 0,
+        limit: int = 20,
+        patient_identifier: Optional[str] = None,
+        status_filter: Optional[str] = None,
+    ) -> List[ClinicalSOAPNote]:
+        stmt = select(ClinicalSOAPNote)
+        if patient_identifier:
+            stmt = stmt.where(ClinicalSOAPNote.patient_identifier == patient_identifier)
+        if status_filter:
+            valid_statuses = {s.value for s in ClinicalNoteStatus}
+            if status_filter not in valid_statuses:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Invalid status filter '{status_filter}'. Must be one of: {', '.join(sorted(valid_statuses))}",
+                )
+            stmt = stmt.where(ClinicalSOAPNote.status == status_filter)
+        
+        stmt = stmt.order_by(ClinicalSOAPNote.created_at.desc()).offset(skip).limit(limit)
+        return list(db.execute(stmt).scalars().all())
 
     def get_by_note_id(self, db: Session, note_id: str) -> ClinicalSOAPNote:
         note = db.execute(
@@ -399,7 +457,7 @@ class SOAPNoteService:
         # Require edited_soap payload if reviewed_with_edits
         if review_req.action == ClinicalNoteStatus.REVIEWED_WITH_EDITS and not review_req.edited_soap:
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail="Action 'reviewed_with_edits' requires an 'edited_soap' payload containing the modified sections.",
             )
 

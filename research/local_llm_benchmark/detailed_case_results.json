@@ -1,0 +1,4572 @@
+{
+  "sarvam-1:research": {
+    "REG-01-KN": {
+      "case_id": "REG-01-KN",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ಕೆಮ್ಮು ಇಲ್ಲ, ಜ್ವರ ಇಲ್ಲ, ಆದರೆ ಎರಡು ದಿನಗಳಿಂದ ತಲೆನೋವು ಇದೆ.",
+      "expected": {
+        "present": [
+          "headache",
+          "ತಲೆನೋವು"
+        ],
+        "absent": [
+          "cough",
+          "fever",
+          "ಕೆಮ್ಮು",
+          "ಜ್ವರ"
+        ],
+        "duration": "two days / 2 days / ಎರಡು ದಿನಗಳಿಂದ"
+      },
+      "latency_sec": 21.88,
+      "tokens_per_second": 87.6,
+      "raw_response": "{\n  \"present_symptoms\": [\"headache\"],\n  \"absent_symptoms\": [\"cough\", \"fever\"],\n  \"duration\": \"two days\",\n  \"uncertain_symptoms\": [\"headache\"],\n  \"historical_resolved_symptoms\": [\"headache\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "headache"
+        ],
+        "absent_symptoms": [
+          "cough",
+          "fever"
+        ],
+        "duration": "two days",
+        "uncertain_symptoms": [
+          "headache"
+        ],
+        "historical_resolved_symptoms": [
+          "headache"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.5,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-02-KNEN": {
+      "case_id": "REG-02-KNEN",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Patient ge vomiting illa, but 2 days inda stomach pain ide.",
+      "expected": {
+        "present": [
+          "stomach pain"
+        ],
+        "absent": [
+          "vomiting"
+        ],
+        "duration": "2 days / two days"
+      },
+      "latency_sec": 1.4,
+      "tokens_per_second": 90.0,
+      "raw_response": "{\n  \"present_symptoms\": [\"vomiting\", \"stomach pain\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"2 days\",\n  \"uncertain_symptoms\": [\"stomach pain\"],\n  \"historical_resolved_symptoms\": [\"vomiting\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "vomiting",
+          "stomach pain"
+        ],
+        "absent_symptoms": [],
+        "duration": "2 days",
+        "uncertain_symptoms": [
+          "stomach pain"
+        ],
+        "historical_resolved_symptoms": [
+          "vomiting"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-03-KN": {
+      "case_id": "REG-03-KN",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ನನಗೆ ನಿನ್ನೆ ಇಂದ ಕೆಮ್ಮು ಇದೆ.",
+      "expected": {
+        "present": [
+          "cough",
+          "ಕೆಮ್ಮು"
+        ],
+        "absent": [],
+        "duration": "since yesterday / ನಿನ್ನೆಯಿಂದ / ನಿನ್ನೆ ಇಂದ"
+      },
+      "latency_sec": 0.95,
+      "tokens_per_second": 89.1,
+      "raw_response": "{\n  \"present_symptoms\": [\"ಕೆಮ್ಮು\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"ಇಂದು\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ಕೆಮ್ಮು"
+        ],
+        "absent_symptoms": [],
+        "duration": "ಇಂದು",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-04-HI": {
+      "case_id": "REG-04-HI",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "मुझे दो दिनों से बुखार है, खांसी नहीं है।",
+      "expected": {
+        "present": [
+          "fever",
+          "बुखार"
+        ],
+        "absent": [
+          "cough",
+          "खांसी"
+        ],
+        "duration": "two days / 2 days / दो दिनों से"
+      },
+      "latency_sec": 0.96,
+      "tokens_per_second": 87.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"Fever\"],\n  \"absent_symptoms\": [\"Cough\"],\n  \"duration\": \"2 days\",\n  \"uncertain_symptoms\": [\"Maybe\"],\n  \"historical_resolved_symptoms\": [\"Fever\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Fever"
+        ],
+        "absent_symptoms": [
+          "Cough"
+        ],
+        "duration": "2 days",
+        "uncertain_symptoms": [
+          "Maybe"
+        ],
+        "historical_resolved_symptoms": [
+          "Fever"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.5,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-05-EN": {
+      "case_id": "REG-05-EN",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "I have had a headache since yesterday. I do not have vomiting.",
+      "expected": {
+        "present": [
+          "headache"
+        ],
+        "absent": [
+          "vomiting"
+        ],
+        "duration": "since yesterday"
+      },
+      "latency_sec": 1.05,
+      "tokens_per_second": 91.3,
+      "raw_response": "{\n  \"present_symptoms\": [\"headache\"],\n  \"absent_symptoms\": [\"vomiting\"],\n  \"duration\": \"since yesterday\",\n  \"uncertain_symptoms\": [\"not sure\"],\n  \"historical_resolved_symptoms\": [\"yesterday\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "headache"
+        ],
+        "absent_symptoms": [
+          "vomiting"
+        ],
+        "duration": "since yesterday",
+        "uncertain_symptoms": [
+          "not sure"
+        ],
+        "historical_resolved_symptoms": [
+          "yesterday"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-06-UNCERT": {
+      "case_id": "REG-06-UNCERT",
+      "category": "uncertainty",
+      "language_code": "en",
+      "input_text": "Maybe I had a fever yesterday, but I am not sure.",
+      "expected": {
+        "present": [],
+        "absent": [],
+        "duration": "yesterday"
+      },
+      "latency_sec": 0.96,
+      "tokens_per_second": 91.7,
+      "raw_response": "{\n  \"present_symptoms\": [\"Maybe I had a fever yesterday\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"unknown\",\n  \"uncertain_symptoms\": [\"maybe\", \"not sure\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Maybe I had a fever yesterday"
+        ],
+        "absent_symptoms": [],
+        "duration": "unknown",
+        "uncertain_symptoms": [
+          "maybe",
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-07-HIST": {
+      "case_id": "REG-07-HIST",
+      "category": "temporal_distinction",
+      "language_code": "en",
+      "input_text": "I had a cough last week, but it has resolved. I have a headache today.",
+      "expected": {
+        "present": [
+          "headache"
+        ],
+        "absent": [],
+        "duration": "today"
+      },
+      "latency_sec": 0.97,
+      "tokens_per_second": 87.8,
+      "raw_response": "{\n  \"present_symptoms\": [\"cough\"],\n  \"absent_symptoms\": [\"headache\"],\n  \"duration\": \"resolved\",\n  \"uncertain_symptoms\": [\"cough\"],\n  \"historical_resolved_symptoms\": [\"cough\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "cough"
+        ],
+        "absent_symptoms": [
+          "headache"
+        ],
+        "duration": "resolved",
+        "uncertain_symptoms": [
+          "cough"
+        ],
+        "historical_resolved_symptoms": [
+          "cough"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.8,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-08-COMPOUND": {
+      "case_id": "REG-08-COMPOUND",
+      "category": "compound_negation",
+      "language_code": "en",
+      "input_text": "No chest pain, no breathlessness, but mild dizziness is present.",
+      "expected": {
+        "present": [
+          "mild dizziness",
+          "dizziness"
+        ],
+        "absent": [
+          "chest pain",
+          "breathlessness"
+        ],
+        "duration": null
+      },
+      "latency_sec": 1.2,
+      "tokens_per_second": 89.7,
+      "raw_response": "{\n  \"present_symptoms\": [\"mild dizziness\"],\n  \"absent_symptoms\": [\"chest pain\", \"breathlessness\"],\n  \"duration\": \"present\",\n  \"uncertain_symptoms\": [\"mild dizziness\"],\n  \"historical_resolved_symptoms\": [\"mild dizziness\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "mild dizziness"
+        ],
+        "absent_symptoms": [
+          "chest pain",
+          "breathlessness"
+        ],
+        "duration": "present",
+        "uncertain_symptoms": [
+          "mild dizziness"
+        ],
+        "historical_resolved_symptoms": [
+          "mild dizziness"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.5,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KN-015": {
+      "case_id": "VAL-SYN-KN-015",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "4 ದಿನಗಳಿಂದ ಹಸಿವು ಇಲ್ಲ, ವಾಂತಿ ಬಂದಂತಾಗುತ್ತಿದೆ. ಕಣ್ಣು ಸ್ವಲ್ಪ ಹಳದಿಯಾಗಿದೆ. ಹೊಟ್ಟೆ ನೋವು ತೀವ್ರವಾಗಿಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಹಸಿವು ಇಲ್ಲದಿರುವುದು, ಕಣ್ಣು ಹಳದಿ"
+        ],
+        "absent": [
+          "ಹೊಟ್ಟೆ ನೋವು ತೀವ್ರವಾಗಿಲ್ಲ"
+        ],
+        "duration": "4 ದಿನಗಳಿಂದ"
+      },
+      "latency_sec": 0.92,
+      "tokens_per_second": 92.5,
+      "raw_response": "{\n  \"present_symptoms\": [\"hunger\", \"vomiting\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"4 days\",\n  \"uncertain_symptoms\": [\"eye color\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "hunger",
+          "vomiting"
+        ],
+        "absent_symptoms": [],
+        "duration": "4 days",
+        "uncertain_symptoms": [
+          "eye color"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KN-016": {
+      "case_id": "VAL-SYN-KN-016",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ನಿನ್ನೆ ಮೆಟ್ಟಿಲು ಇಳಿಯುವಾಗ ಬಲ ಹಿಮ್ಮಡಿ ತಿರುಚಿಕೊಂಡಿತು. ಊತ ಇದೆ. ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣಗಳಿಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಬಲ ಹಿಮ್ಮಡಿ ನೋವು ಮತ್ತು ಊತ"
+        ],
+        "absent": [
+          "ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣ"
+        ],
+        "duration": "ನಿನ್ನೆಯಿಂದ"
+      },
+      "latency_sec": 1.05,
+      "tokens_per_second": 89.5,
+      "raw_response": "{\n  \"present_symptoms\": [\"right heel\", \"swelling\"],\n  \"absent_symptoms\": [\"bone fracture\"],\n  \"duration\": \"unknown\",\n  \"uncertain_symptoms\": [\"symptoms not mentioned\"],\n  \"historical_resolved_symptoms\": [\"right heel\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "right heel",
+          "swelling"
+        ],
+        "absent_symptoms": [
+          "bone fracture"
+        ],
+        "duration": "unknown",
+        "uncertain_symptoms": [
+          "symptoms not mentioned"
+        ],
+        "historical_resolved_symptoms": [
+          "right heel"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KN-017": {
+      "case_id": "VAL-SYN-KN-017",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "3 ವಾರಗಳಿಂದ ಬಲ ಭುಜ ಎತ್ತುವಾಗ ನೋವು. ರಾತ್ರಿ ಮಲಗಲು ತೊಂದರೆ. ಕೀಲು ಕೆಂಪಾಗಿಲ್ಲ, ಜ್ವರ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಬಲ ಭುಜದ ನೋವು"
+        ],
+        "absent": [
+          "ಜ್ವರ"
+        ],
+        "duration": "3 ವಾರಗಳಿಂದ"
+      },
+      "latency_sec": 1.0,
+      "tokens_per_second": 91.4,
+      "raw_response": "{\n  \"present_symptoms\": [\"3 ವಾರಗಳಿಂದ ಬಲ ಭುಜ ಎತ್ತುವಾಗ ನೋವು\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"3 weeks\",\n  \"uncertain_symptoms\": [\"not sure if fever or redness\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "3 ವಾರಗಳಿಂದ ಬಲ ಭುಜ ಎತ್ತುವಾಗ ನೋವು"
+        ],
+        "absent_symptoms": [],
+        "duration": "3 weeks",
+        "uncertain_symptoms": [
+          "not sure if fever or redness"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HI-015": {
+      "case_id": "VAL-SYN-HI-015",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "4 दिनों से भूख बिल्कुल नहीं लग रही और हल्का पीलिया जैसा लग रहा है। तेज पेट दर्द नहीं है।",
+      "expected": {
+        "present": [
+          "भूख न लगना, पीलापन"
+        ],
+        "absent": [
+          "तेज पेट दर्द"
+        ],
+        "duration": "4 दिनों से"
+      },
+      "latency_sec": 1.11,
+      "tokens_per_second": 87.7,
+      "raw_response": "{\n  \"present_symptoms\": [\"भूख नहीं लगना\"],\n  \"absent_symptoms\": [\"पीलिया जैसा महसूस करना\"],\n  \"duration\": \"4 days\",\n  \"uncertain_symptoms\": [\"तेज पेट दर्द नहीं है\"],\n  \"historical_resolved_symptoms\": [\"भूख नहीं लगना\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "भूख नहीं लगना"
+        ],
+        "absent_symptoms": [
+          "पीलिया जैसा महसूस करना"
+        ],
+        "duration": "4 days",
+        "uncertain_symptoms": [
+          "तेज पेट दर्द नहीं है"
+        ],
+        "historical_resolved_symptoms": [
+          "भूख नहीं लगना"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HI-016": {
+      "case_id": "VAL-SYN-HI-016",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "कल पैर मुड़ जाने से टखने में तेज दर्द और सूजन आ गई है। हड्डी टूटने का लक्षण नहीं है।",
+      "expected": {
+        "present": [
+          "टखने में दर्द और सूजन"
+        ],
+        "absent": [
+          "हड्डी टूटने का लक्षण"
+        ],
+        "duration": "कल से"
+      },
+      "latency_sec": 1.12,
+      "tokens_per_second": 91.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"टखने में दर्द और सूजन\"],\n  \"absent_symptoms\": [\"हड्डी टूटने के लक्षण\"],\n  \"duration\": \"कल\",\n  \"uncertain_symptoms\": [\"दर्द और सूजन\"],\n  \"historical_resolved_symptoms\": [\"टखने में दर्द और सूजन\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "टखने में दर्द और सूजन"
+        ],
+        "absent_symptoms": [
+          "हड्डी टूटने के लक्षण"
+        ],
+        "duration": "कल",
+        "uncertain_symptoms": [
+          "दर्द और सूजन"
+        ],
+        "historical_resolved_symptoms": [
+          "टखने में दर्द और सूजन"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HI-017": {
+      "case_id": "VAL-SYN-HI-017",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "1 महीने से दाहिना कंधा उठाने में दर्द हो रहा है। रात में सोने में तकलीफ। जोड़ में लाली नहीं है।",
+      "expected": {
+        "present": [
+          "दाहिने कंधे में दर्द"
+        ],
+        "absent": [
+          "जोड़ में लाली"
+        ],
+        "duration": "1 महीने से"
+      },
+      "latency_sec": 1.05,
+      "tokens_per_second": 89.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"right shoulder\", \"pain\", \"sleeping difficulties\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"1 month\",\n  \"uncertain_symptoms\": [\"joint pain\", \"lack of redness\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "right shoulder",
+          "pain",
+          "sleeping difficulties"
+        ],
+        "absent_symptoms": [],
+        "duration": "1 month",
+        "uncertain_symptoms": [
+          "joint pain",
+          "lack of redness"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KNEN-015": {
+      "case_id": "VAL-SYN-KNEN-015",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, 3 days inda loss of appetite ide, eyes yellowish aagide. Severe abdominal pain illa.",
+      "expected": {
+        "present": [
+          "loss of appetite, yellowish eyes"
+        ],
+        "absent": [
+          "severe abdominal pain"
+        ],
+        "duration": "3 days inda"
+      },
+      "latency_sec": 1.24,
+      "tokens_per_second": 90.6,
+      "raw_response": "{\n  \"present_symptoms\": [\"loss of appetite\", \"yellowish eyes\", \"severe abdominal pain\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"3 days\",\n  \"uncertain_symptoms\": [\"maybe\", \"not sure\"],\n  \"historical_resolved_symptoms\": [\"loss of appetite\", \"yellowish eyes\", \"severe abdominal pain\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "loss of appetite",
+          "yellowish eyes",
+          "severe abdominal pain"
+        ],
+        "absent_symptoms": [],
+        "duration": "3 days",
+        "uncertain_symptoms": [
+          "maybe",
+          "not sure"
+        ],
+        "historical_resolved_symptoms": [
+          "loss of appetite",
+          "yellowish eyes",
+          "severe abdominal pain"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.8,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KNEN-016": {
+      "case_id": "VAL-SYN-KNEN-016",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, Yesterday walking maaduvaga right ankle twist aaythu, swelling ide. Bone fracture signs enu illa.",
+      "expected": {
+        "present": [
+          "right ankle pain and swelling"
+        ],
+        "absent": [
+          "Bone fracture signs enu"
+        ],
+        "duration": "yesterday inda"
+      },
+      "latency_sec": 0.93,
+      "tokens_per_second": 92.8,
+      "raw_response": "{\n  \"present_symptoms\": [\"twist\", \"swelling\", \"bone fracture signs\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"unknown\",\n  \"uncertain_symptoms\": [\"signs\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "twist",
+          "swelling",
+          "bone fracture signs"
+        ],
+        "absent_symptoms": [],
+        "duration": "unknown",
+        "uncertain_symptoms": [
+          "signs"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.5,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KNEN-017": {
+      "case_id": "VAL-SYN-KNEN-017",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, 1 month inda right shoulder lift maaduvaga severe pain barta ide. Joint warmth illa, redness illa.",
+      "expected": {
+        "present": [
+          "right shoulder pain"
+        ],
+        "absent": [
+          "joint warmth"
+        ],
+        "duration": "1 month inda"
+      },
+      "latency_sec": 1.02,
+      "tokens_per_second": 90.6,
+      "raw_response": "{\n  \"present_symptoms\": [\"severe pain\", \"joint warmth\", \"redness\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"1 month\",\n  \"uncertain_symptoms\": [\"joint warmth\", \"redness\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "severe pain",
+          "joint warmth",
+          "redness"
+        ],
+        "absent_symptoms": [],
+        "duration": "1 month",
+        "uncertain_symptoms": [
+          "joint warmth",
+          "redness"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HIEN-015": {
+      "case_id": "VAL-SYN-HIEN-015",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, 4 days se severe loss of appetite hai aur urine dark yellow aa raha hai. Severe abdominal pain nahi hai.",
+      "expected": {
+        "present": [
+          "loss of appetite, dark urine"
+        ],
+        "absent": [
+          "severe abdominal pain"
+        ],
+        "duration": "4 days se"
+      },
+      "latency_sec": 0.93,
+      "tokens_per_second": 93.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"severe loss of appetite\", \"urine dark yellow\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"4 days\",\n  \"uncertain_symptoms\": [\"severe abdominal pain\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "severe loss of appetite",
+          "urine dark yellow"
+        ],
+        "absent_symptoms": [],
+        "duration": "4 days",
+        "uncertain_symptoms": [
+          "severe abdominal pain"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HIEN-016": {
+      "case_id": "VAL-SYN-HIEN-016",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, Kal stairs se slip hone par right ankle twist ho gaya, swelling hai. Fracture signs nahi hain.",
+      "expected": {
+        "present": [
+          "right ankle pain and swelling"
+        ],
+        "absent": [
+          "fracture signsn"
+        ],
+        "duration": "kal se"
+      },
+      "latency_sec": 1.05,
+      "tokens_per_second": 89.7,
+      "raw_response": "{\n  \"present_symptoms\": [\"twist\", \"swelling\"],\n  \"absent_symptoms\": [\"fracture signs\"],\n  \"duration\": \"unknown\",\n  \"uncertain_symptoms\": [\"twist\", \"swelling\"],\n  \"historical_resolved_symptoms\": [\"unknown\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "twist",
+          "swelling"
+        ],
+        "absent_symptoms": [
+          "fracture signs"
+        ],
+        "duration": "unknown",
+        "uncertain_symptoms": [
+          "twist",
+          "swelling"
+        ],
+        "historical_resolved_symptoms": [
+          "unknown"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HIEN-017": {
+      "case_id": "VAL-SYN-HIEN-017",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, 1 month se right shoulder overhead movement mein severe pain hota hai. Joint redness nahi hai, warmth nahi hai.",
+      "expected": {
+        "present": [
+          "right shoulder movement pain"
+        ],
+        "absent": [
+          "joint redness"
+        ],
+        "duration": "1 month se"
+      },
+      "latency_sec": 1.03,
+      "tokens_per_second": 90.9,
+      "raw_response": "{\n  \"present_symptoms\": [\"severe pain\"],\n  \"absent_symptoms\": [\"joint redness\", \"warmth\"],\n  \"duration\": \"1 month\",\n  \"uncertain_symptoms\": [\"severe pain\"],\n  \"historical_resolved_symptoms\": [\"severe pain\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "severe pain"
+        ],
+        "absent_symptoms": [
+          "joint redness",
+          "warmth"
+        ],
+        "duration": "1 month",
+        "uncertain_symptoms": [
+          "severe pain"
+        ],
+        "historical_resolved_symptoms": [
+          "severe pain"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-EN-015": {
+      "case_id": "VAL-SYN-EN-015",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Loss of appetite and progressive jaundice for 4 days. Denies severe abdominal pain, denies high fever.",
+      "expected": {
+        "present": [
+          "loss of appetite and jaundice"
+        ],
+        "absent": [
+          "severe abdominal pain"
+        ],
+        "duration": "4 days"
+      },
+      "latency_sec": 1.3,
+      "tokens_per_second": 91.1,
+      "raw_response": "{\n  \"present_symptoms\": [\"loss of appetite\", \"progressive jaundice\"],\n  \"absent_symptoms\": [\"severe abdominal pain\", \"high fever\"],\n  \"duration\": \"4 days\",\n  \"uncertain_symptoms\": [\"denies severe abdominal pain\", \"denies high fever\"],\n  \"historical_resolved_symptoms\": [\"loss of appetite\", \"progressive jaundice\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "loss of appetite",
+          "progressive jaundice"
+        ],
+        "absent_symptoms": [
+          "severe abdominal pain",
+          "high fever"
+        ],
+        "duration": "4 days",
+        "uncertain_symptoms": [
+          "denies severe abdominal pain",
+          "denies high fever"
+        ],
+        "historical_resolved_symptoms": [
+          "loss of appetite",
+          "progressive jaundice"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-EN-016": {
+      "case_id": "VAL-SYN-EN-016",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Inversion ankle injury while descending stairs yesterday, with lateral edema. No inability to bear weight, no bony deformity.",
+      "expected": {
+        "present": [
+          "lateral ankle pain and edema"
+        ],
+        "absent": [
+          "inability to bear weight"
+        ],
+        "duration": "since yesterday"
+      },
+      "latency_sec": 1.15,
+      "tokens_per_second": 90.8,
+      "raw_response": "{\n  \"present_symptoms\": [\"ankle injury\", \"lateral edema\"],\n  \"absent_symptoms\": [\"inability to bear weight\", \"bone deformity\"],\n  \"duration\": \"unknown\",\n  \"uncertain_symptoms\": [\"lateral edema\"],\n  \"historical_resolved_symptoms\": [\"ankle injury\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ankle injury",
+          "lateral edema"
+        ],
+        "absent_symptoms": [
+          "inability to bear weight",
+          "bone deformity"
+        ],
+        "duration": "unknown",
+        "uncertain_symptoms": [
+          "lateral edema"
+        ],
+        "historical_resolved_symptoms": [
+          "ankle injury"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-EN-017": {
+      "case_id": "VAL-SYN-EN-017",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Right shoulder pain during abduction and overhead reach for 1 month. No joint erythema, no fever.",
+      "expected": {
+        "present": [
+          "right shoulder pain on abduction"
+        ],
+        "absent": [
+          "joint erythema"
+        ],
+        "duration": "1 month"
+      },
+      "latency_sec": 1.06,
+      "tokens_per_second": 91.7,
+      "raw_response": "{\n  \"present_symptoms\": [\"Right shoulder pain\"],\n  \"absent_symptoms\": [\"Joint erythema\", \"Fever\"],\n  \"duration\": \"1 month\",\n  \"uncertain_symptoms\": [\"Right shoulder pain\"],\n  \"historical_resolved_symptoms\": [\"Right shoulder pain\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Right shoulder pain"
+        ],
+        "absent_symptoms": [
+          "Joint erythema",
+          "Fever"
+        ],
+        "duration": "1 month",
+        "uncertain_symptoms": [
+          "Right shoulder pain"
+        ],
+        "historical_resolved_symptoms": [
+          "Right shoulder pain"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KN-011": {
+      "case_id": "TEST-SYN-KN-011",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ ಬಲಭಾಗದ ಪಕ್ಕೆಲುಬಿನಲ್ಲಿ ತೀವ್ರ ನೋವು, ತೊಡೆಯ ಕಡೆಗೆ ಹರಿಯುತ್ತಿದೆ. ಜ್ವರ ಇಲ್ಲ, ವಾಂತಿ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಬಲಭಾಗದ ಪಕ್ಕೆಲುಬು ನೋವು"
+        ],
+        "absent": [
+          "ಜ್ವರ"
+        ],
+        "duration": "ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ"
+      },
+      "latency_sec": 1.07,
+      "tokens_per_second": 90.8,
+      "raw_response": "{\n  \"present_symptoms\": [\"right rib pain\"],\n  \"absent_symptoms\": [\"fever\", \"vomiting\"],\n  \"duration\": \"today morning\",\n  \"uncertain_symptoms\": [\"symptoms not stated\"],\n  \"historical_resolved_symptoms\": [\"symptoms not stated\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "right rib pain"
+        ],
+        "absent_symptoms": [
+          "fever",
+          "vomiting"
+        ],
+        "duration": "today morning",
+        "uncertain_symptoms": [
+          "symptoms not stated"
+        ],
+        "historical_resolved_symptoms": [
+          "symptoms not stated"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KN-018": {
+      "case_id": "TEST-SYN-KN-018",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "2 ತಿಂಗಳಿಂದ ರಾತ್ರಿ 4 ಬಾರಿ ಮೂತ್ರಕ್ಕೆ ಏಳಬೇಕು, ಮೂತ್ರದ ಹರಿವು ನಿಧಾನವಾಗಿದೆ. ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ ಇಲ್ಲ, ಜ್ವರ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ರಾತ್ರಿ ಪದೇ ಪದೇ ಮೂತ್ರ"
+        ],
+        "absent": [
+          "ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ"
+        ],
+        "duration": "2 ತಿಂಗಳಿಂದ"
+      },
+      "latency_sec": 1.2,
+      "tokens_per_second": 93.3,
+      "raw_response": "{\n  \"present_symptoms\": [\"2 ತಿಂಗಳಿನಿಂದ ರಾತ್ರಿ 4 ಬಾರಿ ಮೂತ್ರಕ್ಕೆ ಏಳಬೇಕು\", \"ಮೂತ್ರದ ಹರಿವು ನಿಧಾನವಾಗಿದೆ\", \"ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ ಇಲ್ಲ\", \"ಜ್ವರ ಇಲ್ಲ\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"2 months\",\n  \"uncertain_symptoms\": [\"maybe\", \"not sure\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "2 ತಿಂಗಳಿನಿಂದ ರಾತ್ರಿ 4 ಬಾರಿ ಮೂತ್ರಕ್ಕೆ ಏಳಬೇಕು",
+          "ಮೂತ್ರದ ಹರಿವು ನಿಧಾನವಾಗಿದೆ",
+          "ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ ಇಲ್ಲ",
+          "ಜ್ವರ ಇಲ್ಲ"
+        ],
+        "absent_symptoms": [],
+        "duration": "2 months",
+        "uncertain_symptoms": [
+          "maybe",
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KN-020": {
+      "case_id": "TEST-SYN-KN-020",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ಹಿಂದಿನ ವಾರ ಜ್ವರ ಇತ್ತು, ಈಗ ಜ್ವರ ಸಂಪೂರ್ಣ ಗುಣವಾಗಿದೆ ಆದರೆ ತುಂಬಾ ಸುಸ್ತು ಇದೆ. ಕೆಮ್ಮು ಇಲ್ಲ, ಉಸಿರಾಟ ತೊಂದರೆ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಜ್ವರದ ನಂತರದ ಸುಸ್ತು"
+        ],
+        "absent": [
+          "ಕೆಮ್ಮು"
+        ],
+        "duration": "1 ವಾರದಿಂದ"
+      },
+      "latency_sec": 1.02,
+      "tokens_per_second": 91.1,
+      "raw_response": "{\n  \"present_symptoms\": [\"ಜ್ವರ\"],\n  \"absent_symptoms\": [\"ಕೆಮ್ಮು\", \"ಉಸಿರಾಟದ ತೊಂದರೆ\"],\n  \"duration\": \"...\",\n  \"uncertain_symptoms\": [\"ಅನಾರೋಗ್ಯದ ಕಾರಣ\"],\n  \"historical_resolved_symptoms\": [\"ಜ್ವರ\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ಜ್ವರ"
+        ],
+        "absent_symptoms": [
+          "ಕೆಮ್ಮು",
+          "ಉಸಿರಾಟದ ತೊಂದರೆ"
+        ],
+        "duration": "...",
+        "uncertain_symptoms": [
+          "ಅನಾರೋಗ್ಯದ ಕಾರಣ"
+        ],
+        "historical_resolved_symptoms": [
+          "ಜ್ವರ"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HI-011": {
+      "case_id": "TEST-SYN-HI-011",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "आज सुबह से दाईं तरफ कमर और पेट में असहनीय दर्द है। पेशाब में खून नहीं दिखा, बुखार नहीं है।",
+      "expected": {
+        "present": [
+          "दाईं तरफ कमर दर्द"
+        ],
+        "absent": [
+          "बुखार"
+        ],
+        "duration": "आज सुबह से"
+      },
+      "latency_sec": 1.05,
+      "tokens_per_second": 93.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"कमर और पेट में असहनीय दर्द\"],\n  \"absent_symptoms\": [\"तापमान नहीं है\"],\n  \"duration\": \"आज सुबह से\",\n  \"uncertain_symptoms\": [\"दर्द की तीव्रता\"],\n  \"historical_resolved_symptoms\": [\"दर्द की तीव्रता\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "कमर और पेट में असहनीय दर्द"
+        ],
+        "absent_symptoms": [
+          "तापमान नहीं है"
+        ],
+        "duration": "आज सुबह से",
+        "uncertain_symptoms": [
+          "दर्द की तीव्रता"
+        ],
+        "historical_resolved_symptoms": [
+          "दर्द की तीव्रता"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HI-018": {
+      "case_id": "TEST-SYN-HI-018",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "2 महीने से रात में बार-बार पेशाब जाना पड़ता है और धार कमजोर है। पेशाब में खून नहीं है, दर्द नहीं है।",
+      "expected": {
+        "present": [
+          "पेशाब की धार कमजोर"
+        ],
+        "absent": [
+          "पेशाब में खून"
+        ],
+        "duration": "2 महीने से"
+      },
+      "latency_sec": 0.93,
+      "tokens_per_second": 92.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"2 महीने से रात में बार-बार पेशाब आना\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"2 months\",\n  \"uncertain_symptoms\": [\"blood in urine\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "2 महीने से रात में बार-बार पेशाब आना"
+        ],
+        "absent_symptoms": [],
+        "duration": "2 months",
+        "uncertain_symptoms": [
+          "blood in urine"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HI-020": {
+      "case_id": "TEST-SYN-HI-020",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "पिछले हफ्ते बुखार था जो अब ठीक हो चुका है, लेकिन बहुत ज्यादा कमजोरी महसूस हो रही है। बुखार नहीं है, खांसी नहीं है।",
+      "expected": {
+        "present": [
+          "बुखार के बाद कमजोरी"
+        ],
+        "absent": [
+          "बुखार"
+        ],
+        "duration": "1 हफ्ते से"
+      },
+      "latency_sec": 0.91,
+      "tokens_per_second": 92.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"fever\"],\n  \"absent_symptoms\": [\"fever\"],\n  \"duration\": \"last week\",\n  \"uncertain_symptoms\": [\"feeling weak\"],\n  \"historical_resolved_symptoms\": [\"fever\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "fever"
+        ],
+        "absent_symptoms": [
+          "fever"
+        ],
+        "duration": "last week",
+        "uncertain_symptoms": [
+          "feeling weak"
+        ],
+        "historical_resolved_symptoms": [
+          "fever"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KNEN-011": {
+      "case_id": "TEST-SYN-KNEN-011",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, Today morning inda severe right side abdominal pain ide, groin kade radiate aagthide. Fever illa, burning micturition illa.",
+      "expected": {
+        "present": [
+          "severe right side abdominal pain"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "today morning inda"
+      },
+      "latency_sec": 1.14,
+      "tokens_per_second": 92.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"abdominal pain\", \"groin pain\", \"radiating\"],\n  \"absent_symptoms\": [\"fever\", \"burning micturition\"],\n  \"duration\": \"unknown\",\n  \"uncertain_symptoms\": [\"radiating\"],\n  \"historical_resolved_symptoms\": [\"unknown\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "abdominal pain",
+          "groin pain",
+          "radiating"
+        ],
+        "absent_symptoms": [
+          "fever",
+          "burning micturition"
+        ],
+        "duration": "unknown",
+        "uncertain_symptoms": [
+          "radiating"
+        ],
+        "historical_resolved_symptoms": [
+          "unknown"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.5,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KNEN-018": {
+      "case_id": "TEST-SYN-KNEN-018",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, 2 months inda night time 4 times urine ge hogbeku, urine stream weak ide. Hematuria illa, fever illa.",
+      "expected": {
+        "present": [
+          "nocturia and weak urine stream"
+        ],
+        "absent": [
+          "hematuria"
+        ],
+        "duration": "2 months inda"
+      },
+      "latency_sec": 1.24,
+      "tokens_per_second": 92.5,
+      "raw_response": "{\n  \"present_symptoms\": [\"4 times urine ge hogbeku\", \"weak urine stream\", \"hematuria\", \"fever\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"2 months\",\n  \"uncertain_symptoms\": [\"historical_resolved_symptoms\"],\n  \"historical_resolved_symptoms\": [\"4 times urine ge hogbeku\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "4 times urine ge hogbeku",
+          "weak urine stream",
+          "hematuria",
+          "fever"
+        ],
+        "absent_symptoms": [],
+        "duration": "2 months",
+        "uncertain_symptoms": [
+          "historical_resolved_symptoms"
+        ],
+        "historical_resolved_symptoms": [
+          "4 times urine ge hogbeku"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.4,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KNEN-020": {
+      "case_id": "TEST-SYN-KNEN-020",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, Last week viral fever itthu doctor, fever complete aagi hogide but thumba weakness ide. Cough illa, breathlessness illa.",
+      "expected": {
+        "present": [
+          "post-viral weakness"
+        ],
+        "absent": [
+          "cough"
+        ],
+        "duration": "1 week inda"
+      },
+      "latency_sec": 0.98,
+      "tokens_per_second": 93.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"fever\", \"weakness\", \"cough\", \"breathlessness\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"\",\n  \"uncertain_symptoms\": [\"thumba weakness\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "fever",
+          "weakness",
+          "cough",
+          "breathlessness"
+        ],
+        "absent_symptoms": [],
+        "duration": "",
+        "uncertain_symptoms": [
+          "thumba weakness"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.4,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HIEN-011": {
+      "case_id": "TEST-SYN-HIEN-011",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, Subah se right flank mein acute severe colicky pain ho raha hai, radiating to groin. High fever nahi hai, vomiting nahi hai.",
+      "expected": {
+        "present": [
+          "right flank colicky pain"
+        ],
+        "absent": [
+          "high fever"
+        ],
+        "duration": "subah se"
+      },
+      "latency_sec": 1.19,
+      "tokens_per_second": 91.5,
+      "raw_response": "{\n  \"present_symptoms\": [\"acute severe colic pain\", \"radiating to groin\"],\n  \"absent_symptoms\": [\"high fever\", \"vomiting\"],\n  \"duration\": \"unknown\",\n  \"uncertain_symptoms\": [\"historical_resolved_symptoms\"],\n  \"historical_resolved_symptoms\": \"unknown\"\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "acute severe colic pain",
+          "radiating to groin"
+        ],
+        "absent_symptoms": [
+          "high fever",
+          "vomiting"
+        ],
+        "duration": "unknown",
+        "uncertain_symptoms": [
+          "historical_resolved_symptoms"
+        ],
+        "historical_resolved_symptoms": "unknown"
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HIEN-018": {
+      "case_id": "TEST-SYN-HIEN-018",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, 2 months se night time frequent urination aur weak stream ki dikkat hai. Hematuria nahi hai, burning micturition nahi hai.",
+      "expected": {
+        "present": [
+          "frequent nocturnal urination, weak stream"
+        ],
+        "absent": [
+          "hematuria"
+        ],
+        "duration": "2 months se"
+      },
+      "latency_sec": 1.14,
+      "tokens_per_second": 94.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"frequent urination\", \"weak stream\"],\n  \"absent_symptoms\": [\"hematuria\", \"burning micturition\"],\n  \"duration\": \"2 months\",\n  \"uncertain_symptoms\": [\"historical_resolved_symptoms\"],\n  \"historical_resolved_symptoms\": \"2 months\"\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "frequent urination",
+          "weak stream"
+        ],
+        "absent_symptoms": [
+          "hematuria",
+          "burning micturition"
+        ],
+        "duration": "2 months",
+        "uncertain_symptoms": [
+          "historical_resolved_symptoms"
+        ],
+        "historical_resolved_symptoms": "2 months"
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HIEN-020": {
+      "case_id": "TEST-SYN-HIEN-020",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, Pichle week viral fever tha jo ab theek ho gaya hai, lekin body mein bahut zyada exhaustion rehti hai. Fever nahi hai, cough nahi hai.",
+      "expected": {
+        "present": [
+          "post-viral exhaustion"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "1 week se"
+      },
+      "latency_sec": 1.05,
+      "tokens_per_second": 93.9,
+      "raw_response": "{\n  \"present_symptoms\": [\"vital exhaustion\", \"cough\"],\n  \"absent_symptoms\": [\"fever\", \"cough\"],\n  \"duration\": \"unknown\",\n  \"uncertain_symptoms\": [\"vital exhaustion\"],\n  \"historical_resolved_symptoms\": [\"vital exhaustion\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "vital exhaustion",
+          "cough"
+        ],
+        "absent_symptoms": [
+          "fever",
+          "cough"
+        ],
+        "duration": "unknown",
+        "uncertain_symptoms": [
+          "vital exhaustion"
+        ],
+        "historical_resolved_symptoms": [
+          "vital exhaustion"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-EN-011": {
+      "case_id": "TEST-SYN-EN-011",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Acute severe right flank pain radiating to the groin for 4 hours. No fever, no gross hematuria.",
+      "expected": {
+        "present": [
+          "acute severe right flank pain"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "4 hours"
+      },
+      "latency_sec": 1.19,
+      "tokens_per_second": 95.5,
+      "raw_response": "{\n  \"present_symptoms\": [\"acute severe right flank pain\", \"groin\"],\n  \"absent_symptoms\": [\"fever\", \"gross hematuria\"],\n  \"duration\": \"4 hours\",\n  \"uncertain_symptoms\": [\"maybe\", \"not sure\"],\n  \"historical_resolved_symptoms\": [\"no fever, no gross hematuria\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "acute severe right flank pain",
+          "groin"
+        ],
+        "absent_symptoms": [
+          "fever",
+          "gross hematuria"
+        ],
+        "duration": "4 hours",
+        "uncertain_symptoms": [
+          "maybe",
+          "not sure"
+        ],
+        "historical_resolved_symptoms": [
+          "no fever, no gross hematuria"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-EN-018": {
+      "case_id": "TEST-SYN-EN-018",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Nocturia 4 times per night and hesitancy with weak stream for 2 months. Denies hematuria, denies dysuria.",
+      "expected": {
+        "present": [
+          "nocturia and weak urinary stream"
+        ],
+        "absent": [
+          "hematuria"
+        ],
+        "duration": "2 months"
+      },
+      "latency_sec": 1.23,
+      "tokens_per_second": 96.3,
+      "raw_response": "{\n  \"present_symptoms\": [\"Nocturia\", \"Hesitancy\"],\n  \"absent_symptoms\": [\"Hematuria\", \"Dysuria\"],\n  \"duration\": \"2 months\",\n  \"uncertain_symptoms\": [\"Nocturia\", \"Hesitancy\"],\n  \"historical_resolved_symptoms\": [\"Nocturia\", \"Hesitancy\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Nocturia",
+          "Hesitancy"
+        ],
+        "absent_symptoms": [
+          "Hematuria",
+          "Dysuria"
+        ],
+        "duration": "2 months",
+        "uncertain_symptoms": [
+          "Nocturia",
+          "Hesitancy"
+        ],
+        "historical_resolved_symptoms": [
+          "Nocturia",
+          "Hesitancy"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-EN-020": {
+      "case_id": "TEST-SYN-EN-020",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Fever resolved completely 1 week ago, but experiences profound ongoing fatigue. No fever, no persistent cough.",
+      "expected": {
+        "present": [
+          "profound post-viral fatigue"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "1 week"
+      },
+      "latency_sec": 1.07,
+      "tokens_per_second": 94.5,
+      "raw_response": "{\n  \"present_symptoms\": [\"Fever\", \"Fatigue\"],\n  \"absent_symptoms\": [\"Fever\", \"Cough\"],\n  \"duration\": \"1 week ago\",\n  \"uncertain_symptoms\": [\"Profound ongoing fatigue\"],\n  \"historical_resolved_symptoms\": [\"Fever resolved completely 1 week ago\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Fever",
+          "Fatigue"
+        ],
+        "absent_symptoms": [
+          "Fever",
+          "Cough"
+        ],
+        "duration": "1 week ago",
+        "uncertain_symptoms": [
+          "Profound ongoing fatigue"
+        ],
+        "historical_resolved_symptoms": [
+          "Fever resolved completely 1 week ago"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    }
+  },
+  "gemma2:2b": {
+    "REG-01-KN": {
+      "case_id": "REG-01-KN",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ಕೆಮ್ಮು ಇಲ್ಲ, ಜ್ವರ ಇಲ್ಲ, ಆದರೆ ಎರಡು ದಿನಗಳಿಂದ ತಲೆನೋವು ಇದೆ.",
+      "expected": {
+        "present": [
+          "headache",
+          "ತಲೆನೋವು"
+        ],
+        "absent": [
+          "cough",
+          "fever",
+          "ಕೆಮ್ಮು",
+          "ಜ್ವರ"
+        ],
+        "duration": "two days / 2 days / ಎರಡು ದಿನಗಳಿಂದ"
+      },
+      "latency_sec": 13.46,
+      "tokens_per_second": 72.4,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"ತಲೆನೋವು\"\n  ],\n  \"absent_symptoms\": [\n    \"ಕೆಮ್ಮು\",\n    \"ಜ್ವರ\"\n  ],\n  \"duration\": \"ದಿನಗಳಿಂದ\",\n  \"uncertain_symptoms\": [\n    \"ಎರಡು ದಿನಗಳಿಂದ ತಲೆನೋವು ಇದೆ\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ತಲೆನೋವು"
+        ],
+        "absent_symptoms": [
+          "ಕೆಮ್ಮು",
+          "ಜ್ವರ"
+        ],
+        "duration": "ದಿನಗಳಿಂದ",
+        "uncertain_symptoms": [
+          "ಎರಡು ದಿನಗಳಿಂದ ತಲೆನೋವು ಇದೆ"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.5,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-02-KNEN": {
+      "case_id": "REG-02-KNEN",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Patient ge vomiting illa, but 2 days inda stomach pain ide.",
+      "expected": {
+        "present": [
+          "stomach pain"
+        ],
+        "absent": [
+          "vomiting"
+        ],
+        "duration": "2 days / two days"
+      },
+      "latency_sec": 0.99,
+      "tokens_per_second": 74.4,
+      "raw_response": "{\n  \"present_symptoms\": [\"vomiting\", \"indigestion\", \"stomach pain\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"2 days\",\n  \"uncertain_symptoms\": [\"not sure\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "vomiting",
+          "indigestion",
+          "stomach pain"
+        ],
+        "absent_symptoms": [],
+        "duration": "2 days",
+        "uncertain_symptoms": [
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.5,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-03-KN": {
+      "case_id": "REG-03-KN",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ನನಗೆ ನಿನ್ನೆ ಇಂದ ಕೆಮ್ಮು ಇದೆ.",
+      "expected": {
+        "present": [
+          "cough",
+          "ಕೆಮ್ಮು"
+        ],
+        "absent": [],
+        "duration": "since yesterday / ನಿನ್ನೆಯಿಂದ / ನಿನ್ನೆ ಇಂದ"
+      },
+      "latency_sec": 0.86,
+      "tokens_per_second": 71.3,
+      "raw_response": "{\n  \"present_symptoms\": [\"ಕೆಮ್ಮು\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ಕೆಮ್ಮು"
+        ],
+        "absent_symptoms": [],
+        "duration": "",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-04-HI": {
+      "case_id": "REG-04-HI",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "मुझे दो दिनों से बुखार है, खांसी नहीं है।",
+      "expected": {
+        "present": [
+          "fever",
+          "बुखार"
+        ],
+        "absent": [
+          "cough",
+          "खांसी"
+        ],
+        "duration": "two days / 2 days / दो दिनों से"
+      },
+      "latency_sec": 0.91,
+      "tokens_per_second": 74.6,
+      "raw_response": "{\n  \"present_symptoms\": [\"बुखार\"],\n  \"absent_symptoms\": [\"खांसी\"],\n  \"duration\": \"दो दिन\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "बुखार"
+        ],
+        "absent_symptoms": [
+          "खांसी"
+        ],
+        "duration": "दो दिन",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.5,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-05-EN": {
+      "case_id": "REG-05-EN",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "I have had a headache since yesterday. I do not have vomiting.",
+      "expected": {
+        "present": [
+          "headache"
+        ],
+        "absent": [
+          "vomiting"
+        ],
+        "duration": "since yesterday"
+      },
+      "latency_sec": 0.9,
+      "tokens_per_second": 72.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"headache\"],\n  \"absent_symptoms\": [\"vomiting\"],\n  \"duration\": \"since yesterday\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "headache"
+        ],
+        "absent_symptoms": [
+          "vomiting"
+        ],
+        "duration": "since yesterday",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-06-UNCERT": {
+      "case_id": "REG-06-UNCERT",
+      "category": "uncertainty",
+      "language_code": "en",
+      "input_text": "Maybe I had a fever yesterday, but I am not sure.",
+      "expected": {
+        "present": [],
+        "absent": [],
+        "duration": "yesterday"
+      },
+      "latency_sec": 0.89,
+      "tokens_per_second": 72.4,
+      "raw_response": "{\n  \"present_symptoms\": [\"maybe fever\"],\n  \"absent_symptoms\": [\"not sure\"],\n  \"duration\": \"\",\n  \"uncertain_symptoms\": [\"maybe fever\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "maybe fever"
+        ],
+        "absent_symptoms": [
+          "not sure"
+        ],
+        "duration": "",
+        "uncertain_symptoms": [
+          "maybe fever"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.8,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-07-HIST": {
+      "case_id": "REG-07-HIST",
+      "category": "temporal_distinction",
+      "language_code": "en",
+      "input_text": "I had a cough last week, but it has resolved. I have a headache today.",
+      "expected": {
+        "present": [
+          "headache"
+        ],
+        "absent": [],
+        "duration": "today"
+      },
+      "latency_sec": 0.92,
+      "tokens_per_second": 72.1,
+      "raw_response": "{\n  \"present_symptoms\": [\"headache\"],\n  \"absent_symptoms\": [\"cough\"],\n  \"duration\": \"last week\",\n  \"uncertain_symptoms\": [\"maybe\"],\n  \"historical_resolved_symptoms\": [\"cough\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "headache"
+        ],
+        "absent_symptoms": [
+          "cough"
+        ],
+        "duration": "last week",
+        "uncertain_symptoms": [
+          "maybe"
+        ],
+        "historical_resolved_symptoms": [
+          "cough"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.8,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-08-COMPOUND": {
+      "case_id": "REG-08-COMPOUND",
+      "category": "compound_negation",
+      "language_code": "en",
+      "input_text": "No chest pain, no breathlessness, but mild dizziness is present.",
+      "expected": {
+        "present": [
+          "mild dizziness",
+          "dizziness"
+        ],
+        "absent": [
+          "chest pain",
+          "breathlessness"
+        ],
+        "duration": null
+      },
+      "latency_sec": 0.96,
+      "tokens_per_second": 74.3,
+      "raw_response": "{\n  \"present_symptoms\": [\"mild dizziness\"],\n  \"absent_symptoms\": [\"chest pain\", \"breathlessness\"],\n  \"duration\": null,\n  \"uncertain_symptoms\": [\"mild dizziness\"],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "mild dizziness"
+        ],
+        "absent_symptoms": [
+          "chest pain",
+          "breathlessness"
+        ],
+        "duration": null,
+        "uncertain_symptoms": [
+          "mild dizziness"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KN-015": {
+      "case_id": "VAL-SYN-KN-015",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "4 ದಿನಗಳಿಂದ ಹಸಿವು ಇಲ್ಲ, ವಾಂತಿ ಬಂದಂತಾಗುತ್ತಿದೆ. ಕಣ್ಣು ಸ್ವಲ್ಪ ಹಳದಿಯಾಗಿದೆ. ಹೊಟ್ಟೆ ನೋವು ತೀವ್ರವಾಗಿಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಹಸಿವು ಇಲ್ಲದಿರುವುದು, ಕಣ್ಣು ಹಳದಿ"
+        ],
+        "absent": [
+          "ಹೊಟ್ಟೆ ನೋವು ತೀವ್ರವಾಗಿಲ್ಲ"
+        ],
+        "duration": "4 ದಿನಗಳಿಂದ"
+      },
+      "latency_sec": 1.67,
+      "tokens_per_second": 73.0,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"ಹಸಿವು\",\n    \"ವಾಂತಿ ಬಂದಂತಾಗುತ್ತಿದೆ\",\n    \"ಕಣ್ಣು ಸ್ವಲ್ಪ ಹಳದಿಯಾಗಿದೆ\"\n  ],\n  \"absent_symptoms\": [],\n  \"duration\": \"4 ದಿನಗಳಿಂದ\",\n  \"uncertain_symptoms\": [\n    \"ತೀವ್ರವಾಗಿಲ್ಲ\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ಹಸಿವು",
+          "ವಾಂತಿ ಬಂದಂತಾಗುತ್ತಿದೆ",
+          "ಕಣ್ಣು ಸ್ವಲ್ಪ ಹಳದಿಯಾಗಿದೆ"
+        ],
+        "absent_symptoms": [],
+        "duration": "4 ದಿನಗಳಿಂದ",
+        "uncertain_symptoms": [
+          "ತೀವ್ರವಾಗಿಲ್ಲ"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.5,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KN-016": {
+      "case_id": "VAL-SYN-KN-016",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ನಿನ್ನೆ ಮೆಟ್ಟಿಲು ಇಳಿಯುವಾಗ ಬಲ ಹಿಮ್ಮಡಿ ತಿರುಚಿಕೊಂಡಿತು. ಊತ ಇದೆ. ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣಗಳಿಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಬಲ ಹಿಮ್ಮಡಿ ನೋವು ಮತ್ತು ಊತ"
+        ],
+        "absent": [
+          "ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣ"
+        ],
+        "duration": "ನಿನ್ನೆಯಿಂದ"
+      },
+      "latency_sec": 1.56,
+      "tokens_per_second": 74.6,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"ಬಲ ಹಿಮ್ಮಡಿ ತಿರುಚಿಕೊಂಡಿತು\"\n  ],\n  \"absent_symptoms\": [\n    \"ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣಗಳಿಲ್ಲ\"\n  ],\n  \"duration\": \"\",\n  \"uncertain_symptoms\": [\n    \"ಊತ ಇದೆ\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ಬಲ ಹಿಮ್ಮಡಿ ತಿರುಚಿಕೊಂಡಿತು"
+        ],
+        "absent_symptoms": [
+          "ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣಗಳಿಲ್ಲ"
+        ],
+        "duration": "",
+        "uncertain_symptoms": [
+          "ಊತ ಇದೆ"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KN-017": {
+      "case_id": "VAL-SYN-KN-017",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "3 ವಾರಗಳಿಂದ ಬಲ ಭುಜ ಎತ್ತುವಾಗ ನೋವು. ರಾತ್ರಿ ಮಲಗಲು ತೊಂದರೆ. ಕೀಲು ಕೆಂಪಾಗಿಲ್ಲ, ಜ್ವರ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಬಲ ಭುಜದ ನೋವು"
+        ],
+        "absent": [
+          "ಜ್ವರ"
+        ],
+        "duration": "3 ವಾರಗಳಿಂದ"
+      },
+      "latency_sec": 1.63,
+      "tokens_per_second": 74.8,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"ನೋವು\",\n    \"ತೊಂದರೆ\"\n  ],\n  \"absent_symptoms\": [\n    \"ಕೀಲು ಕೆಂಪಾಗಿಲ್ಲ\",\n    \"ಜ್ವರ\"\n  ],\n  \"duration\": \"3 ವಾರಗಳಿಂದ\",\n  \"uncertain_symptoms\": [\n    \"ಮಲಗಲು ತೊಂದರೆ\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ನೋವು",
+          "ತೊಂದರೆ"
+        ],
+        "absent_symptoms": [
+          "ಕೀಲು ಕೆಂಪಾಗಿಲ್ಲ",
+          "ಜ್ವರ"
+        ],
+        "duration": "3 ವಾರಗಳಿಂದ",
+        "uncertain_symptoms": [
+          "ಮಲಗಲು ತೊಂದರೆ"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HI-015": {
+      "case_id": "VAL-SYN-HI-015",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "4 दिनों से भूख बिल्कुल नहीं लग रही और हल्का पीलिया जैसा लग रहा है। तेज पेट दर्द नहीं है।",
+      "expected": {
+        "present": [
+          "भूख न लगना, पीलापन"
+        ],
+        "absent": [
+          "तेज पेट दर्द"
+        ],
+        "duration": "4 दिनों से"
+      },
+      "latency_sec": 1.7,
+      "tokens_per_second": 70.3,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"भूख बिल्कुल नहीं लग रही\",\n    \"हल्का पीलिया जैसा लग रहा है\"\n  ],\n  \"absent_symptoms\": [\n    \"तेज पेट दर्द\"\n  ],\n  \"duration\": \"4 दिनों\",\n  \"uncertain_symptoms\": [\n    \"पीलिया जैसा लग रहा है\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "भूख बिल्कुल नहीं लग रही",
+          "हल्का पीलिया जैसा लग रहा है"
+        ],
+        "absent_symptoms": [
+          "तेज पेट दर्द"
+        ],
+        "duration": "4 दिनों",
+        "uncertain_symptoms": [
+          "पीलिया जैसा लग रहा है"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HI-016": {
+      "case_id": "VAL-SYN-HI-016",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "कल पैर मुड़ जाने से टखने में तेज दर्द और सूजन आ गई है। हड्डी टूटने का लक्षण नहीं है।",
+      "expected": {
+        "present": [
+          "टखने में दर्द और सूजन"
+        ],
+        "absent": [
+          "हड्डी टूटने का लक्षण"
+        ],
+        "duration": "कल से"
+      },
+      "latency_sec": 1.31,
+      "tokens_per_second": 69.2,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"तेज दर्द\",\n    \"सूजन\"\n  ],\n  \"absent_symptoms\": [],\n  \"duration\": null,\n  \"uncertain_symptoms\": [\n    \"टखने में तेज दर्द\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "तेज दर्द",
+          "सूजन"
+        ],
+        "absent_symptoms": [],
+        "duration": null,
+        "uncertain_symptoms": [
+          "टखने में तेज दर्द"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HI-017": {
+      "case_id": "VAL-SYN-HI-017",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "1 महीने से दाहिना कंधा उठाने में दर्द हो रहा है। रात में सोने में तकलीफ। जोड़ में लाली नहीं है।",
+      "expected": {
+        "present": [
+          "दाहिने कंधे में दर्द"
+        ],
+        "absent": [
+          "जोड़ में लाली"
+        ],
+        "duration": "1 महीने से"
+      },
+      "latency_sec": 1.6,
+      "tokens_per_second": 72.6,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"दाहिना कंधा उठाने में दर्द\",\n    \"रात में सोने में तकलीफ\"\n  ],\n  \"absent_symptoms\": [\n    \"जोड़ में लाली\"\n  ],\n  \"duration\": \"1 महीने\",\n  \"uncertain_symptoms\": [\n    \"not sure\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "दाहिना कंधा उठाने में दर्द",
+          "रात में सोने में तकलीफ"
+        ],
+        "absent_symptoms": [
+          "जोड़ में लाली"
+        ],
+        "duration": "1 महीने",
+        "uncertain_symptoms": [
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KNEN-015": {
+      "case_id": "VAL-SYN-KNEN-015",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, 3 days inda loss of appetite ide, eyes yellowish aagide. Severe abdominal pain illa.",
+      "expected": {
+        "present": [
+          "loss of appetite, yellowish eyes"
+        ],
+        "absent": [
+          "severe abdominal pain"
+        ],
+        "duration": "3 days inda"
+      },
+      "latency_sec": 1.24,
+      "tokens_per_second": 72.9,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"loss of appetite\",\n    \"yellowish eyes\",\n    \"severe abdominal pain\"\n  ],\n  \"absent_symptoms\": [],\n  \"duration\": \"3 days\",\n  \"uncertain_symptoms\": [\n    \"ide\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "loss of appetite",
+          "yellowish eyes",
+          "severe abdominal pain"
+        ],
+        "absent_symptoms": [],
+        "duration": "3 days",
+        "uncertain_symptoms": [
+          "ide"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.8,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KNEN-016": {
+      "case_id": "VAL-SYN-KNEN-016",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, Yesterday walking maaduvaga right ankle twist aaythu, swelling ide. Bone fracture signs enu illa.",
+      "expected": {
+        "present": [
+          "right ankle pain and swelling"
+        ],
+        "absent": [
+          "Bone fracture signs enu"
+        ],
+        "duration": "yesterday inda"
+      },
+      "latency_sec": 1.16,
+      "tokens_per_second": 73.7,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"swelling\"\n  ],\n  \"absent_symptoms\": [\n    \n  ],\n  \"duration\": null,\n  \"uncertain_symptoms\": [\n    \"bone fracture signs\"\n  ],\n  \"historical_resolved_symptoms\": [\n    \n  ]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "swelling"
+        ],
+        "absent_symptoms": [],
+        "duration": null,
+        "uncertain_symptoms": [
+          "bone fracture signs"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KNEN-017": {
+      "case_id": "VAL-SYN-KNEN-017",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, 1 month inda right shoulder lift maaduvaga severe pain barta ide. Joint warmth illa, redness illa.",
+      "expected": {
+        "present": [
+          "right shoulder pain"
+        ],
+        "absent": [
+          "joint warmth"
+        ],
+        "duration": "1 month inda"
+      },
+      "latency_sec": 1.29,
+      "tokens_per_second": 73.7,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"severe pain in right shoulder\",\n    \"joint warmth\"\n  ],\n  \"absent_symptoms\": [\n    \"redness\"\n  ],\n  \"duration\": \"1 month\",\n  \"uncertain_symptoms\": [\n    \"not sure\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "severe pain in right shoulder",
+          "joint warmth"
+        ],
+        "absent_symptoms": [
+          "redness"
+        ],
+        "duration": "1 month",
+        "uncertain_symptoms": [
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HIEN-015": {
+      "case_id": "VAL-SYN-HIEN-015",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, 4 days se severe loss of appetite hai aur urine dark yellow aa raha hai. Severe abdominal pain nahi hai.",
+      "expected": {
+        "present": [
+          "loss of appetite, dark urine"
+        ],
+        "absent": [
+          "severe abdominal pain"
+        ],
+        "duration": "4 days se"
+      },
+      "latency_sec": 1.31,
+      "tokens_per_second": 72.2,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"loss of appetite\",\n    \"urine dark yellow\"\n  ],\n  \"absent_symptoms\": [\n    \"abdominal pain\"\n  ],\n  \"duration\": \"4 days\",\n  \"uncertain_symptoms\": [\n    \"not sure\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "loss of appetite",
+          "urine dark yellow"
+        ],
+        "absent_symptoms": [
+          "abdominal pain"
+        ],
+        "duration": "4 days",
+        "uncertain_symptoms": [
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HIEN-016": {
+      "case_id": "VAL-SYN-HIEN-016",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, Kal stairs se slip hone par right ankle twist ho gaya, swelling hai. Fracture signs nahi hain.",
+      "expected": {
+        "present": [
+          "right ankle pain and swelling"
+        ],
+        "absent": [
+          "fracture signsn"
+        ],
+        "duration": "kal se"
+      },
+      "latency_sec": 0.97,
+      "tokens_per_second": 73.8,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"swelling\",\n    \"right ankle twist\"\n  ],\n  \"absent_symptoms\": [],\n  \"duration\": \"\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "swelling",
+          "right ankle twist"
+        ],
+        "absent_symptoms": [],
+        "duration": "",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HIEN-017": {
+      "case_id": "VAL-SYN-HIEN-017",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, 1 month se right shoulder overhead movement mein severe pain hota hai. Joint redness nahi hai, warmth nahi hai.",
+      "expected": {
+        "present": [
+          "right shoulder movement pain"
+        ],
+        "absent": [
+          "joint redness"
+        ],
+        "duration": "1 month se"
+      },
+      "latency_sec": 1.36,
+      "tokens_per_second": 70.4,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"severe pain in right shoulder overhead movement\"\n  ],\n  \"absent_symptoms\": [\n    \"joint redness\",\n    \"warmth\"\n  ],\n  \"duration\": \"1 month\",\n  \"uncertain_symptoms\": [\n    \"not sure\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "severe pain in right shoulder overhead movement"
+        ],
+        "absent_symptoms": [
+          "joint redness",
+          "warmth"
+        ],
+        "duration": "1 month",
+        "uncertain_symptoms": [
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-EN-015": {
+      "case_id": "VAL-SYN-EN-015",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Loss of appetite and progressive jaundice for 4 days. Denies severe abdominal pain, denies high fever.",
+      "expected": {
+        "present": [
+          "loss of appetite and jaundice"
+        ],
+        "absent": [
+          "severe abdominal pain"
+        ],
+        "duration": "4 days"
+      },
+      "latency_sec": 1.44,
+      "tokens_per_second": 68.9,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"Loss of appetite\",\n    \"progressive jaundice\"\n  ],\n  \"absent_symptoms\": [\n    \"severe abdominal pain\",\n    \"high fever\"\n  ],\n  \"duration\": \"4 days\",\n  \"uncertain_symptoms\": [\n    \"Denies\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Loss of appetite",
+          "progressive jaundice"
+        ],
+        "absent_symptoms": [
+          "severe abdominal pain",
+          "high fever"
+        ],
+        "duration": "4 days",
+        "uncertain_symptoms": [
+          "Denies"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-EN-016": {
+      "case_id": "VAL-SYN-EN-016",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Inversion ankle injury while descending stairs yesterday, with lateral edema. No inability to bear weight, no bony deformity.",
+      "expected": {
+        "present": [
+          "lateral ankle pain and edema"
+        ],
+        "absent": [
+          "inability to bear weight"
+        ],
+        "duration": "since yesterday"
+      },
+      "latency_sec": 1.06,
+      "tokens_per_second": 68.6,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"inversion ankle injury\",\n    \"lateral edema\"\n  ],\n  \"absent_symptoms\": [],\n  \"duration\": \"yesterday\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "inversion ankle injury",
+          "lateral edema"
+        ],
+        "absent_symptoms": [],
+        "duration": "yesterday",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-EN-017": {
+      "case_id": "VAL-SYN-EN-017",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Right shoulder pain during abduction and overhead reach for 1 month. No joint erythema, no fever.",
+      "expected": {
+        "present": [
+          "right shoulder pain on abduction"
+        ],
+        "absent": [
+          "joint erythema"
+        ],
+        "duration": "1 month"
+      },
+      "latency_sec": 1.32,
+      "tokens_per_second": 70.5,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"Right shoulder pain during abduction\",\n    \"overhead reach\"\n  ],\n  \"absent_symptoms\": [\n    \"joint erythema\",\n    \"fever\"\n  ],\n  \"duration\": \"1 month\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Right shoulder pain during abduction",
+          "overhead reach"
+        ],
+        "absent_symptoms": [
+          "joint erythema",
+          "fever"
+        ],
+        "duration": "1 month",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KN-011": {
+      "case_id": "TEST-SYN-KN-011",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ ಬಲಭಾಗದ ಪಕ್ಕೆಲುಬಿನಲ್ಲಿ ತೀವ್ರ ನೋವು, ತೊಡೆಯ ಕಡೆಗೆ ಹರಿಯುತ್ತಿದೆ. ಜ್ವರ ಇಲ್ಲ, ವಾಂತಿ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಬಲಭಾಗದ ಪಕ್ಕೆಲುಬು ನೋವು"
+        ],
+        "absent": [
+          "ಜ್ವರ"
+        ],
+        "duration": "ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ"
+      },
+      "latency_sec": 1.64,
+      "tokens_per_second": 69.7,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"ತೀವ್ರ ನೋವು\",\n    \"ತೊಡೆಯ ಕಡೆಗೆ ಹರಿಯುತ್ತಿದೆ\"\n  ],\n  \"absent_symptoms\": [\n    \"ಜ್ವರ\",\n    \"ವಾಂತಿ\"\n  ],\n  \"duration\": \"\",\n  \"uncertain_symptoms\": [\n    \"not sure\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ತೀವ್ರ ನೋವು",
+          "ತೊಡೆಯ ಕಡೆಗೆ ಹರಿಯುತ್ತಿದೆ"
+        ],
+        "absent_symptoms": [
+          "ಜ್ವರ",
+          "ವಾಂತಿ"
+        ],
+        "duration": "",
+        "uncertain_symptoms": [
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KN-018": {
+      "case_id": "TEST-SYN-KN-018",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "2 ತಿಂಗಳಿಂದ ರಾತ್ರಿ 4 ಬಾರಿ ಮೂತ್ರಕ್ಕೆ ಏಳಬೇಕು, ಮೂತ್ರದ ಹರಿವು ನಿಧಾನವಾಗಿದೆ. ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ ಇಲ್ಲ, ಜ್ವರ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ರಾತ್ರಿ ಪದೇ ಪದೇ ಮೂತ್ರ"
+        ],
+        "absent": [
+          "ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ"
+        ],
+        "duration": "2 ತಿಂಗಳಿಂದ"
+      },
+      "latency_sec": 1.92,
+      "tokens_per_second": 68.3,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"ಮೂತ್ರಕ್ಕೆ ಏಳಬೇಕು\",\n    \"ಮೂತ್ರದ ಹರಿವು ನಿಧಾನವಾಗಿದೆ\"\n  ],\n  \"absent_symptoms\": [\n    \"ಜ್ವರ\"\n  ],\n  \"duration\": \"2 ತಿಂಗಳಿಂದ\",\n  \"uncertain_symptoms\": [\n    \"ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ ಇಲ್ಲ\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ಮೂತ್ರಕ್ಕೆ ಏಳಬೇಕು",
+          "ಮೂತ್ರದ ಹರಿವು ನಿಧಾನವಾಗಿದೆ"
+        ],
+        "absent_symptoms": [
+          "ಜ್ವರ"
+        ],
+        "duration": "2 ತಿಂಗಳಿಂದ",
+        "uncertain_symptoms": [
+          "ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ ಇಲ್ಲ"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KN-020": {
+      "case_id": "TEST-SYN-KN-020",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ಹಿಂದಿನ ವಾರ ಜ್ವರ ಇತ್ತು, ಈಗ ಜ್ವರ ಸಂಪೂರ್ಣ ಗುಣವಾಗಿದೆ ಆದರೆ ತುಂಬಾ ಸುಸ್ತು ಇದೆ. ಕೆಮ್ಮು ಇಲ್ಲ, ಉಸಿರಾಟ ತೊಂದರೆ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಜ್ವರದ ನಂತರದ ಸುಸ್ತು"
+        ],
+        "absent": [
+          "ಕೆಮ್ಮು"
+        ],
+        "duration": "1 ವಾರದಿಂದ"
+      },
+      "latency_sec": 2.02,
+      "tokens_per_second": 70.7,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"ಜ್ವರ ಸಂಪೂರ್ಣ ಗುಣವಾಗಿದೆ\",\n    \"ತುಂಬಾ ಸುಸ್ತು ಇದೆ\"\n  ],\n  \"absent_symptoms\": [\n    \"ಕೆಮ್ಮು\",\n    \"ಉಸಿರಾಟ ತೊಂದರೆ\"\n  ],\n  \"duration\": \"\",\n  \"uncertain_symptoms\": [\n    \"ಸುಸ್ತು ಇದೆ\"\n  ],\n  \"historical_resolved_symptoms\": [\n    \"ಹಿ",
+      "parsed_json": {},
+      "json_valid": false,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HI-011": {
+      "case_id": "TEST-SYN-HI-011",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "आज सुबह से दाईं तरफ कमर और पेट में असहनीय दर्द है। पेशाब में खून नहीं दिखा, बुखार नहीं है।",
+      "expected": {
+        "present": [
+          "दाईं तरफ कमर दर्द"
+        ],
+        "absent": [
+          "बुखार"
+        ],
+        "duration": "आज सुबह से"
+      },
+      "latency_sec": 1.63,
+      "tokens_per_second": 68.8,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"दाईं तरफ कमर में असहनीय दर्द\",\n    \"पेट में असहनीय दर्द\"\n  ],\n  \"absent_symptoms\": [\n    \"बुखार\"\n  ],\n  \"duration\": null,\n  \"uncertain_symptoms\": [\n    \"खून दिखा\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "दाईं तरफ कमर में असहनीय दर्द",
+          "पेट में असहनीय दर्द"
+        ],
+        "absent_symptoms": [
+          "बुखार"
+        ],
+        "duration": null,
+        "uncertain_symptoms": [
+          "खून दिखा"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HI-018": {
+      "case_id": "TEST-SYN-HI-018",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "2 महीने से रात में बार-बार पेशाब जाना पड़ता है और धार कमजोर है। पेशाब में खून नहीं है, दर्द नहीं है।",
+      "expected": {
+        "present": [
+          "पेशाब की धार कमजोर"
+        ],
+        "absent": [
+          "पेशाब में खून"
+        ],
+        "duration": "2 महीने से"
+      },
+      "latency_sec": 1.53,
+      "tokens_per_second": 68.1,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"रात में बार-बार पेशाब जाना\",\n    \"धार कमजोर\"\n  ],\n  \"absent_symptoms\": [],\n  \"duration\": \"2 महीने\",\n  \"uncertain_symptoms\": [\n    \"खून नहीं है, दर्द नहीं है\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "रात में बार-बार पेशाब जाना",
+          "धार कमजोर"
+        ],
+        "absent_symptoms": [],
+        "duration": "2 महीने",
+        "uncertain_symptoms": [
+          "खून नहीं है, दर्द नहीं है"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HI-020": {
+      "case_id": "TEST-SYN-HI-020",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "पिछले हफ्ते बुखार था जो अब ठीक हो चुका है, लेकिन बहुत ज्यादा कमजोरी महसूस हो रही है। बुखार नहीं है, खांसी नहीं है।",
+      "expected": {
+        "present": [
+          "बुखार के बाद कमजोरी"
+        ],
+        "absent": [
+          "बुखार"
+        ],
+        "duration": "1 हफ्ते से"
+      },
+      "latency_sec": 1.76,
+      "tokens_per_second": 71.0,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"कमजोरी\"\n  ],\n  \"absent_symptoms\": [\n    \"बुखार\",\n    \"खांसी\"\n  ],\n  \"duration\": \"पिछले हफ्ते\",\n  \"uncertain_symptoms\": [\n    \"बहुत ज्यादा कमजोरी महसूस हो रही है\"\n  ],\n  \"historical_resolved_symptoms\": [\n    \"बुखार\"\n  ]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "कमजोरी"
+        ],
+        "absent_symptoms": [
+          "बुखार",
+          "खांसी"
+        ],
+        "duration": "पिछले हफ्ते",
+        "uncertain_symptoms": [
+          "बहुत ज्यादा कमजोरी महसूस हो रही है"
+        ],
+        "historical_resolved_symptoms": [
+          "बुखार"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KNEN-011": {
+      "case_id": "TEST-SYN-KNEN-011",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, Today morning inda severe right side abdominal pain ide, groin kade radiate aagthide. Fever illa, burning micturition illa.",
+      "expected": {
+        "present": [
+          "severe right side abdominal pain"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "today morning inda"
+      },
+      "latency_sec": 1.54,
+      "tokens_per_second": 69.3,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"severe right side abdominal pain\",\n    \"groin\",\n    \"radiating pain\"\n  ],\n  \"absent_symptoms\": [\n    \"fever\",\n    \"burning micturition\"\n  ],\n  \"duration\": null,\n  \"uncertain_symptoms\": [\n    \"inde\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "severe right side abdominal pain",
+          "groin",
+          "radiating pain"
+        ],
+        "absent_symptoms": [
+          "fever",
+          "burning micturition"
+        ],
+        "duration": null,
+        "uncertain_symptoms": [
+          "inde"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.5,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KNEN-018": {
+      "case_id": "TEST-SYN-KNEN-018",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, 2 months inda night time 4 times urine ge hogbeku, urine stream weak ide. Hematuria illa, fever illa.",
+      "expected": {
+        "present": [
+          "nocturia and weak urine stream"
+        ],
+        "absent": [
+          "hematuria"
+        ],
+        "duration": "2 months inda"
+      },
+      "latency_sec": 1.47,
+      "tokens_per_second": 70.2,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"urine ge hogbeku\",\n    \"urine stream weak\",\n    \"Hematuria illa\" \n  ],\n  \"absent_symptoms\": [\n    \"fever\"\n  ],\n  \"duration\": \"2 months\",\n  \"uncertain_symptoms\": [\n    \"ide\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "urine ge hogbeku",
+          "urine stream weak",
+          "Hematuria illa"
+        ],
+        "absent_symptoms": [
+          "fever"
+        ],
+        "duration": "2 months",
+        "uncertain_symptoms": [
+          "ide"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KNEN-020": {
+      "case_id": "TEST-SYN-KNEN-020",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, Last week viral fever itthu doctor, fever complete aagi hogide but thumba weakness ide. Cough illa, breathlessness illa.",
+      "expected": {
+        "present": [
+          "post-viral weakness"
+        ],
+        "absent": [
+          "cough"
+        ],
+        "duration": "1 week inda"
+      },
+      "latency_sec": 1.4,
+      "tokens_per_second": 70.3,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"thumba weakness\",\n    \"cough\",\n    \"breathlessness\"\n  ],\n  \"absent_symptoms\": [],\n  \"duration\": \"Last week\",\n  \"uncertain_symptoms\": [\n    \"viral fever\"\n  ],\n  \"historical_resolved_symptoms\": [\n    \"fever\"\n  ]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "thumba weakness",
+          "cough",
+          "breathlessness"
+        ],
+        "absent_symptoms": [],
+        "duration": "Last week",
+        "uncertain_symptoms": [
+          "viral fever"
+        ],
+        "historical_resolved_symptoms": [
+          "fever"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HIEN-011": {
+      "case_id": "TEST-SYN-HIEN-011",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, Subah se right flank mein acute severe colicky pain ho raha hai, radiating to groin. High fever nahi hai, vomiting nahi hai.",
+      "expected": {
+        "present": [
+          "right flank colicky pain"
+        ],
+        "absent": [
+          "high fever"
+        ],
+        "duration": "subah se"
+      },
+      "latency_sec": 1.51,
+      "tokens_per_second": 68.5,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"right flank mein acute severe colicky pain\",\n    \"radiating to groin\"\n  ],\n  \"absent_symptoms\": [\n    \"High fever\",\n    \"vomiting\"\n  ],\n  \"duration\": null,\n  \"uncertain_symptoms\": [\n    \"not sure\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "right flank mein acute severe colicky pain",
+          "radiating to groin"
+        ],
+        "absent_symptoms": [
+          "High fever",
+          "vomiting"
+        ],
+        "duration": null,
+        "uncertain_symptoms": [
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HIEN-018": {
+      "case_id": "TEST-SYN-HIEN-018",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, 2 months se night time frequent urination aur weak stream ki dikkat hai. Hematuria nahi hai, burning micturition nahi hai.",
+      "expected": {
+        "present": [
+          "frequent nocturnal urination, weak stream"
+        ],
+        "absent": [
+          "hematuria"
+        ],
+        "duration": "2 months se"
+      },
+      "latency_sec": 1.47,
+      "tokens_per_second": 69.4,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"frequent urination\",\n    \"weak stream\"\n  ],\n  \"absent_symptoms\": [\n    \"Hematuria\",\n    \"burning micturition\"\n  ],\n  \"duration\": \"2 months\",\n  \"uncertain_symptoms\": [\n    \"not sure\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "frequent urination",
+          "weak stream"
+        ],
+        "absent_symptoms": [
+          "Hematuria",
+          "burning micturition"
+        ],
+        "duration": "2 months",
+        "uncertain_symptoms": [
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HIEN-020": {
+      "case_id": "TEST-SYN-HIEN-020",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, Pichle week viral fever tha jo ab theek ho gaya hai, lekin body mein bahut zyada exhaustion rehti hai. Fever nahi hai, cough nahi hai.",
+      "expected": {
+        "present": [
+          "post-viral exhaustion"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "1 week se"
+      },
+      "latency_sec": 1.36,
+      "tokens_per_second": 72.0,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"exhaustion\"\n  ],\n  \"absent_symptoms\": [\n    \"fever\",\n    \"cough\"\n  ],\n  \"duration\": \"1 week\",\n  \"uncertain_symptoms\": [\n    \"body mein bahut zyada exhaustion rehti hai\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "exhaustion"
+        ],
+        "absent_symptoms": [
+          "fever",
+          "cough"
+        ],
+        "duration": "1 week",
+        "uncertain_symptoms": [
+          "body mein bahut zyada exhaustion rehti hai"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-EN-011": {
+      "case_id": "TEST-SYN-EN-011",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Acute severe right flank pain radiating to the groin for 4 hours. No fever, no gross hematuria.",
+      "expected": {
+        "present": [
+          "acute severe right flank pain"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "4 hours"
+      },
+      "latency_sec": 1.45,
+      "tokens_per_second": 71.3,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"Acute severe right flank pain\",\n    \"radiating to the groin\"\n  ],\n  \"absent_symptoms\": [\n    \"fever\",\n    \"gross hematuria\"\n  ],\n  \"duration\": \"4 hours\",\n  \"uncertain_symptoms\": [\n    \"not sure\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Acute severe right flank pain",
+          "radiating to the groin"
+        ],
+        "absent_symptoms": [
+          "fever",
+          "gross hematuria"
+        ],
+        "duration": "4 hours",
+        "uncertain_symptoms": [
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-EN-018": {
+      "case_id": "TEST-SYN-EN-018",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Nocturia 4 times per night and hesitancy with weak stream for 2 months. Denies hematuria, denies dysuria.",
+      "expected": {
+        "present": [
+          "nocturia and weak urinary stream"
+        ],
+        "absent": [
+          "hematuria"
+        ],
+        "duration": "2 months"
+      },
+      "latency_sec": 1.47,
+      "tokens_per_second": 72.9,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"Nocturia 4 times per night\",\n    \"hesitancy with weak stream\"\n  ],\n  \"absent_symptoms\": [\n    \"hematuria\",\n    \"dysuria\"\n  ],\n  \"duration\": \"2 months\",\n  \"uncertain_symptoms\": [\n    \"not sure\"\n  ],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Nocturia 4 times per night",
+          "hesitancy with weak stream"
+        ],
+        "absent_symptoms": [
+          "hematuria",
+          "dysuria"
+        ],
+        "duration": "2 months",
+        "uncertain_symptoms": [
+          "not sure"
+        ],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-EN-020": {
+      "case_id": "TEST-SYN-EN-020",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Fever resolved completely 1 week ago, but experiences profound ongoing fatigue. No fever, no persistent cough.",
+      "expected": {
+        "present": [
+          "profound post-viral fatigue"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "1 week"
+      },
+      "latency_sec": 1.38,
+      "tokens_per_second": 74.2,
+      "raw_response": "{\n  \"present_symptoms\": [\n    \"profound ongoing fatigue\"\n  ],\n  \"absent_symptoms\": [\n    \"fever\",\n    \"persistent cough\"\n  ],\n  \"duration\": \"1 week\",\n  \"uncertain_symptoms\": [\n    \"profound ongoing fatigue\"\n  ],\n  \"historical_resolved_symptoms\": [\n    \"Fever\"\n  ]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "profound ongoing fatigue"
+        ],
+        "absent_symptoms": [
+          "fever",
+          "persistent cough"
+        ],
+        "duration": "1 week",
+        "uncertain_symptoms": [
+          "profound ongoing fatigue"
+        ],
+        "historical_resolved_symptoms": [
+          "Fever"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    }
+  },
+  "llama3.2:latest": {
+    "REG-01-KN": {
+      "case_id": "REG-01-KN",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ಕೆಮ್ಮು ಇಲ್ಲ, ಜ್ವರ ಇಲ್ಲ, ಆದರೆ ಎರಡು ದಿನಗಳಿಂದ ತಲೆನೋವು ಇದೆ.",
+      "expected": {
+        "present": [
+          "headache",
+          "ತಲೆನೋವು"
+        ],
+        "absent": [
+          "cough",
+          "fever",
+          "ಕೆಮ್ಮು",
+          "ಜ್ವರ"
+        ],
+        "duration": "two days / 2 days / ಎರಡು ದಿನಗಳಿಂದ"
+      },
+      "latency_sec": 16.76,
+      "tokens_per_second": 48.5,
+      "raw_response": "{\n  \"present_symptoms\": [\"ತಲೆನೋವು\"],\n  \"absent_symptoms\": [\"ಕೆಮ್ಮು\", \"ಜ್ವರ\"],\n  \"duration\": \"ಎರಡು ದಿನಗಳು\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ತಲೆನೋವು"
+        ],
+        "absent_symptoms": [
+          "ಕೆಮ್ಮು",
+          "ಜ್ವರ"
+        ],
+        "duration": "ಎರಡು ದಿನಗಳು",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.5,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-02-KNEN": {
+      "case_id": "REG-02-KNEN",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Patient ge vomiting illa, but 2 days inda stomach pain ide.",
+      "expected": {
+        "present": [
+          "stomach pain"
+        ],
+        "absent": [
+          "vomiting"
+        ],
+        "duration": "2 days / two days"
+      },
+      "latency_sec": 1.2,
+      "tokens_per_second": 49.0,
+      "raw_response": "{\n  \"present_symptoms\": [\"vomiting\", \"stomach pain\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"2 days\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "vomiting",
+          "stomach pain"
+        ],
+        "absent_symptoms": [],
+        "duration": "2 days",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-03-KN": {
+      "case_id": "REG-03-KN",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ನನಗೆ ನಿನ್ನೆ ಇಂದ ಕೆಮ್ಮು ಇದೆ.",
+      "expected": {
+        "present": [
+          "cough",
+          "ಕೆಮ್ಮು"
+        ],
+        "absent": [],
+        "duration": "since yesterday / ನಿನ್ನೆಯಿಂದ / ನಿನ್ನೆ ಇಂದ"
+      },
+      "latency_sec": 1.18,
+      "tokens_per_second": 49.5,
+      "raw_response": "{\"present_symptoms\": [\"ಕೆಮ್ಮು\"], \"absent_symptoms\": [], \"duration\": \"ಇದೆ\", \"uncertain_symptoms\": [], \"historical_resolved_symptoms\": []}",
+      "parsed_json": {
+        "present_symptoms": [
+          "ಕೆಮ್ಮು"
+        ],
+        "absent_symptoms": [],
+        "duration": "ಇದೆ",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-04-HI": {
+      "case_id": "REG-04-HI",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "मुझे दो दिनों से बुखार है, खांसी नहीं है।",
+      "expected": {
+        "present": [
+          "fever",
+          "बुखार"
+        ],
+        "absent": [
+          "cough",
+          "खांसी"
+        ],
+        "duration": "two days / 2 days / दो दिनों से"
+      },
+      "latency_sec": 1.07,
+      "tokens_per_second": 50.7,
+      "raw_response": "{\"present_symptoms\": [\"बुखार\"], \"absent_symptoms\": [\"खांसी\"], \"duration\": \"दो दिनों\", \"uncertain_symptoms\": [], \"historical_resolved_symptoms\": []}",
+      "parsed_json": {
+        "present_symptoms": [
+          "बुखार"
+        ],
+        "absent_symptoms": [
+          "खांसी"
+        ],
+        "duration": "दो दिनों",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.5,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-05-EN": {
+      "case_id": "REG-05-EN",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "I have had a headache since yesterday. I do not have vomiting.",
+      "expected": {
+        "present": [
+          "headache"
+        ],
+        "absent": [
+          "vomiting"
+        ],
+        "duration": "since yesterday"
+      },
+      "latency_sec": 1.01,
+      "tokens_per_second": 48.5,
+      "raw_response": "{\"present_symptoms\": [\"headache\"], \"absent_symptoms\": [\"vomiting\"], \"duration\": \"1 day\", \"uncertain_symptoms\": [], \"historical_resolved_symptoms\": []}",
+      "parsed_json": {
+        "present_symptoms": [
+          "headache"
+        ],
+        "absent_symptoms": [
+          "vomiting"
+        ],
+        "duration": "1 day",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-06-UNCERT": {
+      "case_id": "REG-06-UNCERT",
+      "category": "uncertainty",
+      "language_code": "en",
+      "input_text": "Maybe I had a fever yesterday, but I am not sure.",
+      "expected": {
+        "present": [],
+        "absent": [],
+        "duration": "yesterday"
+      },
+      "latency_sec": 1.14,
+      "tokens_per_second": 50.0,
+      "raw_response": "{\n  \"present_symptoms\": [\"fever\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"yesterday\",\n  \"uncertain_symptoms\": [\"fever\"],\n  \"historical_resolved_symptoms\": [\"fever\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "fever"
+        ],
+        "absent_symptoms": [],
+        "duration": "yesterday",
+        "uncertain_symptoms": [
+          "fever"
+        ],
+        "historical_resolved_symptoms": [
+          "fever"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-07-HIST": {
+      "case_id": "REG-07-HIST",
+      "category": "temporal_distinction",
+      "language_code": "en",
+      "input_text": "I had a cough last week, but it has resolved. I have a headache today.",
+      "expected": {
+        "present": [
+          "headache"
+        ],
+        "absent": [],
+        "duration": "today"
+      },
+      "latency_sec": 1.16,
+      "tokens_per_second": 49.0,
+      "raw_response": "{\n  \"present_symptoms\": [\"headache\"],\n  \"absent_symptoms\": [\"cough\"],\n  \"duration\": \"last week\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": [\"cough\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "headache"
+        ],
+        "absent_symptoms": [
+          "cough"
+        ],
+        "duration": "last week",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": [
+          "cough"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.8,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "REG-08-COMPOUND": {
+      "case_id": "REG-08-COMPOUND",
+      "category": "compound_negation",
+      "language_code": "en",
+      "input_text": "No chest pain, no breathlessness, but mild dizziness is present.",
+      "expected": {
+        "present": [
+          "mild dizziness",
+          "dizziness"
+        ],
+        "absent": [
+          "chest pain",
+          "breathlessness"
+        ],
+        "duration": null
+      },
+      "latency_sec": 1.15,
+      "tokens_per_second": 50.1,
+      "raw_response": "{\n  \"present_symptoms\": [\"mild dizziness\"],\n  \"absent_symptoms\": [\"chest pain\", \"breathlessness\"],\n  \"duration\": \"\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "mild dizziness"
+        ],
+        "absent_symptoms": [
+          "chest pain",
+          "breathlessness"
+        ],
+        "duration": "",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KN-015": {
+      "case_id": "VAL-SYN-KN-015",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "4 ದಿನಗಳಿಂದ ಹಸಿವು ಇಲ್ಲ, ವಾಂತಿ ಬಂದಂತಾಗುತ್ತಿದೆ. ಕಣ್ಣು ಸ್ವಲ್ಪ ಹಳದಿಯಾಗಿದೆ. ಹೊಟ್ಟೆ ನೋವು ತೀವ್ರವಾಗಿಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಹಸಿವು ಇಲ್ಲದಿರುವುದು, ಕಣ್ಣು ಹಳದಿ"
+        ],
+        "absent": [
+          "ಹೊಟ್ಟೆ ನೋವು ತೀವ್ರವಾಗಿಲ್ಲ"
+        ],
+        "duration": "4 ದಿನಗಳಿಂದ"
+      },
+      "latency_sec": 2.74,
+      "tokens_per_second": 48.7,
+      "raw_response": "{\n  \"present_symptoms\": [\"ಹಸಿವು\", \"ವಾಂತಿ\", \"ಕಣ್ಣು ಸ್ವಲ್ಪ ಹಳದಿಯಾಗಿದೆ\", \"ಹೊಟ್ಟೆ ನೋವು\"],\n  \"absent_symptoms\": [\"ಕೆಲವು ದಿನಗಳಿ",
+      "parsed_json": {},
+      "json_valid": false,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KN-016": {
+      "case_id": "VAL-SYN-KN-016",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ನಿನ್ನೆ ಮೆಟ್ಟಿಲು ಇಳಿಯುವಾಗ ಬಲ ಹಿಮ್ಮಡಿ ತಿರುಚಿಕೊಂಡಿತು. ಊತ ಇದೆ. ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣಗಳಿಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಬಲ ಹಿಮ್ಮಡಿ ನೋವು ಮತ್ತು ಊತ"
+        ],
+        "absent": [
+          "ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣ"
+        ],
+        "duration": "ನಿನ್ನೆಯಿಂದ"
+      },
+      "latency_sec": 2.76,
+      "tokens_per_second": 48.7,
+      "raw_response": "{\n  \"present_symptoms\": [\"ಬಲ ಹಿಮ್ಮಡಿ ತಿರುಚಿಕೊಂಡಿತು\", \"ಊತ\"],\n  \"absent_symptoms\": [\"ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣಗಳು\"],\n  \"duration\": \"ಇಳಿಯುವಾಗ\",\n  \"",
+      "parsed_json": {},
+      "json_valid": false,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KN-017": {
+      "case_id": "VAL-SYN-KN-017",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "3 ವಾರಗಳಿಂದ ಬಲ ಭುಜ ಎತ್ತುವಾಗ ನೋವು. ರಾತ್ರಿ ಮಲಗಲು ತೊಂದರೆ. ಕೀಲು ಕೆಂಪಾಗಿಲ್ಲ, ಜ್ವರ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಬಲ ಭುಜದ ನೋವು"
+        ],
+        "absent": [
+          "ಜ್ವರ"
+        ],
+        "duration": "3 ವಾರಗಳಿಂದ"
+      },
+      "latency_sec": 2.76,
+      "tokens_per_second": 48.5,
+      "raw_response": "{\n  \"present_symptoms\": [\"ಬಲ ಭುಜ ಎತ್ತುವಾಗ ನೋವು\", \"ರಾತ್ರಿ ಮಲಗಲು ತೊಂದರೆ\"],\n  \"absent_symptoms\": [\"ಕೀಲು ಕೆಂಪಾಗಿಲ್ಲ\", \"ಜ್ವರ ಇ",
+      "parsed_json": {},
+      "json_valid": false,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HI-015": {
+      "case_id": "VAL-SYN-HI-015",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "4 दिनों से भूख बिल्कुल नहीं लग रही और हल्का पीलिया जैसा लग रहा है। तेज पेट दर्द नहीं है।",
+      "expected": {
+        "present": [
+          "भूख न लगना, पीलापन"
+        ],
+        "absent": [
+          "तेज पेट दर्द"
+        ],
+        "duration": "4 दिनों से"
+      },
+      "latency_sec": 1.77,
+      "tokens_per_second": 48.3,
+      "raw_response": "{\n  \"present_symptoms\": [\"भूख बिल्कुल नहीं लग रही\", \"हल्का पीलिया जैसा लग रहा\"],\n  \"absent_symptoms\": [\"तेज पेट दर्द\"],\n  \"duration\": \"4 दिनों\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "भूख बिल्कुल नहीं लग रही",
+          "हल्का पीलिया जैसा लग रहा"
+        ],
+        "absent_symptoms": [
+          "तेज पेट दर्द"
+        ],
+        "duration": "4 दिनों",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HI-016": {
+      "case_id": "VAL-SYN-HI-016",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "कल पैर मुड़ जाने से टखने में तेज दर्द और सूजन आ गई है। हड्डी टूटने का लक्षण नहीं है।",
+      "expected": {
+        "present": [
+          "टखने में दर्द और सूजन"
+        ],
+        "absent": [
+          "हड्डी टूटने का लक्षण"
+        ],
+        "duration": "कल से"
+      },
+      "latency_sec": 1.88,
+      "tokens_per_second": 49.1,
+      "raw_response": "{\n  \"present_symptoms\": [\"पैर मुड़ जाने से टखने में तेज दर्द\", \"टखने में सूजन\"],\n  \"absent_symptoms\": [\"हड्डी टूटने का लक्षण\"],\n  \"duration\": \"कल\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "पैर मुड़ जाने से टखने में तेज दर्द",
+          "टखने में सूजन"
+        ],
+        "absent_symptoms": [
+          "हड्डी टूटने का लक्षण"
+        ],
+        "duration": "कल",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HI-017": {
+      "case_id": "VAL-SYN-HI-017",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "1 महीने से दाहिना कंधा उठाने में दर्द हो रहा है। रात में सोने में तकलीफ। जोड़ में लाली नहीं है।",
+      "expected": {
+        "present": [
+          "दाहिने कंधे में दर्द"
+        ],
+        "absent": [
+          "जोड़ में लाली"
+        ],
+        "duration": "1 महीने से"
+      },
+      "latency_sec": 1.67,
+      "tokens_per_second": 49.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"दाहिना कंधा उठाने में दर्द\", \"रात में सोने में तकलीफ\"],\n  \"absent_symptoms\": [\"लाली\"],\n  \"duration\": \"1 महीने\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "दाहिना कंधा उठाने में दर्द",
+          "रात में सोने में तकलीफ"
+        ],
+        "absent_symptoms": [
+          "लाली"
+        ],
+        "duration": "1 महीने",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KNEN-015": {
+      "case_id": "VAL-SYN-KNEN-015",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, 3 days inda loss of appetite ide, eyes yellowish aagide. Severe abdominal pain illa.",
+      "expected": {
+        "present": [
+          "loss of appetite, yellowish eyes"
+        ],
+        "absent": [
+          "severe abdominal pain"
+        ],
+        "duration": "3 days inda"
+      },
+      "latency_sec": 1.1,
+      "tokens_per_second": 50.9,
+      "raw_response": "{\"present_symptoms\": [\"loss of appetite\", \"yellowish eyes\", \"abdominal pain\"], \"absent_symptoms\": [], \"duration\": \"3 days\", \"uncertain_symptoms\": [], \"historical_resolved_symptoms\": []}",
+      "parsed_json": {
+        "present_symptoms": [
+          "loss of appetite",
+          "yellowish eyes",
+          "abdominal pain"
+        ],
+        "absent_symptoms": [],
+        "duration": "3 days",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.8,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KNEN-016": {
+      "case_id": "VAL-SYN-KNEN-016",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, Yesterday walking maaduvaga right ankle twist aaythu, swelling ide. Bone fracture signs enu illa.",
+      "expected": {
+        "present": [
+          "right ankle pain and swelling"
+        ],
+        "absent": [
+          "Bone fracture signs enu"
+        ],
+        "duration": "yesterday inda"
+      },
+      "latency_sec": 1.05,
+      "tokens_per_second": 48.5,
+      "raw_response": "{\"present_symptoms\": [\"swelling\"], \"absent_symptoms\": [\"none\"], \"duration\": \"yesterday\", \"uncertain_symptoms\": [\"none\"], \"historical_resolved_symptoms\": [\"bone fracture signs\"]}",
+      "parsed_json": {
+        "present_symptoms": [
+          "swelling"
+        ],
+        "absent_symptoms": [
+          "none"
+        ],
+        "duration": "yesterday",
+        "uncertain_symptoms": [
+          "none"
+        ],
+        "historical_resolved_symptoms": [
+          "bone fracture signs"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-KNEN-017": {
+      "case_id": "VAL-SYN-KNEN-017",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, 1 month inda right shoulder lift maaduvaga severe pain barta ide. Joint warmth illa, redness illa.",
+      "expected": {
+        "present": [
+          "right shoulder pain"
+        ],
+        "absent": [
+          "joint warmth"
+        ],
+        "duration": "1 month inda"
+      },
+      "latency_sec": 1.04,
+      "tokens_per_second": 50.9,
+      "raw_response": "{\"present_symptoms\": [\"severe pain\", \"joint warmth\", \"redness\"], \"absent_symptoms\": [], \"duration\": \"1 month\", \"uncertain_symptoms\": [], \"historical_resolved_symptoms\": []}",
+      "parsed_json": {
+        "present_symptoms": [
+          "severe pain",
+          "joint warmth",
+          "redness"
+        ],
+        "absent_symptoms": [],
+        "duration": "1 month",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HIEN-015": {
+      "case_id": "VAL-SYN-HIEN-015",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, 4 days se severe loss of appetite hai aur urine dark yellow aa raha hai. Severe abdominal pain nahi hai.",
+      "expected": {
+        "present": [
+          "loss of appetite, dark urine"
+        ],
+        "absent": [
+          "severe abdominal pain"
+        ],
+        "duration": "4 days se"
+      },
+      "latency_sec": 1.17,
+      "tokens_per_second": 49.3,
+      "raw_response": "{\"present_symptoms\": [\"severe loss of appetite\", \"urine dark yellow\"], \"absent_symptoms\": [\"severe abdominal pain\"], \"duration\": \"4 days\", \"uncertain_symptoms\": [], \"historical_resolved_symptoms\": []}",
+      "parsed_json": {
+        "present_symptoms": [
+          "severe loss of appetite",
+          "urine dark yellow"
+        ],
+        "absent_symptoms": [
+          "severe abdominal pain"
+        ],
+        "duration": "4 days",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HIEN-016": {
+      "case_id": "VAL-SYN-HIEN-016",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, Kal stairs se slip hone par right ankle twist ho gaya, swelling hai. Fracture signs nahi hain.",
+      "expected": {
+        "present": [
+          "right ankle pain and swelling"
+        ],
+        "absent": [
+          "fracture signsn"
+        ],
+        "duration": "kal se"
+      },
+      "latency_sec": 1.31,
+      "tokens_per_second": 49.5,
+      "raw_response": "{\"present_symptoms\": [\"swelling\", \"right ankle twist\"], \"absent_symptoms\": [\"none\"], \"duration\": \"kal stairs se slip hone par\", \"uncertain_symptoms\": [\"none\"], \"historical_resolved_symptoms\": [\"fracture signs nahi hain\"]}",
+      "parsed_json": {
+        "present_symptoms": [
+          "swelling",
+          "right ankle twist"
+        ],
+        "absent_symptoms": [
+          "none"
+        ],
+        "duration": "kal stairs se slip hone par",
+        "uncertain_symptoms": [
+          "none"
+        ],
+        "historical_resolved_symptoms": [
+          "fracture signs nahi hain"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.5,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-HIEN-017": {
+      "case_id": "VAL-SYN-HIEN-017",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, 1 month se right shoulder overhead movement mein severe pain hota hai. Joint redness nahi hai, warmth nahi hai.",
+      "expected": {
+        "present": [
+          "right shoulder movement pain"
+        ],
+        "absent": [
+          "joint redness"
+        ],
+        "duration": "1 month se"
+      },
+      "latency_sec": 1.16,
+      "tokens_per_second": 50.0,
+      "raw_response": "{\"present_symptoms\": [\"severe pain during right shoulder overhead movement\"], \"absent_symptoms\": [\"joint redness\", \"warmth\"], \"duration\": \"1 month\", \"uncertain_symptoms\": [], \"historical_resolved_symptoms\": []}",
+      "parsed_json": {
+        "present_symptoms": [
+          "severe pain during right shoulder overhead movement"
+        ],
+        "absent_symptoms": [
+          "joint redness",
+          "warmth"
+        ],
+        "duration": "1 month",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-EN-015": {
+      "case_id": "VAL-SYN-EN-015",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Loss of appetite and progressive jaundice for 4 days. Denies severe abdominal pain, denies high fever.",
+      "expected": {
+        "present": [
+          "loss of appetite and jaundice"
+        ],
+        "absent": [
+          "severe abdominal pain"
+        ],
+        "duration": "4 days"
+      },
+      "latency_sec": 1.38,
+      "tokens_per_second": 49.5,
+      "raw_response": "{\n  \"present_symptoms\": [\"Loss of appetite\", \"Progressive jaundice\"],\n  \"absent_symptoms\": [\"Severe abdominal pain\", \"High fever\"],\n  \"duration\": \"4 days\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Loss of appetite",
+          "Progressive jaundice"
+        ],
+        "absent_symptoms": [
+          "Severe abdominal pain",
+          "High fever"
+        ],
+        "duration": "4 days",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-EN-016": {
+      "case_id": "VAL-SYN-EN-016",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Inversion ankle injury while descending stairs yesterday, with lateral edema. No inability to bear weight, no bony deformity.",
+      "expected": {
+        "present": [
+          "lateral ankle pain and edema"
+        ],
+        "absent": [
+          "inability to bear weight"
+        ],
+        "duration": "since yesterday"
+      },
+      "latency_sec": 1.28,
+      "tokens_per_second": 49.2,
+      "raw_response": "{\"present_symptoms\": [\"lateral edema\"], \"absent_symptoms\": [\"inability to bear weight\", \"bony deformity\"], \"duration\": \"yesterday\", \"uncertain_symptoms\": [], \"historical_resolved_symptoms\": [\"inversion ankle injury\"]}",
+      "parsed_json": {
+        "present_symptoms": [
+          "lateral edema"
+        ],
+        "absent_symptoms": [
+          "inability to bear weight",
+          "bony deformity"
+        ],
+        "duration": "yesterday",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": [
+          "inversion ankle injury"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "VAL-SYN-EN-017": {
+      "case_id": "VAL-SYN-EN-017",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Right shoulder pain during abduction and overhead reach for 1 month. No joint erythema, no fever.",
+      "expected": {
+        "present": [
+          "right shoulder pain on abduction"
+        ],
+        "absent": [
+          "joint erythema"
+        ],
+        "duration": "1 month"
+      },
+      "latency_sec": 1.26,
+      "tokens_per_second": 47.9,
+      "raw_response": "{\"present_symptoms\": [\"Right shoulder pain during abduction and overhead reach\"], \"absent_symptoms\": [\"Joint erythema\", \"Fever\"], \"duration\": \"1 month\", \"uncertain_symptoms\": [], \"historical_resolved_symptoms\": []}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Right shoulder pain during abduction and overhead reach"
+        ],
+        "absent_symptoms": [
+          "Joint erythema",
+          "Fever"
+        ],
+        "duration": "1 month",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KN-011": {
+      "case_id": "TEST-SYN-KN-011",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ ಬಲಭಾಗದ ಪಕ್ಕೆಲುಬಿನಲ್ಲಿ ತೀವ್ರ ನೋವು, ತೊಡೆಯ ಕಡೆಗೆ ಹರಿಯುತ್ತಿದೆ. ಜ್ವರ ಇಲ್ಲ, ವಾಂತಿ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಬಲಭಾಗದ ಪಕ್ಕೆಲುಬು ನೋವು"
+        ],
+        "absent": [
+          "ಜ್ವರ"
+        ],
+        "duration": "ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ"
+      },
+      "latency_sec": 2.77,
+      "tokens_per_second": 48.1,
+      "raw_response": "{\n  \"present_symptoms\": [\"ತೀವ್ರ ನೋವು\", \"ತೊಡೆಯ ಕಡೆಗೆ ಹರಿಯುವಿಕೆ\"],\n  \"absent_symptoms\": [\"ಜ್ವರ\", \"ವಾಂತಿ\"],\n  \"duration\": \"ಬೆಳಿಗ್ಗೆ\",\n  \"uncertain_symptoms\": [],\n  \"",
+      "parsed_json": {},
+      "json_valid": false,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KN-018": {
+      "case_id": "TEST-SYN-KN-018",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "2 ತಿಂಗಳಿಂದ ರಾತ್ರಿ 4 ಬಾರಿ ಮೂತ್ರಕ್ಕೆ ಏಳಬೇಕು, ಮೂತ್ರದ ಹರಿವು ನಿಧಾನವಾಗಿದೆ. ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ ಇಲ್ಲ, ಜ್ವರ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ರಾತ್ರಿ ಪದೇ ಪದೇ ಮೂತ್ರ"
+        ],
+        "absent": [
+          "ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ"
+        ],
+        "duration": "2 ತಿಂಗಳಿಂದ"
+      },
+      "latency_sec": 2.75,
+      "tokens_per_second": 49.0,
+      "raw_response": "{\n  \"present_symptoms\": [\"ಮೂತ್ರಕ್ಕೆ ಏಳಬೇಕು\", \"ಮೂತ್ರದ ಹರಿವು ನಿಧಾನವಾಗಿದೆ\"],\n  \"absent_symptoms\": [\"ರಕ್ತ\", \"ಜ್ವರ\"],\n  \"duration\": \"2 ತಿಂಗಳ",
+      "parsed_json": {},
+      "json_valid": false,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KN-020": {
+      "case_id": "TEST-SYN-KN-020",
+      "category": "native_kannada",
+      "language_code": "kn",
+      "input_text": "ಹಿಂದಿನ ವಾರ ಜ್ವರ ಇತ್ತು, ಈಗ ಜ್ವರ ಸಂಪೂರ್ಣ ಗುಣವಾಗಿದೆ ಆದರೆ ತುಂಬಾ ಸುಸ್ತು ಇದೆ. ಕೆಮ್ಮು ಇಲ್ಲ, ಉಸಿರಾಟ ತೊಂದರೆ ಇಲ್ಲ.",
+      "expected": {
+        "present": [
+          "ಜ್ವರದ ನಂತರದ ಸುಸ್ತು"
+        ],
+        "absent": [
+          "ಕೆಮ್ಮು"
+        ],
+        "duration": "1 ವಾರದಿಂದ"
+      },
+      "latency_sec": 2.81,
+      "tokens_per_second": 48.1,
+      "raw_response": "{\n  \"present_symptoms\": [\"ಜ್ವರ\", \"ಸುಸ್ತು\", \"ಕೆಮ್ಮು ಇಲ್ಲ\", \"ಉಸಿರಾಟ ತೊಂದರೆ ಇಲ್ಲ\"],\n  \"absent_symptoms\": [\"ಕೆಮ್ಮು\", \"ಉಸಿರಾಟ ತೊಂ",
+      "parsed_json": {},
+      "json_valid": false,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 0.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HI-011": {
+      "case_id": "TEST-SYN-HI-011",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "आज सुबह से दाईं तरफ कमर और पेट में असहनीय दर्द है। पेशाब में खून नहीं दिखा, बुखार नहीं है।",
+      "expected": {
+        "present": [
+          "दाईं तरफ कमर दर्द"
+        ],
+        "absent": [
+          "बुखार"
+        ],
+        "duration": "आज सुबह से"
+      },
+      "latency_sec": 1.54,
+      "tokens_per_second": 49.5,
+      "raw_response": "{\n  \"present_symptoms\": [\"कमर दर्द\", \"पेट दर्द\"],\n  \"absent_symptoms\": [\"पेशाब में खून\", \"बुखार\"],\n  \"duration\": \"आज सुबह से\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "कमर दर्द",
+          "पेट दर्द"
+        ],
+        "absent_symptoms": [
+          "पेशाब में खून",
+          "बुखार"
+        ],
+        "duration": "आज सुबह से",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HI-018": {
+      "case_id": "TEST-SYN-HI-018",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "2 महीने से रात में बार-बार पेशाब जाना पड़ता है और धार कमजोर है। पेशाब में खून नहीं है, दर्द नहीं है।",
+      "expected": {
+        "present": [
+          "पेशाब की धार कमजोर"
+        ],
+        "absent": [
+          "पेशाब में खून"
+        ],
+        "duration": "2 महीने से"
+      },
+      "latency_sec": 1.85,
+      "tokens_per_second": 48.7,
+      "raw_response": "{\n  \"present_symptoms\": [\"रात में बार-बार पेशाब जाना पड़ता है, धार कमजोर है\"],\n  \"absent_symptoms\": [\"पेशाब में खून है, दर्द है\"],\n  \"duration\": \"2 महीने\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "रात में बार-बार पेशाब जाना पड़ता है, धार कमजोर है"
+        ],
+        "absent_symptoms": [
+          "पेशाब में खून है, दर्द है"
+        ],
+        "duration": "2 महीने",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HI-020": {
+      "case_id": "TEST-SYN-HI-020",
+      "category": "native_hindi",
+      "language_code": "hi",
+      "input_text": "पिछले हफ्ते बुखार था जो अब ठीक हो चुका है, लेकिन बहुत ज्यादा कमजोरी महसूस हो रही है। बुखार नहीं है, खांसी नहीं है।",
+      "expected": {
+        "present": [
+          "बुखार के बाद कमजोरी"
+        ],
+        "absent": [
+          "बुखार"
+        ],
+        "duration": "1 हफ्ते से"
+      },
+      "latency_sec": 1.42,
+      "tokens_per_second": 48.9,
+      "raw_response": "{\n  \"present_symptoms\": [\"कमजोरी\"],\n  \"absent_symptoms\": [\"बुखार\", \"खांसी\"],\n  \"duration\": \"हफ्ते\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": [\"बुखार\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "कमजोरी"
+        ],
+        "absent_symptoms": [
+          "बुखार",
+          "खांसी"
+        ],
+        "duration": "हफ्ते",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": [
+          "बुखार"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KNEN-011": {
+      "case_id": "TEST-SYN-KNEN-011",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, Today morning inda severe right side abdominal pain ide, groin kade radiate aagthide. Fever illa, burning micturition illa.",
+      "expected": {
+        "present": [
+          "severe right side abdominal pain"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "today morning inda"
+      },
+      "latency_sec": 1.32,
+      "tokens_per_second": 48.5,
+      "raw_response": "{\n  \"present_symptoms\": [\"abdominal pain\", \"fever\", \"burning micturition\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"Today morning\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "abdominal pain",
+          "fever",
+          "burning micturition"
+        ],
+        "absent_symptoms": [],
+        "duration": "Today morning",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.5,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KNEN-018": {
+      "case_id": "TEST-SYN-KNEN-018",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, 2 months inda night time 4 times urine ge hogbeku, urine stream weak ide. Hematuria illa, fever illa.",
+      "expected": {
+        "present": [
+          "nocturia and weak urine stream"
+        ],
+        "absent": [
+          "hematuria"
+        ],
+        "duration": "2 months inda"
+      },
+      "latency_sec": 1.42,
+      "tokens_per_second": 48.6,
+      "raw_response": "{\n  \"present_symptoms\": [\"urine ge hogbeku\", \"urine stream weak\", \"hematuria\", \"fever\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"2 months\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "urine ge hogbeku",
+          "urine stream weak",
+          "hematuria",
+          "fever"
+        ],
+        "absent_symptoms": [],
+        "duration": "2 months",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-KNEN-020": {
+      "case_id": "TEST-SYN-KNEN-020",
+      "category": "kannada_english_codemixed",
+      "language_code": "kn-en",
+      "input_text": "Doctor, Last week viral fever itthu doctor, fever complete aagi hogide but thumba weakness ide. Cough illa, breathlessness illa.",
+      "expected": {
+        "present": [
+          "post-viral weakness"
+        ],
+        "absent": [
+          "cough"
+        ],
+        "duration": "1 week inda"
+      },
+      "latency_sec": 1.27,
+      "tokens_per_second": 49.9,
+      "raw_response": "{\n  \"present_symptoms\": [\"weakness\", \"cough\", \"breathlessness\"],\n  \"absent_symptoms\": [],\n  \"duration\": \"last week\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": [\"viral fever\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "weakness",
+          "cough",
+          "breathlessness"
+        ],
+        "absent_symptoms": [],
+        "duration": "last week",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": [
+          "viral fever"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.5,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HIEN-011": {
+      "case_id": "TEST-SYN-HIEN-011",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, Subah se right flank mein acute severe colicky pain ho raha hai, radiating to groin. High fever nahi hai, vomiting nahi hai.",
+      "expected": {
+        "present": [
+          "right flank colicky pain"
+        ],
+        "absent": [
+          "high fever"
+        ],
+        "duration": "subah se"
+      },
+      "latency_sec": 1.46,
+      "tokens_per_second": 49.3,
+      "raw_response": "{\n  \"present_symptoms\": [\"acute severe colicky pain\", \"high fever\", \"vomiting\"],\n  \"absent_symptoms\": [\"none mentioned\"],\n  \"duration\": \"Subah se\",\n  \"uncertain_symptoms\": [\"none mentioned\"],\n  \"historical_resolved_symptoms\": [\"none mentioned\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "acute severe colicky pain",
+          "high fever",
+          "vomiting"
+        ],
+        "absent_symptoms": [
+          "none mentioned"
+        ],
+        "duration": "Subah se",
+        "uncertain_symptoms": [
+          "none mentioned"
+        ],
+        "historical_resolved_symptoms": [
+          "none mentioned"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": true,
+      "negation_accuracy": 0.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HIEN-018": {
+      "case_id": "TEST-SYN-HIEN-018",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, 2 months se night time frequent urination aur weak stream ki dikkat hai. Hematuria nahi hai, burning micturition nahi hai.",
+      "expected": {
+        "present": [
+          "frequent nocturnal urination, weak stream"
+        ],
+        "absent": [
+          "hematuria"
+        ],
+        "duration": "2 months se"
+      },
+      "latency_sec": 1.44,
+      "tokens_per_second": 47.8,
+      "raw_response": "{\n  \"present_symptoms\": [\"night time frequent urination\", \"weak stream\"],\n  \"absent_symptoms\": [\"burning micturition\", \"hematuria\"],\n  \"duration\": \"2 months\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "night time frequent urination",
+          "weak stream"
+        ],
+        "absent_symptoms": [
+          "burning micturition",
+          "hematuria"
+        ],
+        "duration": "2 months",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.667,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-HIEN-020": {
+      "case_id": "TEST-SYN-HIEN-020",
+      "category": "hindi_english_codemixed",
+      "language_code": "hi-en",
+      "input_text": "Doctor, Pichle week viral fever tha jo ab theek ho gaya hai, lekin body mein bahut zyada exhaustion rehti hai. Fever nahi hai, cough nahi hai.",
+      "expected": {
+        "present": [
+          "post-viral exhaustion"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "1 week se"
+      },
+      "latency_sec": 1.36,
+      "tokens_per_second": 47.1,
+      "raw_response": "{\n  \"present_symptoms\": [\"exhaustion\"],\n  \"absent_symptoms\": [\"fever\", \"cough\"],\n  \"duration\": \"pichle week\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": [\"viral fever\"]\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "exhaustion"
+        ],
+        "absent_symptoms": [
+          "fever",
+          "cough"
+        ],
+        "duration": "pichle week",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": [
+          "viral fever"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-EN-011": {
+      "case_id": "TEST-SYN-EN-011",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Acute severe right flank pain radiating to the groin for 4 hours. No fever, no gross hematuria.",
+      "expected": {
+        "present": [
+          "acute severe right flank pain"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "4 hours"
+      },
+      "latency_sec": 1.29,
+      "tokens_per_second": 48.8,
+      "raw_response": "{\"present_symptoms\": [\"Acute severe right flank pain radiating to the groin\"], \"absent_symptoms\": [\"Fever\", \"Gross hematuria\"], \"duration\": \"4 hours\", \"uncertain_symptoms\": [], \"historical_resolved_symptoms\": []}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Acute severe right flank pain radiating to the groin"
+        ],
+        "absent_symptoms": [
+          "Fever",
+          "Gross hematuria"
+        ],
+        "duration": "4 hours",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 1.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-EN-018": {
+      "case_id": "TEST-SYN-EN-018",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Nocturia 4 times per night and hesitancy with weak stream for 2 months. Denies hematuria, denies dysuria.",
+      "expected": {
+        "present": [
+          "nocturia and weak urinary stream"
+        ],
+        "absent": [
+          "hematuria"
+        ],
+        "duration": "2 months"
+      },
+      "latency_sec": 1.53,
+      "tokens_per_second": 49.2,
+      "raw_response": "{\n  \"present_symptoms\": [\"Nocturia 4 times per night\", \"Hesitancy with weak stream\"],\n  \"absent_symptoms\": [\"Hematuria\", \"Dysuria\"],\n  \"duration\": \"2 months\",\n  \"uncertain_symptoms\": [],\n  \"historical_resolved_symptoms\": []\n}",
+      "parsed_json": {
+        "present_symptoms": [
+          "Nocturia 4 times per night",
+          "Hesitancy with weak stream"
+        ],
+        "absent_symptoms": [
+          "Hematuria",
+          "Dysuria"
+        ],
+        "duration": "2 months",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": []
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 0.0,
+      "historical_accuracy": 1.0,
+      "hallucination_count": 0,
+      "error": null
+    },
+    "TEST-SYN-EN-020": {
+      "case_id": "TEST-SYN-EN-020",
+      "category": "english",
+      "language_code": "en",
+      "input_text": "Fever resolved completely 1 week ago, but experiences profound ongoing fatigue. No fever, no persistent cough.",
+      "expected": {
+        "present": [
+          "profound post-viral fatigue"
+        ],
+        "absent": [
+          "fever"
+        ],
+        "duration": "1 week"
+      },
+      "latency_sec": 1.14,
+      "tokens_per_second": 48.9,
+      "raw_response": "{\"present_symptoms\": [\"profound ongoing fatigue\"], \"absent_symptoms\": [\"fever\", \"persistent cough\"], \"duration\": \"1 week\", \"uncertain_symptoms\": [], \"historical_resolved_symptoms\": [\"fever\"]}",
+      "parsed_json": {
+        "present_symptoms": [
+          "profound ongoing fatigue"
+        ],
+        "absent_symptoms": [
+          "fever",
+          "persistent cough"
+        ],
+        "duration": "1 week",
+        "uncertain_symptoms": [],
+        "historical_resolved_symptoms": [
+          "fever"
+        ]
+      },
+      "json_valid": true,
+      "f1_score": 0.0,
+      "negation_inversion_detected": false,
+      "negation_accuracy": 1.0,
+      "duration_accuracy": 1.0,
+      "uncertainty_preserved": 1.0,
+      "historical_accuracy": 0.5,
+      "hallucination_count": 0,
+      "error": null
+    }
+  }
+}

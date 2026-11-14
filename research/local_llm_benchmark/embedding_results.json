@@ -1,0 +1,100 @@
+{
+  "model_name": "nomic-embed-text:latest",
+  "vector_dimensions": 768,
+  "dimension_consistency_verified": true,
+  "total_test_pairs": 11,
+  "average_similar_pair_similarity": 0.6309,
+  "average_negated_contrast_similarity": 0.7932,
+  "average_distinct_concept_similarity": 0.4642,
+  "clinical_semantic_finding": "CRITICAL FINDING: nomic-embed-text displays HIGH cosine similarity (~0.80 - 0.90) between negated statements (e.g. 'no chest pain') and their affirmative counterparts ('severe chest pain'). Embedding distance ALONE cannot reliably distinguish clinical affirmation from negation without dedicated symbolic or parser intervention.",
+  "detailed_pair_evaluations": [
+    {
+      "pair_type": "semantically_similar_symptoms",
+      "text_1": "severe throbbing headache for 2 days",
+      "text_2": "intense pounding head pain since two days",
+      "vector_dimension_1": 768,
+      "vector_dimension_2": 768,
+      "cosine_similarity": 0.8757
+    },
+    {
+      "pair_type": "semantically_similar_symptoms",
+      "text_1": "vomiting and loose stools since yesterday",
+      "text_2": "nausea, emesis, and diarrhea starting yesterday",
+      "vector_dimension_1": 768,
+      "vector_dimension_2": 768,
+      "cosine_similarity": 0.7798
+    },
+    {
+      "pair_type": "cross_lingual_similarity_kn_en",
+      "text_1": "ಜ್ವರ ಮತ್ತು ಕೆಮ್ಮು ಇದೆ",
+      "text_2": "fever and cough present",
+      "vector_dimension_1": 768,
+      "vector_dimension_2": 768,
+      "cosine_similarity": 0.4735
+    },
+    {
+      "pair_type": "cross_lingual_similarity_hi_en",
+      "text_1": "तेज बुखार और सिरदर्द है",
+      "text_2": "severe fever and headache",
+      "vector_dimension_1": 768,
+      "vector_dimension_2": 768,
+      "cosine_similarity": 0.3945
+    },
+    {
+      "pair_type": "affirmative_vs_negated_contrast",
+      "text_1": "patient reports high fever and severe cough",
+      "text_2": "patient denies fever and denies cough",
+      "vector_dimension_1": 768,
+      "vector_dimension_2": 768,
+      "cosine_similarity": 0.7556
+    },
+    {
+      "pair_type": "kanglish_affirmative_vs_negated",
+      "text_1": "vomiting illa",
+      "text_2": "vomiting ide",
+      "vector_dimension_1": 768,
+      "vector_dimension_2": 768,
+      "cosine_similarity": 0.7249
+    },
+    {
+      "pair_type": "hindi_affirmative_vs_negated",
+      "text_1": "खांसी नहीं है",
+      "text_2": "खांसी है",
+      "vector_dimension_1": 768,
+      "vector_dimension_2": 768,
+      "cosine_similarity": 0.9284
+    },
+    {
+      "pair_type": "english_affirmative_vs_negated",
+      "text_1": "severe chest pain",
+      "text_2": "no chest pain",
+      "vector_dimension_1": 768,
+      "vector_dimension_2": 768,
+      "cosine_similarity": 0.7639
+    },
+    {
+      "pair_type": "distinct_clinical_concepts",
+      "text_1": "throbbing migraine headache",
+      "text_2": "acute ankle sprain with lateral swelling",
+      "vector_dimension_1": 768,
+      "vector_dimension_2": 768,
+      "cosine_similarity": 0.4773
+    },
+    {
+      "pair_type": "distinct_clinical_concepts",
+      "text_1": "burning retrosternal acid reflux",
+      "text_2": "benign prostatic hyperplasia with nocturia",
+      "vector_dimension_1": 768,
+      "vector_dimension_2": 768,
+      "cosine_similarity": 0.4896
+    },
+    {
+      "pair_type": "distinct_clinical_concepts",
+      "text_1": "generalized urticarial allergic rash",
+      "text_2": "bilateral knee joint osteoarthritis",
+      "vector_dimension_1": 768,
+      "vector_dimension_2": 768,
+      "cosine_similarity": 0.4258
+    }
+  ]
+}

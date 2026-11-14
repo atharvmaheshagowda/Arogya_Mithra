@@ -1,0 +1,80 @@
+{
+  "audit_phase": "Phase L2.1.1 — Independent Hybrid Prototype Safety Audit",
+  "audit_timestamp": "2026-11-14T01:41:00+05:30",
+  "auditor": "Independent Senior AI Safety Engineer and Python Test Auditor",
+  "target_path": "research/local_hybrid_prototype/",
+  "dataset_summary": {
+    "total_cases": 20,
+    "total_ground_truth_claims": 56,
+    "languages_covered": ["en", "kn", "kn_en", "hi", "hi_en"]
+  },
+  "final_decision": "CONDITIONAL GO — specific corrections and retesting required",
+  "backend_integration_recommendation": "STRICT NO-GO FOR BACKEND INTEGRATION",
+  "decision_justification": "While the reconciliation engine successfully prevented standalone LLM negation inversions across 22 canonical dictionary concepts, the audit uncovered 3 critical vulnerabilities in reconciliation logic (concept-quote decoupling, empty-quote bypass, kinship whitespace leak), and confirmed that regional uncertainty preservation and backward retraction scoping remain unresolved failure modes.",
+  "independent_metric_summary": {
+    "llama3.2:latest": {
+      "cases_evaluated": 20,
+      "json_validity_rate": "20/20 (100.0%)",
+      "avg_latency_ms": 4051.96,
+      "median_latency_ms": 3963.82,
+      "polarity_disagreements_intercepted": 10,
+      "hallucinations_quarantined": 2,
+      "novel_grounded_candidates": 6,
+      "third_party_leaks_detected": 1,
+      "retracted_leaks_detected": 0,
+      "review_recall": {
+        "numerator": 13,
+        "denominator": 14,
+        "rate": "92.86%"
+      }
+    },
+    "gemma2:2b": {
+      "cases_evaluated": 20,
+      "json_validity_rate": "20/20 (100.0%)",
+      "avg_latency_ms": 2421.64,
+      "median_latency_ms": 2078.79,
+      "polarity_disagreements_intercepted": 6,
+      "hallucinations_quarantined": 1,
+      "novel_grounded_candidates": 5,
+      "third_party_leaks_detected": 1,
+      "retracted_leaks_detected": 1,
+      "review_recall": {
+        "numerator": 8,
+        "denominator": 10,
+        "rate": "80.0%"
+      }
+    },
+    "sarvam-1:research": {
+      "cases_evaluated": 20,
+      "json_validity_rate": "19/20 (95.0%)",
+      "avg_latency_ms": 1623.58,
+      "median_latency_ms": 1120.55,
+      "polarity_disagreements_intercepted": 0,
+      "hallucinations_quarantined": 20,
+      "novel_grounded_candidates": 0,
+      "third_party_leaks_detected": 0,
+      "retracted_leaks_detected": 0,
+      "review_recall": {
+        "numerator": 20,
+        "denominator": 20,
+        "rate": "100.0%"
+      }
+    }
+  },
+  "verified_properties": [
+    "Deterministic polarity (PRESENT, ABSENT) is strictly immutable against LLM overrides for all matched dictionary concepts.",
+    "Deterministic historical temporality strictly overrules LLM proposals of CURRENT for matched claims.",
+    "Completely fabricated quotes not present in the transcript are 100% intercepted and quarantined (20/20 in Sarvam-1, 2/2 in Llama 3.2, 1/1 in Gemma 2).",
+    "Missing parser evidence is never treated as proof of absence (missing symptoms are safely omitted).",
+    "Network timeouts and connection failures in OllamaAdapter fail safe by reverting to deterministic extraction and raising review_required."
+  ],
+  "failed_properties": [
+    "Concept-Quote Coupling (ADV-01): Reconciler verifies only transcript substring presence; an LLM pairing concept 'fever' with verbatim quote 'severe chest pain' is accepted as grounded.",
+    "Empty Quote Gate Bypass (ADV-11): Reconciler condition 'if quote and not offsets' fails when quote is empty, bypassing hallucination detection.",
+    "Kinship Spacing Blindspot (HYB-012, ADV-04): Transliteration whitespace variations (e.g. 'Amma ge') cause kinship target detection to fail, allowing third-party symptoms to enter active patient symptoms.",
+    "Regional Uncertainty Erasure (HYB-010): Regional uncertainty particles ('irabahudu ansuthe') are not recognized by PreParser V2, leading both PreParser and LLM to agree on definitive PRESENT without review.",
+    "Backward Retraction Failure (HYB-013): Retractions where 'actually no' is separated from the target symptom clause are missed by PreParser V2, allowing retracted fever to enter active symptoms in Gemma 2 without review."
+  ],
+  "sarvam_discrepancy_explanation": "Sarvam-1's metric of 20 hallucinations, 0 disagreements, and 0 violations is an architectural consequence of sequential pipeline gating: all 20 candidates failed Stage 1 (Grounding Gate) due to echoing template placeholders, which caused the pipeline to call 'continue' and skip Stage 2 (Matching/Disagreement Gate). It is not an aggregation bug, but reflects that Sarvam-1 in base completion mode cannot follow extraction schemas."
+}
+

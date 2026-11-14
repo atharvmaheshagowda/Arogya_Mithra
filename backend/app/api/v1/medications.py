@@ -57,7 +57,7 @@ def create_medication_catalogue_item(
     cleaned_ingredients = [clean_text(i) for i in med_in.active_ingredients if i.strip()]
     if not cleaned_ingredients:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="At least one valid active ingredient is required.",
         )
 

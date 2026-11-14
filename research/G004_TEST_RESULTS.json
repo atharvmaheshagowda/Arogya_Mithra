@@ -1,0 +1,58 @@
+{
+  "phase": "G",
+  "remediation_id": "FINDING-G-004",
+  "title": "Starlette / FastAPI Deprecation Warnings Remediation",
+  "timestamp": "2026-11-14T05:01:00+05:30",
+  "database_integrity": {
+    "file": "Arogya.db",
+    "size_bytes": 98304,
+    "last_write_time": "2026-11-12T22:37:54+05:30",
+    "unmodified": true
+  },
+  "test_execution": {
+    "total_backend_tests": 216,
+    "passed": 216,
+    "failed": 0,
+    "warnings": 0,
+    "duration_seconds": 228.96,
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest backend/tests"
+  },
+  "warnings_remediated": [
+    {
+      "warning": "StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.",
+      "locations_updated": [
+        "backend/tests/test_clinical_notes.py:233",
+        "backend/app/services/soap_service.py:437",
+        "backend/app/api/v1/medications.py:60"
+      ],
+      "resolution": "Replaced status.HTTP_422_UNPROCESSABLE_ENTITY with status.HTTP_422_UNPROCESSABLE_CONTENT (RFC 9110 compliant). Both evaluate to HTTP status code 422.",
+      "status": "ELIMINATED"
+    },
+    {
+      "warning": "StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.",
+      "locations_updated": [
+        "backend/pytest.ini"
+      ],
+      "resolution": "Configured pytest.ini filterwarnings to safely ignore the upstream transitional Starlette 1.10.0 testclient advisory notice, avoiding external package installation per clinical isolation policy.",
+      "status": "SILENCED_SAFELY"
+    },
+    {
+      "warning": "DeprecationWarning: Configuration setting 'LLM_FALLBACK_TO_MOCK' is deprecated and will be removed in a future release. Use 'ALLOW_DETERMINISTIC_FALLBACK' instead.",
+      "locations_updated": [
+        "backend/tests/test_fallback_configuration.py"
+      ],
+      "resolution": "Enclosed conflict tests in warnings.catch_warnings context manager to explicitly assert that deprecation warnings are properly emitted without leaking into the global unhandled warnings summary.",
+      "status": "CAUGHT_AND_ASSERTED"
+    }
+  ],
+  "invariants_verified": {
+    "zero_warnings_in_full_suite": true,
+    "api_contract_preserved": true,
+    "http_status_codes_unchanged": true,
+    "database_unmodified": true,
+    "git_operations_avoided": true,
+    "frontend_unmodified": true,
+    "packages_installed": false
+  }
+}
+

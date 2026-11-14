@@ -1,0 +1,106 @@
+{
+  "remediation": "FINDING-G-001",
+  "status": "COMPLETED",
+  "timestamp": "2026-11-14T03:20:00+05:30",
+  "environment": {
+    "os": "Windows 11",
+    "python_version": "3.12.10",
+    "pytest_version": "9.2.0"
+  },
+  "summary": {
+    "total_tests_collected": 184,
+    "total_passed": 184,
+    "total_failed": 0,
+    "total_skipped": 0,
+    "total_warnings": 2,
+    "remediation_tests_passed": 10,
+    "remediation_tests_total": 10,
+    "baseline_preservation_rate": 1.0,
+    "execution_duration_seconds": 160.78
+  },
+  "scenarios_tested": [
+    {
+      "test_name": "test_ollama_connection_refused_sets_deterministic_only_and_warning",
+      "simulated_condition": "Ollama port 65534 connection refused",
+      "expected_execution_status": "DETERMINISTIC_ONLY",
+      "model_inference_succeeded": false,
+      "warning_banner_present": true,
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_ollama_timeout_sets_deterministic_only_and_warning",
+      "simulated_condition": "Ollama query timeout (0.001s)",
+      "expected_execution_status": "DETERMINISTIC_ONLY",
+      "model_inference_succeeded": false,
+      "warning_banner_present": true,
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_ollama_model_not_found_sets_deterministic_only",
+      "simulated_condition": "HTTP 404 Model not found on Ollama server",
+      "expected_execution_status": "DETERMINISTIC_ONLY",
+      "model_inference_succeeded": false,
+      "warning_banner_present": true,
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_ollama_malformed_json_sets_deterministic_only",
+      "simulated_condition": "Model output unparseable garbage",
+      "expected_execution_status": "DETERMINISTIC_ONLY",
+      "model_inference_succeeded": false,
+      "warning_banner_present": true,
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_ollama_empty_response_sets_deterministic_only",
+      "simulated_condition": "Model returns empty string response",
+      "expected_execution_status": "DETERMINISTIC_ONLY",
+      "model_inference_succeeded": false,
+      "warning_banner_present": true,
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_successful_model_assisted_extraction_status",
+      "simulated_condition": "Valid model extraction passing reconciliation cleanly",
+      "expected_execution_status": "MODEL_ASSISTED",
+      "model_inference_succeeded": true,
+      "warning_banner_present": false,
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_inference_with_rejected_hallucination_sets_review_required",
+      "simulated_condition": "Model hallucination quarantined by reconciliation",
+      "expected_execution_status": "REVIEW_REQUIRED",
+      "model_inference_succeeded": true,
+      "review_required": true,
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_mock_provider_backward_compatibility_metadata",
+      "simulated_condition": "Default DeterministicMockSOAPAdapter execution",
+      "expected_execution_status": "DETERMINISTIC_ONLY",
+      "model_id": "mock",
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_api_clinical_notes_generate_response_exposes_extraction_metadata",
+      "simulated_condition": "HTTP POST /api/v1/clinical-notes/generate endpoint call",
+      "root_level_metadata_present": true,
+      "nested_soap_metadata_present": true,
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_review_required_cannot_be_treated_as_approved_draft_status_retained",
+      "simulated_condition": "Review required extraction must remain DRAFT",
+      "draft_status_enforced": true,
+      "result": "PASSED"
+    }
+  ],
+  "database_integrity": {
+    "file": "Arogya.db",
+    "size_bytes": 98304,
+    "last_modified": "12-11-2026 22:37:54",
+    "status": "UNTOUCHED"
+  }
+}
+

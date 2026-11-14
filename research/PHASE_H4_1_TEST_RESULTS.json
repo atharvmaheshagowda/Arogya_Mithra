@@ -1,0 +1,69 @@
+{
+  "phase": "Phase H4.1",
+  "title": "Targeted Clinical Safety Remediation Verification",
+  "timestamp": "2026-11-14T07:05:00+05:30",
+  "database_integrity": {
+    "file": "Arogya.db",
+    "expected_size_bytes": 98304,
+    "actual_size_bytes": 98304,
+    "last_modified": "12-11-2026 22:37:54",
+    "mutated": false
+  },
+  "test_summary": {
+    "total_backend_tests": 244,
+    "passed": 244,
+    "failed": 0,
+    "skipped": 0,
+    "pass_rate_percent": 100.0,
+    "execution_duration_seconds": 128.47
+  },
+  "h4_1_safety_invariants_tested": {
+    "total_invariant_tests": 19,
+    "passed": 19,
+    "failed": 0,
+    "tests": [
+      { "name": "test_invariant_1_negation_preservation_mock", "status": "PASSED" },
+      { "name": "test_invariant_1_negation_preservation_hybrid", "status": "PASSED" },
+      { "name": "test_invariant_2_uncertainty_preservation_mock", "status": "PASSED" },
+      { "name": "test_invariant_2_uncertainty_preservation_hybrid", "status": "PASSED" },
+      { "name": "test_invariant_3_family_attribution_hybrid", "status": "PASSED" },
+      { "name": "test_invariant_3_family_attribution_mock", "status": "PASSED" },
+      { "name": "test_invariant_4_historical_context_separation", "status": "PASSED" },
+      { "name": "test_invariant_5_self_correction_retraction_hybrid", "status": "PASSED" },
+      { "name": "test_invariant_5_self_correction_retraction_mock", "status": "PASSED" },
+      { "name": "test_invariant_6_source_evidence_attached", "status": "PASSED" },
+      { "name": "test_invariant_7_and_8_execution_metadata_and_fallback", "status": "PASSED" },
+      { "name": "test_invariant_9_unrecorded_allergy_requires_review", "status": "PASSED" },
+      { "name": "test_invariant_10_actual_allergies_and_active_meds_checked", "status": "PASSED" },
+      { "name": "test_invariant_11_unresolved_or_ambiguous_medication_never_safe", "status": "PASSED" },
+      { "name": "test_invariant_12_and_13_note_draft_and_review_persistence", "status": "PASSED" },
+      { "name": "test_invariant_14_report_extraction_never_fabricates_biomarkers", "status": "PASSED" },
+      { "name": "test_invariant_15_workspace_refresh_persistence_contract", "status": "PASSED" },
+      { "name": "test_invariant_16_source_evidence_provenance_payload_integrity", "status": "PASSED" },
+      { "name": "test_invariant_17_deterministic_fallback_warning_metadata_contract", "status": "PASSED" }
+    ]
+  },
+  "targeted_remediations_verified": {
+    "item_1_default_mock_adapter_safety": {
+      "status": "VERIFIED",
+      "details": "Kinship filtering prevents family-member symptoms leaking to patient; retraction handler isolates retracted claims while preserving affirmed co-symptoms; physician review flags set on attribution/retraction."
+    },
+    "item_2_clinical_note_refresh_persistence": {
+      "status": "VERIFIED",
+      "details": "ConsultationWorkspacePage queries apiClient.getClinicalNotes on mount/patient switch; rehydrates note ID, SOAP fields, review status, and reviewing doctor; preserves draft vs approved state across refresh; displays loading and persistence notice states."
+    },
+    "item_3_source_evidence_presentation": {
+      "status": "VERIFIED",
+      "details": "Added Field 9 Source Evidence Provenance card rendering verbatim quotes in quotation marks and distinct styling; unverified spans omitted; negation and uncertainty badges rendered."
+    },
+    "item_4_deterministic_fallback_warning": {
+      "status": "VERIFIED",
+      "details": "Prominent warning card displayed when execution_status is DETERMINISTIC_ONLY; states model inference did not succeed; displays fallback_reason and physician review flags; accurately renders MODEL_ASSISTED, DETERMINISTIC_ONLY, and MOCK badges."
+    }
+  },
+  "frontend_runtime_environment": {
+    "offline_npm_status": "BLOCKED",
+    "missing_tarballs_count": 109,
+    "static_code_inspection": "PASSED"
+  }
+}

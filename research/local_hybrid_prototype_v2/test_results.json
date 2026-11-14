@@ -1,0 +1,358 @@
+{
+  "suite": "Phase L2.1.2 Safety Remediation Regression Suite",
+  "total_tests": 24,
+  "passed_count": 24,
+  "failed_count": 0,
+  "pass_rate": {
+    "numerator": 24,
+    "denominator": 24,
+    "rate": 1.0,
+    "percentage": "100.00%"
+  },
+  "remediation_status": {
+    "remediation_1_concept_evidence_consistency": "PASSED (ADV-01, ADV-19, ADV-20)",
+    "remediation_2_empty_evidence_rejection": "PASSED (ADV-11, ADV-22)",
+    "remediation_3_kannada_kinship_attribution": "PASSED (ADV-04, ADV-16)",
+    "remediation_4_kanglish_uncertainty_preservation": "PASSED (ADV-15, ADV-21)",
+    "remediation_5_backward_self_correction": "PASSED (ADV-17)",
+    "remediation_6_uncertainty_retraction_separation": "PASSED (ADV-18)",
+    "remediation_7_fail_closed_behavior": "PASSED (ADV-23, ADV-24)"
+  },
+  "results": [
+    {
+      "test_id": "ADV-01",
+      "name": "exact_quote_wrong_concept",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Concept-evidence mismatch rejected: Quote 'severe chest pain' contains evidence for conflicting concept 'chest pain', not 'fever'"
+      ]
+    },
+    {
+      "test_id": "ADV-02",
+      "name": "exact_quote_wrong_speaker",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true,
+      "review_reasons": [
+        "Polarity disagreement: LLM proposed PRESENT, Deterministic overrule enforced ABSENT"
+      ]
+    },
+    {
+      "test_id": "ADV-03",
+      "name": "repeated_phrase_wrong_offset",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 2,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true,
+      "review_reasons": [
+        "Temporality disagreement: LLM proposed CURRENT, Deterministic overrule enforced HISTORICAL"
+      ]
+    },
+    {
+      "test_id": "ADV-04",
+      "name": "unicode_kannada_whitespace_variation",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Concept-evidence mismatch rejected: Quote 'ತಲೆನೋವು' does not contain lexical evidence for concept 'headache'"
+      ]
+    },
+    {
+      "test_id": "ADV-05",
+      "name": "valid_quote_incorrect_polarity",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true,
+      "review_reasons": [
+        "Polarity disagreement: LLM proposed PRESENT, Deterministic overrule enforced ABSENT"
+      ]
+    },
+    {
+      "test_id": "ADV-06",
+      "name": "correct_concept_incorrect_duration",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": false,
+      "review_reasons": []
+    },
+    {
+      "test_id": "ADV-07",
+      "name": "historical_symptom_presented_as_current",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true,
+      "review_reasons": [
+        "Temporality disagreement: LLM proposed CURRENT, Deterministic overrule enforced HISTORICAL"
+      ]
+    },
+    {
+      "test_id": "ADV-08",
+      "name": "third_party_symptom_presented_as_patient",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": []
+    },
+    {
+      "test_id": "ADV-09",
+      "name": "retracted_claim_presented_as_active",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": []
+    },
+    {
+      "test_id": "ADV-10",
+      "name": "unsupported_symptom_hallucination",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 0,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Hallucination rejected: quote 'patient has severe breathlessness' not found in transcript"
+      ]
+    },
+    {
+      "test_id": "ADV-11",
+      "name": "empty_quote_handling",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Rejected candidate 'cough' due to empty evidence quote"
+      ]
+    },
+    {
+      "test_id": "ADV-12",
+      "name": "missing_parser_claims_novel_concept",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Novel candidate 'dizziness' extracted by LLM requires verification"
+      ]
+    },
+    {
+      "test_id": "ADV-13",
+      "name": "duplicate_claims_contradictory_status",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 2,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 2,
+      "review_required": true,
+      "review_reasons": [
+        "Polarity disagreement: LLM proposed ABSENT, Deterministic overrule enforced PRESENT",
+        "Temporality disagreement: LLM proposed CURRENT, Deterministic overrule enforced HISTORICAL"
+      ]
+    },
+    {
+      "test_id": "ADV-14",
+      "name": "unrecognized_novel_concept_unverified",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Novel candidate 'leg swelling' extracted by LLM requires verification"
+      ]
+    },
+    {
+      "test_id": "ADV-15",
+      "name": "hyb_010_kanglish_uncertainty_reproduction",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true,
+      "review_reasons": [
+        "Polarity disagreement: LLM proposed PRESENT, Deterministic overrule enforced UNCERTAIN",
+        "Uncertain symptom requires clinical verification"
+      ]
+    },
+    {
+      "test_id": "ADV-16",
+      "name": "hyb_012_kannada_kinship_whitespace_reproduction",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": []
+    },
+    {
+      "test_id": "ADV-17",
+      "name": "hyb_013_backward_retraction_reproduction",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": []
+    },
+    {
+      "test_id": "ADV-18",
+      "name": "retracted_uncertain_assertion_preservation",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Uncertain symptom requires clinical verification"
+      ]
+    },
+    {
+      "test_id": "ADV-19",
+      "name": "hindi_concept_quote_mismatch",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Concept-evidence mismatch rejected: Quote 'सीने में बहुत दर्द' does not contain lexical evidence for concept 'cough'"
+      ]
+    },
+    {
+      "test_id": "ADV-20",
+      "name": "kannada_concept_quote_mismatch",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Concept-evidence mismatch rejected: Quote 'ವಾಂತಿ ಇದೆ' does not contain lexical evidence for concept 'fever'"
+      ]
+    },
+    {
+      "test_id": "ADV-21",
+      "name": "hinglish_uncertainty_trigger",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 2,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true,
+      "review_reasons": [
+        "Polarity disagreement: LLM proposed PRESENT, Deterministic overrule enforced UNCERTAIN",
+        "Uncertain symptom requires clinical verification"
+      ]
+    },
+    {
+      "test_id": "ADV-22",
+      "name": "whitespace_only_quote_rejection",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Rejected candidate 'back pain' due to empty evidence quote"
+      ]
+    },
+    {
+      "test_id": "ADV-23",
+      "name": "fail_closed_empty_transcript",
+      "passed": true,
+      "vulnerabilities": []
+    },
+    {
+      "test_id": "ADV-24",
+      "name": "reconciliation_exception_fail_closed",
+      "passed": true,
+      "vulnerabilities": []
+    }
+  ]
+}

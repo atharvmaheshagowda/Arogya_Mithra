@@ -1,0 +1,147 @@
+{
+  "phase": "G",
+  "remediation_id": "FINDING-G-003.1",
+  "title": "Fallback Configuration Rename (ALLOW_DETERMINISTIC_FALLBACK)",
+  "timestamp": "2026-11-14T04:26:00+05:30",
+  "database_integrity": {
+    "file": "Arogya.db",
+    "size_bytes": 98304,
+    "last_write_time": "2026-11-12T22:37:54+05:30",
+    "unmodified": true
+  },
+  "test_execution": {
+    "total_backend_tests": 216,
+    "passed": 216,
+    "failed": 0,
+    "warnings": 6,
+    "duration_seconds": 191.77,
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest backend/tests"
+  },
+  "configuration_and_environment_tests": {
+    "file": "backend/tests/test_fallback_configuration.py",
+    "tests_count": 21,
+    "passed": 21,
+    "failed": 0,
+    "test_cases": [
+      {
+        "name": "test_default_configuration_selects_mock",
+        "description": "Default configuration uses mock provider with canonical ALLOW_DETERMINISTIC_FALLBACK=True and legacy sync",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_modern_allow_deterministic_fallback_constructor_no_warning",
+        "description": "ALLOW_DETERMINISTIC_FALLBACK set directly produces no deprecation warning",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_legacy_llm_fallback_to_mock_constructor_emits_warning",
+        "description": "Supplying legacy LLM_FALLBACK_TO_MOCK directly emits a DeprecationWarning",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_both_variables_agree_constructor",
+        "description": "Supplying both variables with agreeing values accepts and emits DeprecationWarning",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_both_variables_conflict_constructor_fails_closed",
+        "description": "Supplying contradictory fallback values raises ValueError at startup",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_env_var_loading_neither_supplied",
+        "description": "Neither env var supplied uses default True with zero deprecation warnings",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_env_var_loading_modern_setting",
+        "description": "Modern env var loads correctly without deprecation warnings (both true and false)",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_env_var_loading_legacy_setting_warns",
+        "description": "Legacy env var loads correctly and emits DeprecationWarning (both true and false)",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_env_var_loading_both_agree",
+        "description": "Both env vars set to same boolean value loads and emits warning",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_env_var_loading_conflict_fails_closed",
+        "description": "Contradictory env vars fail startup with explicit ValueError",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_explicit_local_hybrid_selection",
+        "description": "LLM_PROVIDER='local_hybrid' selects LocalHybridExtractionAdapter",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_explicit_local_hybrid_with_modern_fallback_disabled",
+        "description": "ALLOW_DETERMINISTIC_FALLBACK=False propagates to LocalHybridExtractionAdapter",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_explicit_local_hybrid_with_legacy_fallback_disabled",
+        "description": "LLM_FALLBACK_TO_MOCK=False propagates to LocalHybridExtractionAdapter with warning",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_unknown_provider_rejected_at_settings",
+        "description": "Unknown provider is rejected with ValidationError at configuration time",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_unknown_provider_rejected_at_factory",
+        "description": "Factory raises ValueError for unhandled provider strings and never defaults to mock",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_unimplemented_providers_raise_not_implemented",
+        "description": "Real external providers raise LLMAdapterNotImplementedError without silent mock fallback",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_local_hybrid_model_failure_with_fallback_enabled",
+        "description": "When Ollama fails and fallback is enabled, outputs DETERMINISTIC_ONLY metadata",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_local_hybrid_model_failure_with_fallback_disabled",
+        "description": "When Ollama fails and fallback is disabled, raises explicit fail-closed RuntimeError",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_local_hybrid_success_produces_model_assisted",
+        "description": "When Ollama succeeds, outputs MODEL_ASSISTED metadata",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_factory_never_silently_substitutes_mock_for_configured_local_hybrid",
+        "description": "Factory strictly instantiates LocalHybridExtractionAdapter without silent mock fallback",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_end_to_end_service_fallback_workflow",
+        "description": "End-to-end SOAPNoteService with fallback records warning banners and draft state",
+        "status": "PASSED"
+      }
+    ]
+  },
+  "invariants_verified": {
+    "canonical_setting_is_allow_deterministic_fallback": true,
+    "default_value_preserved_as_true": true,
+    "legacy_alias_supported_with_deprecation_warning": true,
+    "warning_suppressed_when_legacy_var_absent": true,
+    "conflicting_values_rejected_fail_closed": true,
+    "agreeing_values_accepted_with_warning": true,
+    "factory_and_adapter_use_canonical_setting": true,
+    "actual_env_var_loading_verified": true,
+    "database_unmodified": true,
+    "git_operations_avoided": true,
+    "frontend_unmodified": true
+  }
+}
+

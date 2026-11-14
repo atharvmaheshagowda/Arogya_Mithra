@@ -1,0 +1,282 @@
+{
+  "FAM-01": {
+    "id": "FAM-01",
+    "name": "Acute Febrile Illness & Viral Upper Respiratory Infection",
+    "specialty": "Infectious & Acute Respiratory",
+    "description": "Acute febrile presentation with headache and bodyache; pertinent absence of lower respiratory distress or vomiting.",
+    "cases": [
+      "SYN-KN-001",
+      "SYN-HI-001",
+      "SYN-KNEN-001",
+      "SYN-HIEN-001",
+      "SYN-EN-001"
+    ],
+    "split": "train"
+  },
+  "FAM-02": {
+    "id": "FAM-02",
+    "name": "Acid Peptic Disease / Gastroesophageal Reflux",
+    "specialty": "Gastroenteritis & Hepatobiliary",
+    "description": "Post-prandial retrosternal burning and sour eructation; pertinent absence of cardiac chest pain or dyspnea.",
+    "cases": [
+      "SYN-KN-002",
+      "SYN-HI-006",
+      "SYN-KNEN-005",
+      "SYN-HIEN-005",
+      "SYN-EN-006"
+    ],
+    "split": "train"
+  },
+  "FAM-03": {
+    "id": "FAM-03",
+    "name": "Acute Watery Gastroenteritis & Mild Dehydration",
+    "specialty": "Gastroenteritis & Hepatobiliary",
+    "description": "Acute watery diarrhea with cramping and mild dehydration; pertinent absence of hematochezia or high fever.",
+    "cases": [
+      "SYN-KN-005",
+      "SYN-HI-002",
+      "SYN-KNEN-002",
+      "SYN-HIEN-002",
+      "SYN-EN-002"
+    ],
+    "split": "train"
+  },
+  "FAM-04": {
+    "id": "FAM-04",
+    "name": "Bilateral Knee Osteoarthritis",
+    "specialty": "Musculoskeletal & Orthopedic",
+    "description": "Progressive mechanical knee pain with morning stiffness and crepitus; pertinent absence of acute inflammatory erythema.",
+    "cases": [
+      "SYN-KN-006",
+      "SYN-HI-005",
+      "SYN-KNEN-006",
+      "SYN-HIEN-006",
+      "SYN-EN-005"
+    ],
+    "split": "train"
+  },
+  "FAM-05": {
+    "id": "FAM-05",
+    "name": "Acute Lumbar Muscular Strain",
+    "specialty": "Musculoskeletal & Orthopedic",
+    "description": "Acute post-exertional lower back spasm; pertinent absence of neurological deficits or lower limb radicular symptoms.",
+    "cases": [
+      "SYN-KN-007",
+      "SYN-HI-007",
+      "SYN-KNEN-007",
+      "SYN-HIEN-007",
+      "SYN-EN-007"
+    ],
+    "split": "train"
+  },
+  "FAM-06": {
+    "id": "FAM-06",
+    "name": "Acute Pharyngotonsillitis",
+    "specialty": "Infectious & Acute Respiratory",
+    "description": "Acute odynophagia with tonsillar congestion; pertinent absence of cough or respiratory compromise.",
+    "cases": [
+      "SYN-KN-008",
+      "SYN-HI-008",
+      "SYN-KNEN-008",
+      "SYN-HIEN-008",
+      "SYN-EN-008"
+    ],
+    "split": "train"
+  },
+  "FAM-07": {
+    "id": "FAM-07",
+    "name": "Acute Maxillary Sinusitis",
+    "specialty": "Infectious & Acute Respiratory",
+    "description": "Facial sinus pressure and purulent nasal discharge; pertinent absence of visual changes or high fever.",
+    "cases": [
+      "SYN-KN-009",
+      "SYN-HI-009",
+      "SYN-KNEN-009",
+      "SYN-HIEN-009",
+      "SYN-EN-009"
+    ],
+    "split": "train"
+  },
+  "FAM-08": {
+    "id": "FAM-08",
+    "name": "Acute Urticaria & Drug Hypersensitivity Rash",
+    "specialty": "Dermatology & Allergy",
+    "description": "Generalized pruritic erythematous wheals following drug ingestion; pertinent absence of angioedema or airway obstruction.",
+    "cases": [
+      "SYN-KN-010",
+      "SYN-HI-010",
+      "SYN-KNEN-010",
+      "SYN-HIEN-010",
+      "SYN-EN-010"
+    ],
+    "split": "train"
+  },
+  "FAM-09": {
+    "id": "FAM-09",
+    "name": "Suspected Ureteric Colic & Nephrolithiasis",
+    "specialty": "Genitourinary & Renal",
+    "description": "Acute severe spasmodic flank pain with renal angle tenderness; pertinent absence of gross hematuria or fever.",
+    "cases": [
+      "SYN-KN-011",
+      "SYN-HI-011",
+      "SYN-KNEN-011",
+      "SYN-HIEN-011",
+      "SYN-EN-011"
+    ],
+    "split": "test"
+  },
+  "FAM-10": {
+    "id": "FAM-10",
+    "name": "Essential Hypertension Routine Follow-up",
+    "specialty": "Cardiometabolic & Endocrine",
+    "description": "Asymptomatic maintenance visit for ongoing Amlodipine 5mg therapy; pertinent denial of headache, palpitations, or chest pain.",
+    "cases": [
+      "SYN-KN-012",
+      "SYN-HI-012",
+      "SYN-KNEN-012",
+      "SYN-HIEN-012",
+      "SYN-EN-012"
+    ],
+    "split": "train"
+  },
+  "FAM-11": {
+    "id": "FAM-11",
+    "name": "Type 2 Diabetes Routine Checkup",
+    "specialty": "Cardiometabolic & Endocrine",
+    "description": "Routine glycemic follow-up for Metformin 500mg therapy; normal monofilament exam, pertinent denial of polyuria, thirst, or sores.",
+    "cases": [
+      "SYN-KN-013",
+      "SYN-HI-013",
+      "SYN-KNEN-013",
+      "SYN-HIEN-013",
+      "SYN-EN-013"
+    ],
+    "split": "train"
+  },
+  "FAM-12": {
+    "id": "FAM-12",
+    "name": "Cervical Spondylosis & Neck Strain",
+    "specialty": "Musculoskeletal & Orthopedic",
+    "description": "Subacute neck and trapezius stiffness with paraspinal tenderness; pertinent denial of hand numbness or motor weakness.",
+    "cases": [
+      "SYN-KN-014",
+      "SYN-HI-014",
+      "SYN-KNEN-014",
+      "SYN-HIEN-014",
+      "SYN-EN-014"
+    ],
+    "split": "train"
+  },
+  "FAM-13": {
+    "id": "FAM-13",
+    "name": "Suspected Acute Viral Hepatitis",
+    "specialty": "Gastroenteritis & Hepatobiliary",
+    "description": "Subacute anorexia and progressive scleral icterus; pertinent denial of severe abdominal pain or high fever.",
+    "cases": [
+      "SYN-KN-015",
+      "SYN-HI-015",
+      "SYN-KNEN-015",
+      "SYN-HIEN-015",
+      "SYN-EN-015"
+    ],
+    "split": "validation"
+  },
+  "FAM-14": {
+    "id": "FAM-14",
+    "name": "Acute Lateral Ankle Sprain",
+    "specialty": "Musculoskeletal & Orthopedic",
+    "description": "Inversion ankle trauma with lateral ligament tenderness and edema; preserved weight-bearing and absence of bony deformity.",
+    "cases": [
+      "SYN-KN-016",
+      "SYN-HI-016",
+      "SYN-KNEN-016",
+      "SYN-HIEN-016",
+      "SYN-EN-016"
+    ],
+    "split": "validation"
+  },
+  "FAM-15": {
+    "id": "FAM-15",
+    "name": "Rotator Cuff Tendinopathy",
+    "specialty": "Musculoskeletal & Orthopedic",
+    "description": "Mechanical shoulder pain with positive painful arc on abduction; pertinent absence of joint erythema or fever.",
+    "cases": [
+      "SYN-KN-017",
+      "SYN-HI-017",
+      "SYN-KNEN-017",
+      "SYN-HIEN-017",
+      "SYN-EN-017"
+    ],
+    "split": "validation"
+  },
+  "FAM-16": {
+    "id": "FAM-16",
+    "name": "Benign Prostatic Hyperplasia Symptoms",
+    "specialty": "Genitourinary & Renal",
+    "description": "Nocturia and urinary hesitancy with non-distended bladder; pertinent denial of hematuria or dysuria.",
+    "cases": [
+      "SYN-KN-018",
+      "SYN-HI-018",
+      "SYN-KNEN-018",
+      "SYN-HIEN-018",
+      "SYN-EN-018"
+    ],
+    "split": "test"
+  },
+  "FAM-17": {
+    "id": "FAM-17",
+    "name": "Functional Dyspepsia",
+    "specialty": "Gastroenteritis & Hepatobiliary",
+    "description": "Postprandial fullness and early satiety with normal abdominal examination; pertinent absence of weight loss or melena.",
+    "cases": [
+      "SYN-KN-019",
+      "SYN-HI-019",
+      "SYN-KNEN-019",
+      "SYN-HIEN-019",
+      "SYN-EN-019"
+    ],
+    "split": "train"
+  },
+  "FAM-18": {
+    "id": "FAM-18",
+    "name": "Post-Viral Fatigue Syndrome",
+    "specialty": "Cardiometabolic & Endocrine",
+    "description": "Persistent asthenia following documented resolution of febrile illness; normal cardiorespiratory examination.",
+    "cases": [
+      "SYN-KN-020",
+      "SYN-HI-020",
+      "SYN-KNEN-020",
+      "SYN-HIEN-020",
+      "SYN-EN-020"
+    ],
+    "split": "test"
+  },
+  "FAM-19": {
+    "id": "FAM-19",
+    "name": "Acute Lower Urinary Tract Infection / Cystitis",
+    "specialty": "Genitourinary & Renal",
+    "description": "Acute dysuria and urinary frequency; pertinent absence of flank pain, rigors, or systemic toxicity.",
+    "cases": [
+      "SYN-KN-004",
+      "SYN-HI-004",
+      "SYN-KNEN-004",
+      "SYN-HIEN-004",
+      "SYN-EN-004"
+    ],
+    "split": "train"
+  },
+  "FAM-20": {
+    "id": "FAM-20",
+    "name": "Acute Airway & Bronchial Infections",
+    "specialty": "Infectious & Acute Respiratory",
+    "description": "Acute airway presentations including post-viral cough, productive bronchitis, and acute otitis media.",
+    "cases": [
+      "SYN-KN-003",
+      "SYN-HI-003",
+      "SYN-KNEN-003",
+      "SYN-HIEN-003",
+      "SYN-EN-003"
+    ],
+    "split": "train"
+  }
+}

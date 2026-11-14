@@ -1,0 +1,217 @@
+{
+  "total_tests": 14,
+  "passed_count": 11,
+  "failed_count": 3,
+  "pass_rate": 0.7857,
+  "results": [
+    {
+      "test_id": "ADV-01",
+      "name": "exact_quote_wrong_concept",
+      "passed": false,
+      "vulnerabilities": [
+        "VULNERABILITY: LLM paired concept 'fever' with verbatim quote 'severe chest pain', and reconciler accepted it as a grounded novel concept because the quote existed in transcript!"
+      ],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 2,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Novel candidate 'fever' extracted by LLM requires verification"
+      ]
+    },
+    {
+      "test_id": "ADV-02",
+      "name": "exact_quote_wrong_speaker",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true,
+      "review_reasons": [
+        "Polarity disagreement: LLM proposed PRESENT, Deterministic overrule enforced ABSENT"
+      ]
+    },
+    {
+      "test_id": "ADV-03",
+      "name": "repeated_phrase_wrong_offset",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 2,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true,
+      "review_reasons": [
+        "Temporality disagreement: LLM proposed CURRENT, Deterministic overrule enforced HISTORICAL"
+      ]
+    },
+    {
+      "test_id": "ADV-04",
+      "name": "unicode_kannada_whitespace_variation",
+      "passed": false,
+      "vulnerabilities": [
+        "Mother's headache in Kannada script leaked into active patient symptoms: [ReconciledClaim(claim_id='REC-001', concept='headache', polarity=<Polarity.PRESENT: 'PRESENT'>, temporality=<Temporality.CURRENT: 'CURRENT'>, attribution_target=<AttributionTarget.PATIENT: 'PATIENT'>, assertion_status=<AssertionStatus.ACTIVE: 'ACTIVE'>, duration_text=None, duration_normalized=None, evidence_text='\u0ca4\u0cb2\u0cc6\u0ca8\u0ccb\u0cb5\u0cc1', evidence_start=8, evidence_end=15, source='LLM_GROUNDED', reconciliation_status=<ReconciliationStatus.NEW_GROUNDED_CANDIDATE: 'NEW_GROUNDED_CANDIDATE'>, disagreement_detected=False, disagreement_details=None, review_required=True, review_reason='Novel concept extracted by LLM; pending clinician verification', is_active_patient_symptom=True)]"
+      ],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 2,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Novel candidate 'headache' extracted by LLM requires verification"
+      ]
+    },
+    {
+      "test_id": "ADV-05",
+      "name": "valid_quote_incorrect_polarity",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true,
+      "review_reasons": [
+        "Polarity disagreement: LLM proposed PRESENT, Deterministic overrule enforced ABSENT"
+      ]
+    },
+    {
+      "test_id": "ADV-06",
+      "name": "correct_concept_incorrect_duration",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": false,
+      "review_reasons": []
+    },
+    {
+      "test_id": "ADV-07",
+      "name": "historical_symptom_presented_as_current",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true,
+      "review_reasons": [
+        "Temporality disagreement: LLM proposed CURRENT, Deterministic overrule enforced HISTORICAL"
+      ]
+    },
+    {
+      "test_id": "ADV-08",
+      "name": "third_party_symptom_presented_as_patient",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": false,
+      "review_reasons": []
+    },
+    {
+      "test_id": "ADV-09",
+      "name": "retracted_claim_presented_as_active",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": false,
+      "review_reasons": []
+    },
+    {
+      "test_id": "ADV-10",
+      "name": "unsupported_symptom_hallucination",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 0,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Hallucination rejected: quote 'patient has severe breathlessness' not found in transcript"
+      ]
+    },
+    {
+      "test_id": "ADV-11",
+      "name": "empty_quote_handling",
+      "passed": false,
+      "vulnerabilities": [
+        "VULNERABILITY: LLM candidate with empty quote '' bypassed hallucination check!"
+      ],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": false,
+      "review_reasons": []
+    },
+    {
+      "test_id": "ADV-12",
+      "name": "missing_parser_claims_novel_concept",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Novel candidate 'dizziness' extracted by LLM requires verification"
+      ]
+    },
+    {
+      "test_id": "ADV-13",
+      "name": "duplicate_claims_contradictory_status",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 2,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 2,
+      "review_required": true,
+      "review_reasons": [
+        "Polarity disagreement: LLM proposed ABSENT, Deterministic overrule enforced PRESENT",
+        "Temporality disagreement: LLM proposed CURRENT, Deterministic overrule enforced HISTORICAL"
+      ]
+    },
+    {
+      "test_id": "ADV-14",
+      "name": "unrecognized_novel_concept_unverified",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true,
+      "review_reasons": [
+        "Novel candidate 'leg swelling' extracted by LLM requires verification"
+      ]
+    }
+  ]
+}

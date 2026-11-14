@@ -1,0 +1,95 @@
+{
+  "metadata": {
+    "component": "DeterministicClinicalPreParser",
+    "version": "1.0.0-prototype",
+    "phase": "Phase L2.0",
+    "total_test_cases": 40,
+    "strict_clinical_environment": "Python 3.12, local regex/lexicon engine, zero external API"
+  },
+  "aggregate_metrics": {
+    "total_cases": 40,
+    "total_expected_claims": 79,
+    "total_extracted_claims": 79,
+    "polarity_accuracy_pct": 100.0,
+    "negation_recall_pct": 100.0,
+    "critical_negation_inversions": 0,
+    "uncertainty_preservation_pct": 100.0,
+    "temporality_accuracy_pct": 100.0,
+    "duration_extraction_pct": 100.0,
+    "evidence_span_integrity_pct": 100.0,
+    "review_flag_accuracy_pct": 100.0
+  },
+  "per_language_metrics": {
+    "kn": {
+      "cases_count": 11,
+      "expected_claims": 19,
+      "extracted_claims": 19,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 100.0,
+      "critical_negation_inversions": 0,
+      "uncertainty_preservation_pct": 100.0,
+      "temporality_accuracy_pct": 100.0,
+      "duration_extraction_pct": 100.0,
+      "evidence_span_integrity_pct": 100.0,
+      "review_flag_accuracy_pct": 100.0,
+      "failures_count": 0
+    },
+    "kn-en": {
+      "cases_count": 8,
+      "expected_claims": 19,
+      "extracted_claims": 19,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 100.0,
+      "critical_negation_inversions": 0,
+      "uncertainty_preservation_pct": 100.0,
+      "temporality_accuracy_pct": 100.0,
+      "duration_extraction_pct": 100.0,
+      "evidence_span_integrity_pct": 100.0,
+      "review_flag_accuracy_pct": 100.0,
+      "failures_count": 0
+    },
+    "hi": {
+      "cases_count": 7,
+      "expected_claims": 14,
+      "extracted_claims": 14,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 100.0,
+      "critical_negation_inversions": 0,
+      "uncertainty_preservation_pct": 100.0,
+      "temporality_accuracy_pct": 100.0,
+      "duration_extraction_pct": 100.0,
+      "evidence_span_integrity_pct": 100.0,
+      "review_flag_accuracy_pct": 100.0,
+      "failures_count": 0
+    },
+    "hi-en": {
+      "cases_count": 6,
+      "expected_claims": 13,
+      "extracted_claims": 13,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 100.0,
+      "critical_negation_inversions": 0,
+      "uncertainty_preservation_pct": 100.0,
+      "temporality_accuracy_pct": 100.0,
+      "duration_extraction_pct": 100.0,
+      "evidence_span_integrity_pct": 100.0,
+      "review_flag_accuracy_pct": 100.0,
+      "failures_count": 0
+    },
+    "en": {
+      "cases_count": 8,
+      "expected_claims": 14,
+      "extracted_claims": 14,
+      "polarity_accuracy_pct": 100.0,
+      "negation_recall_pct": 100.0,
+      "critical_negation_inversions": 0,
+      "uncertainty_preservation_pct": 100.0,
+      "temporality_accuracy_pct": 100.0,
+      "duration_extraction_pct": 100.0,
+      "evidence_span_integrity_pct": 100.0,
+      "review_flag_accuracy_pct": 100.0,
+      "failures_count": 0
+    }
+  },
+  "failures_log": []
+}

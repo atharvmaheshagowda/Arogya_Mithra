@@ -1,0 +1,22 @@
+{
+  "validation_passed": true,
+  "total_records_checked": 100,
+  "split_counts": {
+    "train": 70,
+    "validation": 15,
+    "test": 15
+  },
+  "category_counts": {
+    "native_kannada": 20,
+    "native_hindi": 20,
+    "kannada_english_codemixed": 20,
+    "hindi_english_codemixed": 20,
+    "english": 20
+  },
+  "unique_case_ids": 100,
+  "unique_transcripts": 100,
+  "errors_count": 0,
+  "errors": [],
+  "warnings_count": 0,
+  "warnings": []
+}

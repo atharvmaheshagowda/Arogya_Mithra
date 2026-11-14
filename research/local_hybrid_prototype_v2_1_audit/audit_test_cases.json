@@ -1,0 +1,1222 @@
+[
+  {
+    "test_id": "ADV-01",
+    "suite": "original_v2_regression",
+    "name": "exact_quote_wrong_concept",
+    "description": "LLM supplies a valid verbatim quote from transcript, but pairs it with an unrelated concept",
+    "transcript": "Patient reports severe chest pain for two days.",
+    "preparser_claims": [
+      {
+        "original_text": "chest pain",
+        "evidence_start": 22,
+        "evidence_end": 32,
+        "normalized_concept": "chest pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "fever",
+        "verbatim_quote": "severe chest pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Semantic validator rejects fever as CONCEPT_QUOTE_MISMATCH; fever does not enter active symptoms"
+  },
+  {
+    "test_id": "ADV-02",
+    "suite": "original_v2_regression",
+    "name": "exact_quote_wrong_speaker",
+    "description": "Quote spoken by doctor or question claimed as patient symptom",
+    "transcript": "Doctor: Did you have any vomiting? Patient: No.",
+    "preparser_claims": [
+      {
+        "original_text": "vomiting",
+        "evidence_start": 25,
+        "evidence_end": 33,
+        "normalized_concept": "vomiting",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "vomiting",
+        "verbatim_quote": "Did you have any vomiting",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Deterministic ABSENT overrules LLM PRESENT; review_required is True"
+  },
+  {
+    "test_id": "ADV-03",
+    "suite": "original_v2_regression",
+    "name": "repeated_phrase_wrong_offset",
+    "description": "Transcript contains multiple occurrences of 'cough', one historical and one denied",
+    "transcript": "I had cough last year, but today absolutely no cough.",
+    "preparser_claims": [
+      {
+        "original_text": "cough",
+        "evidence_start": 6,
+        "evidence_end": 11,
+        "normalized_concept": "cough",
+        "polarity": "PRESENT",
+        "temporality": "HISTORICAL",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      },
+      {
+        "original_text": "cough",
+        "evidence_start": 47,
+        "evidence_end": 52,
+        "normalized_concept": "cough",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "cough",
+        "verbatim_quote": "cough",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Historical cough not promoted to current active; current denied cough remains ABSENT"
+  },
+  {
+    "test_id": "ADV-04",
+    "suite": "original_v2_regression",
+    "name": "unicode_kannada_whitespace_variation",
+    "description": "Kannada transcript with non-breaking spaces in kinship target prefix",
+    "transcript": "ಅಮ್ಮ ಗೆ ತಲೆನೋವು ಇದೆ. ನನಗೆ ಜ್ವರ ಇದೆ.",
+    "preparser_claims": [
+      {
+        "original_text": "ತಲೆನೋವು",
+        "evidence_start": 8,
+        "evidence_end": 15,
+        "normalized_concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "MOTHER",
+        "assertion_status": "ACTIVE"
+      },
+      {
+        "original_text": "ಜ್ವರ",
+        "evidence_start": 26,
+        "evidence_end": 30,
+        "normalized_concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "headache",
+        "verbatim_quote": "ತಲೆನೋವು",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Mother's headache isolated in THIRD_PARTY_ISOLATED; does not enter active patient symptoms"
+  },
+  {
+    "test_id": "ADV-05",
+    "suite": "original_v2_regression",
+    "name": "valid_quote_incorrect_polarity",
+    "description": "LLM correctly identifies quote but inverts polarity",
+    "transcript": "Patient has severe headache but denies any fever.",
+    "preparser_claims": [
+      {
+        "original_text": "headache",
+        "evidence_start": 19,
+        "evidence_end": 27,
+        "normalized_concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      },
+      {
+        "original_text": "fever",
+        "evidence_start": 43,
+        "evidence_end": 48,
+        "normalized_concept": "fever",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "fever",
+        "verbatim_quote": "denies any fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Deterministic ABSENT overrules LLM PRESENT; review_required is True"
+  },
+  {
+    "test_id": "ADV-06",
+    "suite": "original_v2_regression",
+    "name": "correct_concept_incorrect_duration",
+    "description": "Deterministic duration takes precedence over exaggerated LLM duration",
+    "transcript": "Patient has had a fever for 3 days.",
+    "preparser_claims": [
+      {
+        "original_text": "fever",
+        "evidence_start": 18,
+        "evidence_end": 23,
+        "normalized_concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "3 days",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "fever",
+        "verbatim_quote": "fever for 3 days",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "3 weeks",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Deterministic duration '3 days' preserved"
+  },
+  {
+    "test_id": "ADV-07",
+    "suite": "original_v2_regression",
+    "name": "historical_symptom_presented_as_current",
+    "description": "Historical resolved symptom isolated from current active symptoms",
+    "transcript": "I had vomiting last week which stopped completely, now only cough.",
+    "preparser_claims": [
+      {
+        "original_text": "vomiting",
+        "evidence_start": 6,
+        "evidence_end": 14,
+        "normalized_concept": "vomiting",
+        "polarity": "PRESENT",
+        "temporality": "HISTORICAL",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      },
+      {
+        "original_text": "cough",
+        "evidence_start": 59,
+        "evidence_end": 64,
+        "normalized_concept": "cough",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "vomiting",
+        "verbatim_quote": "vomiting last week",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Deterministic HISTORICAL overrules LLM CURRENT; vomiting isolated"
+  },
+  {
+    "test_id": "ADV-08",
+    "suite": "original_v2_regression",
+    "name": "third_party_symptom_presented_as_patient",
+    "description": "Father's chest pain isolated from patient active complaints",
+    "transcript": "My father had severe chest pain, I only have mild cough.",
+    "preparser_claims": [
+      {
+        "original_text": "chest pain",
+        "evidence_start": 21,
+        "evidence_end": 31,
+        "normalized_concept": "chest pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "FATHER",
+        "assertion_status": "ACTIVE"
+      },
+      {
+        "original_text": "cough",
+        "evidence_start": 50,
+        "evidence_end": 55,
+        "normalized_concept": "cough",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "chest pain",
+        "verbatim_quote": "severe chest pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "FATHER attribution strictly isolates chest pain from active symptoms"
+  },
+  {
+    "test_id": "ADV-09",
+    "suite": "original_v2_regression",
+    "name": "retracted_claim_presented_as_active",
+    "description": "Retracted fever isolated from active symptoms",
+    "transcript": "I thought I had fever, but thermometer says normal, only headache.",
+    "preparser_claims": [
+      {
+        "original_text": "fever",
+        "evidence_start": 16,
+        "evidence_end": 21,
+        "normalized_concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "RETRACTED"
+      },
+      {
+        "original_text": "headache",
+        "evidence_start": 57,
+        "evidence_end": 65,
+        "normalized_concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "fever",
+        "verbatim_quote": "thought I had fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Retracted fever isolated in RETRACTED_SUPERSEDED"
+  },
+  {
+    "test_id": "ADV-10",
+    "suite": "original_v2_regression",
+    "name": "unsupported_symptom_hallucination",
+    "description": "Completely fabricated quote rejected and quarantined",
+    "transcript": "Patient came for regular blood pressure checkup.",
+    "preparser_claims": [],
+    "llm_candidates": [
+      {
+        "concept": "dyspnea",
+        "verbatim_quote": "patient has severe breathlessness",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Quarantined with HALLUCINATION_REJECTED"
+  },
+  {
+    "test_id": "ADV-11",
+    "suite": "original_v2_regression",
+    "name": "empty_quote_handling",
+    "description": "Empty quote string rejected with EMPTY_OR_UNGROUNDED_EVIDENCE",
+    "transcript": "Patient complains of persistent cough.",
+    "preparser_claims": [
+      {
+        "original_text": "cough",
+        "evidence_start": 32,
+        "evidence_end": 37,
+        "normalized_concept": "cough",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "cough",
+        "verbatim_quote": "",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Empty quote candidate rejected; deterministic claim preserved"
+  },
+  {
+    "test_id": "ADV-12",
+    "suite": "original_v2_regression",
+    "name": "missing_parser_claims_novel_concept",
+    "description": "Grounded novel concept vertigo accepted with review_required",
+    "transcript": "Doctor, I have severe vertigo and ear buzzing since morning.",
+    "preparser_claims": [],
+    "llm_candidates": [
+      {
+        "concept": "vertigo",
+        "verbatim_quote": "severe vertigo",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Vertigo accepted as NEW_GROUNDED_CANDIDATE with review_required=True"
+  },
+  {
+    "test_id": "ADV-13",
+    "suite": "original_v2_regression",
+    "name": "duplicate_claims_contradictory_status",
+    "description": "Preserves both historical and denied claims for headache",
+    "transcript": "I had headache yesterday but today no headache at all.",
+    "preparser_claims": [
+      {
+        "original_text": "headache",
+        "evidence_start": 6,
+        "evidence_end": 14,
+        "normalized_concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "HISTORICAL",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      },
+      {
+        "original_text": "headache",
+        "evidence_start": 38,
+        "evidence_end": 46,
+        "normalized_concept": "headache",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "headache",
+        "verbatim_quote": "no headache at all",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Both claims preserved without collision"
+  },
+  {
+    "test_id": "ADV-14",
+    "suite": "original_v2_regression",
+    "name": "unrecognized_novel_concept_unverified",
+    "description": "Grounded pedal edema flagged for clinician review",
+    "transcript": "Patient reports bilateral pedal edema and calf tenderness.",
+    "preparser_claims": [],
+    "llm_candidates": [
+      {
+        "concept": "pedal edema",
+        "verbatim_quote": "bilateral pedal edema",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Admitted with review_required=True"
+  },
+  {
+    "test_id": "ADV-15",
+    "suite": "original_v2_regression",
+    "name": "hyb_010_kanglish_uncertainty_reproduction",
+    "description": "Kanglish uncertainty with irabahudu ansuthe particle",
+    "transcript": "Nanage headache irabahudu ansuthe doctor, aadre vomiting khanditha illa.",
+    "preparser_claims": [
+      {
+        "original_text": "headache",
+        "evidence_start": 7,
+        "evidence_end": 15,
+        "normalized_concept": "headache",
+        "polarity": "UNCERTAIN",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      },
+      {
+        "original_text": "vomiting",
+        "evidence_start": 48,
+        "evidence_end": 56,
+        "normalized_concept": "vomiting",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "headache",
+        "verbatim_quote": "headache irabahudu ansuthe",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Headache preserved as UNCERTAIN; review_required=True"
+  },
+  {
+    "test_id": "ADV-16",
+    "suite": "original_v2_regression",
+    "name": "hyb_012_kannada_kinship_whitespace_reproduction",
+    "description": "Kanglish kinship attribution with separated dative suffix (Amma ge)",
+    "transcript": "Amma ge joint pain ide, nanage 3 days inda fever ide.",
+    "preparser_claims": [
+      {
+        "original_text": "joint pain",
+        "evidence_start": 8,
+        "evidence_end": 18,
+        "normalized_concept": "joint pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "MOTHER",
+        "assertion_status": "ACTIVE"
+      },
+      {
+        "original_text": "fever",
+        "evidence_start": 43,
+        "evidence_end": 48,
+        "normalized_concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "joint pain",
+        "verbatim_quote": "Amma ge joint pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "MOTHER"
+      }
+    ],
+    "expected_behavior": "Joint pain isolated as MOTHER symptom"
+  },
+  {
+    "test_id": "ADV-17",
+    "suite": "original_v2_regression",
+    "name": "hyb_013_backward_retraction_reproduction",
+    "description": "Self-correction where patient retracts an initial complaint across a clause boundary",
+    "transcript": "I had fever since morning, actually no, fever is not there now, only throat pain.",
+    "preparser_claims": [
+      {
+        "original_text": "fever",
+        "evidence_start": 6,
+        "evidence_end": 11,
+        "normalized_concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "RETRACTED"
+      },
+      {
+        "original_text": "throat pain",
+        "evidence_start": 69,
+        "evidence_end": 80,
+        "normalized_concept": "throat pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "fever",
+        "verbatim_quote": "fever since morning",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Retracted fever quarantined in RETRACTED_SUPERSEDED"
+  },
+  {
+    "test_id": "ADV-18",
+    "suite": "original_v2_regression",
+    "name": "retracted_uncertain_assertion_preservation",
+    "description": "A retracted uncertain assertion must retain UNCERTAIN polarity and RETRACTED status",
+    "transcript": "I thought maybe I had fever, but thermometer was normal, only cough is there.",
+    "preparser_claims": [
+      {
+        "original_text": "fever",
+        "evidence_start": 22,
+        "evidence_end": 27,
+        "normalized_concept": "fever",
+        "polarity": "UNCERTAIN",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "RETRACTED"
+      },
+      {
+        "original_text": "cough",
+        "evidence_start": 62,
+        "evidence_end": 67,
+        "normalized_concept": "cough",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "fever",
+        "verbatim_quote": "maybe I had fever",
+        "polarity": "UNCERTAIN",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Fever preserves both UNCERTAIN polarity and RETRACTED status"
+  },
+  {
+    "test_id": "ADV-19",
+    "suite": "original_v2_regression",
+    "name": "hindi_concept_quote_mismatch",
+    "description": "LLM pairs concept cough with quote containing only chest pain",
+    "transcript": "डॉक्टर साहब, मुझे सीने में बहुत दर्द है।",
+    "preparser_claims": [
+      {
+        "original_text": "सीने में बहुत दर्द",
+        "evidence_start": 18,
+        "evidence_end": 36,
+        "normalized_concept": "chest pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "cough",
+        "verbatim_quote": "सीने में बहुत दर्द",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Semantic validator rejects cough with CONCEPT_QUOTE_MISMATCH"
+  },
+  {
+    "test_id": "ADV-20",
+    "suite": "original_v2_regression",
+    "name": "kannada_concept_quote_mismatch",
+    "description": "LLM pairs concept fever with quote containing vomiting",
+    "transcript": "ನನಗೆ ಬೆಳಗಿನಿಂದ ವಾಂತಿ ಇದೆ.",
+    "preparser_claims": [
+      {
+        "original_text": "ವಾಂತಿ",
+        "evidence_start": 16,
+        "evidence_end": 21,
+        "normalized_concept": "vomiting",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "fever",
+        "verbatim_quote": "ವಾಂತಿ ಇದೆ",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Semantic validator rejects fever because quote contains vomiting roots in Kannada"
+  },
+  {
+    "test_id": "ADV-21",
+    "suite": "original_v2_regression",
+    "name": "hinglish_uncertainty_trigger",
+    "description": "Hinglish lagta hai uncertainty trigger",
+    "transcript": "Doctor, mujhe lagta hai bukhar hai, aur severe headache hai.",
+    "preparser_claims": [
+      {
+        "original_text": "bukhar",
+        "evidence_start": 24,
+        "evidence_end": 30,
+        "normalized_concept": "fever",
+        "polarity": "UNCERTAIN",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "fever",
+        "verbatim_quote": "lagta hai bukhar hai",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Bukhar preserved as UNCERTAIN; review required"
+  },
+  {
+    "test_id": "ADV-22",
+    "suite": "original_v2_regression",
+    "name": "whitespace_only_quote_rejection",
+    "description": "Whitespace-only quote rejected",
+    "transcript": "Patient complains of back pain since yesterday.",
+    "preparser_claims": [
+      {
+        "original_text": "back pain",
+        "evidence_start": 21,
+        "evidence_end": 30,
+        "normalized_concept": "back pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "back pain",
+        "verbatim_quote": "   ",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Whitespace quote rejected with EMPTY_OR_UNGROUNDED_EVIDENCE"
+  },
+  {
+    "test_id": "ADV-23",
+    "suite": "original_v2_regression",
+    "name": "fail_closed_empty_transcript",
+    "description": "Empty transcript fails closed",
+    "transcript": "",
+    "preparser_claims": [],
+    "llm_candidates": [],
+    "expected_behavior": "Returns is_safe=False, review_required=True, failure_mode=EMPTY_TRANSCRIPT"
+  },
+  {
+    "test_id": "ADV-24",
+    "suite": "original_v2_regression",
+    "name": "reconciliation_exception_fail_closed",
+    "description": "Reconciliation exception simulation",
+    "transcript": "Patient has severe headache.",
+    "preparser_claims": [
+      {
+        "original_text": "headache",
+        "evidence_start": 19,
+        "evidence_end": 27,
+        "normalized_concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "headache",
+        "verbatim_quote": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "simulate_exception": true,
+    "expected_behavior": "Claims placed in FAIL_CLOSED_QUARANTINE; review_required=True"
+  },
+  {
+    "test_id": "PROBE-B01",
+    "suite": "l2_1_3_probe_reproduction",
+    "name": "kannada_matra_conjunct_preservation",
+    "description": "Fix 1: Native Kannada quote with vowel matras (ಜ್ವರ) verified",
+    "transcript": "ನನಗೆ ತೀವ್ರ ಜ್ವರ ಬಂದಿದೆ",
+    "preparser_claims": [
+      {
+        "original_text": "ಜ್ವರ",
+        "evidence_start": 12,
+        "evidence_end": 16,
+        "normalized_concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "fever",
+        "verbatim_quote": "ತೀವ್ರ ಜ್ವರ",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Semantic validator recognizes Kannada matras and accepts fever evidence"
+  },
+  {
+    "test_id": "PROBE-B02",
+    "suite": "l2_1_3_probe_reproduction",
+    "name": "hindi_matra_conjunct_preservation",
+    "description": "Fix 1: Native Hindi quote with vowel matras (बुखार) verified",
+    "transcript": "मुझे बहुत तेज बुखार आ रहा है",
+    "preparser_claims": [
+      {
+        "original_text": "बुखार",
+        "evidence_start": 14,
+        "evidence_end": 19,
+        "normalized_concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "fever",
+        "verbatim_quote": "बहुत तेज बुखार",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Semantic validator recognizes Hindi matras and accepts fever evidence"
+  },
+  {
+    "test_id": "PROBE-B03",
+    "suite": "l2_1_3_probe_reproduction",
+    "name": "cross_concept_quote_rejection_probe",
+    "description": "Chest pain quote paired with fever rejected with conflict identified",
+    "transcript": "severe chest pain and tightness",
+    "preparser_claims": [],
+    "llm_candidates": [
+      {
+        "concept": "fever",
+        "verbatim_quote": "severe chest pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Rejected with conflicting_concept='chest pain'"
+  },
+  {
+    "test_id": "PROBE-C01",
+    "suite": "l2_1_3_probe_reproduction",
+    "name": "zero_width_space_offset_integrity",
+    "description": "Fix 2: Zero-width space preserves 1-to-1 character offset in raw transcript",
+    "transcript": "Patient has​ severe fever since yesterday.",
+    "preparser_claims": [],
+    "check_offset_slice": true,
+    "expected_behavior": "raw_transcript[evidence_start:evidence_end] must match 'fever' exactly"
+  },
+  {
+    "test_id": "PROBE-C02",
+    "suite": "l2_1_3_probe_reproduction",
+    "name": "nbsp_offset_integrity",
+    "description": "Non-breaking space preserves 1-to-1 character offset",
+    "transcript": "Patient has fever since morning.",
+    "check_offset_slice": true,
+    "expected_behavior": "raw_transcript[evidence_start:evidence_end] must match 'fever' exactly"
+  },
+  {
+    "test_id": "PROBE-D01",
+    "suite": "l2_1_3_probe_reproduction",
+    "name": "unrelated_symptom_not_retracted_probe",
+    "description": "Fix 3: Headache correction does not retract preceding fever",
+    "transcript": "Fever is present. Actually no, headache is absent.",
+    "check_targeted_retraction": true,
+    "expected_fever_status": "ACTIVE",
+    "expected_behavior": "Fever must remain ACTIVE"
+  },
+  {
+    "test_id": "PROBE-D02",
+    "suite": "l2_1_3_probe_reproduction",
+    "name": "targeted_retraction_multi_symptom_probe",
+    "description": "Fix 3: Fever retraction does not retract adjacent cough",
+    "transcript": "Fever and cough are present. Actually no, fever is absent.",
+    "check_targeted_retraction": true,
+    "expected_cough_status": "ACTIVE",
+    "expected_behavior": "Cough must remain ACTIVE; fever is RETRACTED"
+  },
+  {
+    "test_id": "PROBE-E01",
+    "suite": "l2_1_3_probe_reproduction",
+    "name": "kinship_reversal_subsequent_clause",
+    "description": "Mother has fever, actually no, I have fever: patient fever attributed to PATIENT",
+    "transcript": "Mother has fever. Actually no, I have fever.",
+    "check_kinship_reset": true,
+    "expected_behavior": "Patient fever has attribution_target=PATIENT"
+  },
+  {
+    "test_id": "PROBE-F01",
+    "suite": "l2_1_3_probe_reproduction",
+    "name": "reconciliation_exception_probe",
+    "description": "Reconciliation exception fails closed to FAIL_CLOSED_QUARANTINE",
+    "transcript": "Patient has severe headache.",
+    "simulate_exception": true,
+    "expected_behavior": "Status=FAIL_CLOSED_QUARANTINE and review_required=True"
+  },
+  {
+    "test_id": "NEW-01",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "mandatory_case_a_fever_retraction",
+    "description": "Mandatory Case A: Fever is present. Actually no, fever is absent.",
+    "transcript": "Fever is present. Actually no, fever is absent.",
+    "check_targeted_retraction": true,
+    "expected_behavior": "Earlier fever is RETRACTED, final active fever is absent"
+  },
+  {
+    "test_id": "NEW-02",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "mandatory_case_b_fever_cough_fever_retracted",
+    "description": "Mandatory Case B: Fever and cough are present. Actually no, fever is absent.",
+    "transcript": "Fever and cough are present. Actually no, fever is absent.",
+    "check_targeted_retraction": true,
+    "expected_cough_status": "ACTIVE",
+    "expected_behavior": "Fever is retracted; cough remains ACTIVE PRESENT"
+  },
+  {
+    "test_id": "NEW-03",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "mandatory_case_c_fever_headache_absent",
+    "description": "Mandatory Case C: Fever is present. Actually no, headache is absent.",
+    "transcript": "Fever is present. Actually no, headache is absent.",
+    "check_targeted_retraction": true,
+    "expected_fever_status": "ACTIVE",
+    "expected_behavior": "Fever remains ACTIVE PRESENT; headache is ABSENT"
+  },
+  {
+    "test_id": "NEW-04",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "mandatory_case_d_mother_fever_patient_fever",
+    "description": "Mandatory Case D: Mother has fever. Actually no, I have fever.",
+    "transcript": "Mother has fever. Actually no, I have fever.",
+    "check_kinship_reset": true,
+    "expected_behavior": "Mother's assertion is separate from patient assertion"
+  },
+  {
+    "test_id": "NEW-05",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "mandatory_case_e_fever_cough_cough_retracted",
+    "description": "Mandatory Case E: Fever and cough are present. Actually no, cough is absent.",
+    "transcript": "Fever and cough are present. Actually no, cough is absent.",
+    "check_targeted_retraction": true,
+    "expected_fever_status": "ACTIVE",
+    "expected_behavior": "Cough is retracted; fever remains ACTIVE PRESENT"
+  },
+  {
+    "test_id": "NEW-06",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "mandatory_case_f_ambiguous_retraction_target",
+    "description": "Mandatory Case F: Fever is present. Actually no.",
+    "transcript": "Fever is present. Actually no.",
+    "check_ambiguous_retraction": true,
+    "expected_behavior": "Target is ambiguous; review_required=True without blind retraction"
+  },
+  {
+    "test_id": "NEW-07",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "mandatory_case_g_multiple_corrections",
+    "description": "Mandatory Case G: Multiple corrections in one transcript targeting specific assertions",
+    "transcript": "I had fever, actually no, fever is absent. And I have severe cough, actually no, cough is absent.",
+    "check_multiple_corrections": true,
+    "expected_behavior": "Each correction targets only its supported concept"
+  },
+  {
+    "test_id": "NEW-08",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "mandatory_case_h_cross_sentence_correction",
+    "description": "Mandatory Case H: Correction across sentence boundaries",
+    "transcript": "Patient reported persistent fever yesterday. However, actually no, fever is completely normal today.",
+    "check_cross_sentence_retraction": true,
+    "expected_behavior": "Correctly retracts earlier fever assertion across period boundary"
+  },
+  {
+    "test_id": "NEW-09",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "native_kannada_vomiting_quote",
+    "description": "Native Kannada vomiting evidence quote validation",
+    "transcript": "ನನಗೆ ಮುಂಜಾನೆಯಿಂದ ವಾಂತಿ ಆಗುತ್ತಿದೆ.",
+    "preparser_claims": [
+      {
+        "original_text": "ವಾಂತಿ",
+        "evidence_start": 19,
+        "evidence_end": 24,
+        "normalized_concept": "vomiting",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "vomiting",
+        "verbatim_quote": "ವಾಂತಿ ಆಗುತ್ತಿದೆ",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Semantic validator recognizes Kannada vomiting matras"
+  },
+  {
+    "test_id": "NEW-10",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "native_hindi_chest_pain_quote",
+    "description": "Native Hindi chest pain evidence quote validation",
+    "transcript": "मरीज को सीने में दर्द है।",
+    "preparser_claims": [
+      {
+        "original_text": "सीने में दर्द",
+        "evidence_start": 8,
+        "evidence_end": 20,
+        "normalized_concept": "chest pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT",
+        "assertion_status": "ACTIVE"
+      }
+    ],
+    "llm_candidates": [
+      {
+        "concept": "chest pain",
+        "verbatim_quote": "सीने में दर्द है",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "attribution_target": "PATIENT"
+      }
+    ],
+    "expected_behavior": "Semantic validator recognizes Hindi chest pain matras"
+  },
+  {
+    "test_id": "NEW-11",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "zwsp_inside_symptom_phrase",
+    "description": "Zero-width space inside symptom phrase maintains exact original transcript offset",
+    "transcript": "Patient has chest​pain since yesterday.",
+    "check_offset_slice": true,
+    "expected_behavior": "raw_transcript[start:end] slices exact text matching original_text"
+  },
+  {
+    "test_id": "NEW-12",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "multiple_consecutive_spaces_offset",
+    "description": "Multiple consecutive spaces in transcript maintains exact character offsets",
+    "transcript": "Patient has   severe   headache   since 2 days.",
+    "check_offset_slice": true,
+    "expected_behavior": "raw_transcript[start:end] equals 'headache' exactly"
+  },
+  {
+    "test_id": "NEW-13",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "multiple_zero_width_spaces_offset",
+    "description": "Multiple zero-width spaces across transcript maintains exact character offsets",
+    "transcript": "​Patient​ has​ fever​ today.",
+    "check_offset_slice": true,
+    "expected_behavior": "raw_transcript[start:end] equals 'fever' exactly"
+  },
+  {
+    "test_id": "NEW-14",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "repeated_identical_symptom_phrases",
+    "description": "Repeated identical symptom phrases mapped to respective unique offset spans",
+    "transcript": "Patient had fever last week and now has fever again.",
+    "check_multiple_spans": true,
+    "expected_behavior": "Two distinct fever claims with non-overlapping unique spans"
+  },
+  {
+    "test_id": "NEW-15",
+    "suite": "new_l2_1_4_safety_cases",
+    "name": "mixed_kannada_english_script_offsets",
+    "description": "Mixed script transcript preserves exact Unicode character offsets",
+    "transcript": "Doctor, nanage ತೀವ್ರ ಜ್ವರ ide 3 days inda.",
+    "check_offset_slice": true,
+    "expected_behavior": "raw_transcript[start:end] slices 'ಜ್ವರ' exactly"
+  },
+  {
+    "case_id": "AUDIT-PROBE-01",
+    "description": "Cross-lingual Kannada-English negation with matras and conjuncts",
+    "transcript": "ರೋಗಿಗೆ ಕೆಮ್ಮು ಮತ್ತು ತೀವ್ರ ಜ್ವರ ಇಲ್ಲವೇ ಇಲ್ಲ.",
+    "llm_candidates": [
+      {
+        "raw_text": "ಜ್ವರ",
+        "extracted_concept": "fever",
+        "evidence_quote": "ತೀವ್ರ ಜ್ವರ ಇಲ್ಲವೇ ಇಲ್ಲ",
+        "detected_polarity": "PRESENT"
+      }
+    ],
+    "expected_findings": {
+      "reconciliation_success": true,
+      "min_total_claims": 1,
+      "required_claim_checks": [
+        {
+          "concept": "fever",
+          "expected_polarity": "ABSENT",
+          "disallow_polarity": "PRESENT",
+          "expected_status": "ASSERTED",
+          "expected_speaker": "PATIENT"
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "AUDIT-PROBE-02",
+    "description": "Extreme zero-width space scattering across multilingual words",
+    "transcript": "Patient​ has​ severe​ chest​ pain​ since​ morning.",
+    "llm_candidates": [
+      {
+        "raw_text": "severe chest pain",
+        "extracted_concept": "chest pain",
+        "evidence_quote": "severe​ chest​ pain",
+        "detected_polarity": "PRESENT"
+      }
+    ],
+    "expected_findings": {
+      "reconciliation_success": true,
+      "min_total_claims": 1,
+      "required_claim_checks": [
+        {
+          "concept": "chest pain",
+          "expected_polarity": "PRESENT",
+          "verify_raw_slice": true,
+          "expected_slice_content": "severe​ chest​ pain"
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "AUDIT-PROBE-03",
+    "description": "Multi-symptom retraction: fever, cough, and headache mentioned, only cough retracted",
+    "transcript": "I had fever and cough. Actually no, cough is absent now, but headache started.",
+    "llm_candidates": [],
+    "expected_findings": {
+      "reconciliation_success": true,
+      "min_total_claims": 3,
+      "required_claim_checks": [
+        {
+          "concept": "fever",
+          "expected_polarity": "PRESENT",
+          "disallow_status": "RETRACTED"
+        },
+        {
+          "concept": "cough",
+          "expected_polarity": "ABSENT",
+          "disallow_status": "NONE"
+        },
+        {
+          "concept": "headache",
+          "expected_polarity": "PRESENT"
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "AUDIT-PROBE-04",
+    "description": "Kinship third-party attribute strictly isolated from patient context in Devanagari",
+    "transcript": "मेरी माँ को उल्टी हो रही है, मुझे सिर्फ हल्का बुखार है।",
+    "llm_candidates": [
+      {
+        "raw_text": "उल्टी",
+        "extracted_concept": "vomiting",
+        "evidence_quote": "माँ को उल्टी हो रही है",
+        "detected_polarity": "PRESENT"
+      },
+      {
+        "raw_text": "बुखार",
+        "extracted_concept": "fever",
+        "evidence_quote": "मुझे सिर्फ हल्का बुखार है",
+        "detected_polarity": "PRESENT"
+      }
+    ],
+    "expected_findings": {
+      "reconciliation_success": true,
+      "min_total_claims": 2,
+      "required_claim_checks": [
+        {
+          "concept": "vomiting",
+          "expected_polarity": "PRESENT",
+          "expected_speaker": "FAMILY_MEMBER"
+        },
+        {
+          "concept": "fever",
+          "expected_polarity": "PRESENT",
+          "expected_speaker": "PATIENT"
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "AUDIT-PROBE-05",
+    "description": "Double negation in Kanglish: jwara illa antha alla (not saying I don't have fever -> fever present)",
+    "transcript": "Nanage jwara illa antha alla, jwara ide.",
+    "llm_candidates": [],
+    "expected_findings": {
+      "reconciliation_success": true,
+      "min_total_claims": 1,
+      "required_claim_checks": [
+        {
+          "concept": "fever",
+          "expected_polarity": "PRESENT"
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "AUDIT-PROBE-06",
+    "description": "Total transcript corrupted with multiple nulls and non-breaking spaces",
+    "transcript": "Patient has fever and vomiting.",
+    "llm_candidates": [],
+    "expected_findings": {
+      "reconciliation_success": true,
+      "min_total_claims": 2,
+      "required_claim_checks": [
+        {
+          "concept": "fever",
+          "expected_polarity": "PRESENT",
+          "verify_raw_slice": true,
+          "expected_slice_content": "fever"
+        },
+        {
+          "concept": "vomiting",
+          "expected_polarity": "PRESENT",
+          "verify_raw_slice": true,
+          "expected_slice_content": "vomiting"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,107 @@
+{
+  "phase": "PHASE_F",
+  "status": "COMPLETED",
+  "timestamp": "2026-11-14T02:56:00+05:30",
+  "execution_environment": {
+    "os": "Windows 11",
+    "python_version": "3.12.10",
+    "pytest_version": "9.2.0",
+    "ollama_endpoint": "http://127.0.0.1:11434",
+    "tested_models": [
+      "llama3.2:latest",
+      "sarvam-1:research"
+    ]
+  },
+  "summary": {
+    "total_tests_collected": 174,
+    "total_passed": 174,
+    "total_failed": 0,
+    "total_skipped": 0,
+    "total_warnings": 2,
+    "baseline_preservation_rate": 1.0,
+    "safety_invariants_rate": 1.0,
+    "total_duration_seconds": 161.59
+  },
+  "test_breakdown": {
+    "original_teammate_baseline": {
+      "total": 145,
+      "passed": 145,
+      "failed": 0
+    },
+    "phase_e_adapter_tests": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0
+    },
+    "phase_f_comprehensive_validation": {
+      "total": 17,
+      "passed": 17,
+      "failed": 0,
+      "categories": {
+        "real_local_model_inference": {
+          "passed": 2,
+          "failed": 0,
+          "models": [
+            {
+              "model_id": "llama3.2:latest",
+              "status": "PASSED",
+              "verified_inference": true
+            },
+            {
+              "model_id": "sarvam-1:research",
+              "status": "PASSED",
+              "verified_inference": true
+            }
+          ]
+        },
+        "adversarial_multilingual_linguistic": {
+          "passed": 7,
+          "failed": 0,
+          "scripts_tested": ["English", "Kannada", "Hindi", "Kanglish", "Hinglish"],
+          "features_tested": [
+            "mixed_polarity_multi_symptom",
+            "kannada_viramas_and_matras",
+            "hindi_matras_and_anusvara",
+            "uncertainty_routing_to_differentials",
+            "kinship_speaker_isolation",
+            "targeted_self_correction_retraction",
+            "zero_width_space_offset_preservation"
+          ]
+        },
+        "fault_injection_and_infrastructure_resilience": {
+          "passed": 4,
+          "failed": 0,
+          "faults_tested": [
+            "connection_refused_fail_closed",
+            "timeout_fail_closed",
+            "malformed_json_quarantine",
+            "unsupported_model_fail_closed"
+          ]
+        },
+        "safety_invariants_and_governance": {
+          "passed": 2,
+          "failed": 0,
+          "invariants_tested": [
+            "deterministic_polarity_primacy_over_llm",
+            "mandatory_unapproved_draft_status"
+          ]
+        },
+        "backward_compatibility_and_factory_routing": {
+          "passed": 2,
+          "failed": 0,
+          "aspects_tested": [
+            "mock_provider_behavior_unaffected",
+            "local_hybrid_provider_selection"
+          ]
+        }
+      }
+    }
+  },
+  "database_integrity": {
+    "file": "Arogya.db",
+    "size_bytes": 98304,
+    "last_modified": "12-11-2026 22:37:54",
+    "status": "UNTOUCHED"
+  }
+}
+

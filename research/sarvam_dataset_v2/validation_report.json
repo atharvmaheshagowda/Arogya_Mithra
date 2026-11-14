@@ -1,0 +1,30 @@
+{
+  "validation_passed": true,
+  "dataset_version": "v2.0_remediated",
+  "total_records_checked": 100,
+  "split_counts": {
+    "train": 70,
+    "validation": 15,
+    "test": 15
+  },
+  "scenario_family_counts": {
+    "total_families": 20,
+    "train_families": 14,
+    "validation_families": 3,
+    "test_families": 3,
+    "zero_scenario_leakage": true
+  },
+  "category_counts": {
+    "native_kannada": 20,
+    "native_hindi": 20,
+    "kannada_english_codemixed": 20,
+    "hindi_english_codemixed": 20,
+    "english": 20
+  },
+  "unique_case_ids": 100,
+  "unique_transcripts": 100,
+  "errors_count": 0,
+  "errors": [],
+  "warnings_count": 0,
+  "warnings": []
+}

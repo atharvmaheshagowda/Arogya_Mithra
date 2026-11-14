@@ -1263,9 +1263,83 @@ export const initialPatients: PatientProfile[] = [
   },
 ];
 
+import { apiClient, type BackendPatient, type BackendClinicalContextResponse } from "@/lib/api-client";
+
 // In-memory patient store with local persistence
 let patientStore: PatientProfile[] = [...initialPatients];
 const listeners: Array<() => void> = [];
+
+/**
+ * Synchronizes backend patients with local store while preserving clinical demo records.
+ */
+export async function syncPatientsFromBackend(): Promise<PatientProfile[]> {
+  try {
+    const backendPatients = await apiClient.getPatients(0, 100);
+    if (backendPatients && backendPatients.length > 0) {
+      for (const bp of backendPatients) {
+        const existingIdx = patientStore.findIndex(
+          (p) => p.id.toUpperCase() === bp.patient_id.toUpperCase()
+        );
+        if (existingIdx === -1) {
+          // Map backend patient to PatientProfile
+          const mapped: PatientProfile = {
+            id: bp.patient_id,
+            name: bp.full_name,
+            age: bp.calculated_age || bp.age || 40,
+            dob: bp.date_of_birth || "1985-01-01",
+            gender: (bp.gender as any) || "Other",
+            preferredLanguage: bp.preferred_language || "English",
+            phone: bp.phone_number || "+91 98450 00000",
+            email: `${bp.full_name.toLowerCase().replace(/\s+/g, ".")}@example.com`,
+            address: "Bengaluru, Karnataka",
+            emergencyContact: "Family Contact",
+            bloodGroup: "B+",
+            lastConsultation: "Registered Patient",
+            status: bp.is_active ? "Active OPD" : "Inactive",
+            statusVariant: bp.is_active ? "teal" : "warning",
+            vitals: "Vitals on file",
+            allergies: [],
+            medications: [],
+            diagnoses: [],
+            surgicalHistory: [],
+            familyHistory: [],
+            lifestyle: {
+              diet: "Mixed Diet",
+              smoking: "Non-smoker",
+              alcohol: "Non-drinker",
+              physicalActivity: "Moderate",
+            },
+            labReports: [],
+            consultations: [],
+            timeline: [
+              {
+                id: `tl-${bp.patient_id}`,
+                date: bp.created_at ? bp.created_at.slice(0, 10) : "Recorded",
+                type: "consultation",
+                title: "Enrolled in SQLite Registry",
+                description: `Patient ID ${bp.patient_id} active in backend database.`,
+                source: "FastAPI Backend",
+                badgeVariant: "teal",
+              },
+            ],
+          };
+          patientStore.push(mapped);
+        }
+      }
+      listeners.forEach((l) => l());
+    }
+  } catch (err) {
+    console.warn("Backend patient sync notice: Running with local clinic cache.", err);
+  }
+  return [...patientStore];
+}
+
+/**
+ * Fetches and enriches patient with real backend clinical context if available.
+ */
+export async function fetchPatientClinicalContext(patientId: string): Promise<BackendClinicalContextResponse | null> {
+  return await apiClient.getClinicalContext(patientId);
+}
 
 export function getPatients(): PatientProfile[] {
   return [...patientStore];
@@ -1275,7 +1349,7 @@ export function getPatientById(id: string): PatientProfile | undefined {
   return patientStore.find((p) => p.id.toUpperCase() === id.toUpperCase());
 }
 
-export function addPatientRecord(record: {
+export async function addPatientRecord(record: {
   name: string;
   age: number;
   dob?: string;
@@ -1288,9 +1362,9 @@ export function addPatientRecord(record: {
   bloodGroup?: string;
   knownAllergies?: string;
   existingConditions?: string;
-}): PatientProfile {
+}): Promise<PatientProfile> {
   const mrnNum = Math.floor(10000 + Math.random() * 90000);
-  const newId = `AM-${mrnNum}`;
+  const newId = `PAT-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${mrnNum.toString().slice(-4)}`;
 
   const allergiesList: AllergyItem[] = [];
   if (record.knownAllergies && record.knownAllergies.trim() && record.knownAllergies.toLowerCase() !== "none" && record.knownAllergies.toLowerCase() !== "nkda") {
@@ -1317,6 +1391,32 @@ export function addPatientRecord(record: {
         notes: "Intake record at registration",
       });
     });
+  }
+
+  // 1. Attempt persistence in backend database
+  try {
+    await apiClient.createPatient({
+      patient_id: newId,
+      full_name: record.name,
+      age: record.age,
+      date_of_birth: record.dob || null,
+      gender: record.gender,
+      phone_number: record.phone || null,
+      preferred_language: record.preferredLanguage,
+      allergies: allergiesList.map((a) => ({
+        substance: a.allergen,
+        reaction: a.reaction,
+        severity: a.severity.toLowerCase(),
+        verification_status: "patient_reported",
+      })),
+      medical_history: diagnosesList.map((d) => ({
+        condition: d.condition,
+        status: "active",
+        description: d.notes,
+      })),
+    });
+  } catch (err) {
+    console.warn("Backend patient registration notice: Persisting to local clinical state.", err);
   }
 
   const newPatient: PatientProfile = {

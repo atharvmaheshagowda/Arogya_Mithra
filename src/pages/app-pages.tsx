@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Activity,
   AlertCircle,
@@ -63,6 +63,8 @@ import {
   type RecentActivityItem,
   type RecentPatientProfile,
 } from "@/lib/dashboard-service";
+import { apiClient, type BackendDashboardMetrics } from "@/lib/api-client";
+import { addPatientRecord } from "@/lib/patient-service";
 import { cn } from "@/lib/utils";
 
 /* ==========================================================================
@@ -86,9 +88,22 @@ export function DashboardPage() {
   );
   const [activitySearch, setActivitySearch] = useState("");
   const [activityFilter, setActivityFilter] = useState<"all" | "pending" | "signed">("all");
+  const [backendMetrics, setBackendMetrics] = useState<BackendDashboardMetrics | null>(null);
+
+  // Fetch real backend metrics from GET /api/v1/dashboard/summary on mount
+  useEffect(() => {
+    let isMounted = true;
+    apiClient.getDashboardMetrics().then((metrics) => {
+      if (isMounted && metrics) setBackendMetrics(metrics);
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   // Modal states
   const [isAddPatientOpen, setIsAddPatientOpen] = useState(false);
+  const [isSubmittingPatient, setIsSubmittingPatient] = useState(false);
   const [isReviewNoteOpen, setIsReviewNoteOpen] = useState(false);
   const [activeReviewNote, setActiveReviewNote] = useState<PendingApproval | null>(null);
 
@@ -135,9 +150,11 @@ export function DashboardPage() {
     setIsReviewNoteOpen(true);
   };
 
-  // Handle Add Patient Submission
-  const handleAddPatientSubmit = (e: React.FormEvent) => {
+  // Handle Add Patient Submission with Backend Creation & Dashboard Refresh
+  const handleAddPatientSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmittingPatient) return;
+
     if (!newPatientForm.name.trim() || !newPatientForm.age.trim()) {
       toast.error("Missing Details", {
         description: "Please provide patient name and age.",
@@ -145,56 +162,91 @@ export function DashboardPage() {
       return;
     }
 
-    const mrnNum = Math.floor(10000 + Math.random() * 90000);
-    const newMrn = `AM-${mrnNum}`;
-    const initials = newPatientForm.name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .slice(0, 2);
+    const parsedAge = parseInt(newPatientForm.age, 10);
+    if (isNaN(parsedAge) || parsedAge <= 0 || parsedAge > 130) {
+      toast.error("Invalid Age", {
+        description: "Please enter a valid age between 1 and 130.",
+      });
+      return;
+    }
 
-    const newProfile: RecentPatientProfile = {
-      id: `pat-${Date.now()}`,
-      name: newPatientForm.name,
-      mrn: newMrn,
-      age: parseInt(newPatientForm.age, 10) || 30,
-      gender: newPatientForm.gender,
-      initials: initials || "PT",
-      primaryCondition: newPatientForm.chiefComplaint || "Routine OPD Checkup",
-      lastVisit: "Today (Room 04)",
-      vitalsSummary: "BP: 120/80 • SpO2: 98%",
-      allergyFlag: false,
-    };
+    setIsSubmittingPatient(true);
+    try {
+      // 1. Add patient through centralized service (calls apiClient.createPatient and updates patient store)
+      const enrolled = await addPatientRecord({
+        name: newPatientForm.name.trim(),
+        age: parsedAge,
+        gender: newPatientForm.gender,
+        preferredLanguage: newPatientForm.language,
+        phone: newPatientForm.phone.trim(),
+        existingConditions: newPatientForm.chiefComplaint.trim() || undefined,
+      });
 
-    const newActivity: RecentActivityItem = {
-      id: `act-${Date.now()}`,
-      patientName: newPatientForm.name,
-      mrn: newMrn,
-      initials: initials || "PT",
-      dateTime: "Just now",
-      language: newPatientForm.language,
-      diagnosis: newPatientForm.chiefComplaint || "General OPD Triage",
-      status: "Pending Doctor Sign-off",
-      statusVariant: "warning",
-    };
+      const initials = enrolled.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
 
-    setRecentPatients((prev) => [newProfile, ...prev.slice(0, 3)]);
-    setRecentActivity((prev) => [newActivity, ...prev]);
+      const newProfile: RecentPatientProfile = {
+        id: enrolled.id,
+        name: enrolled.name,
+        mrn: enrolled.id,
+        age: enrolled.age,
+        gender: enrolled.gender as "Male" | "Female",
+        initials: initials || "PT",
+        primaryCondition: newPatientForm.chiefComplaint || "Routine OPD Checkup",
+        lastVisit: "Today (Room 04)",
+        vitalsSummary: "BP: 120/80 • SpO2: 98%",
+        allergyFlag: enrolled.allergies.length > 0,
+      };
 
-    setIsAddPatientOpen(false);
-    setNewPatientForm({
-      name: "",
-      age: "",
-      gender: "Male",
-      phone: "",
-      language: "Kannada",
-      chiefComplaint: "",
-    });
+      const newActivity: RecentActivityItem = {
+        id: `act-${Date.now()}`,
+        patientName: enrolled.name,
+        mrn: enrolled.id,
+        initials: initials || "PT",
+        dateTime: "Just now",
+        language: newPatientForm.language,
+        diagnosis: newPatientForm.chiefComplaint || "General OPD Triage",
+        status: "Pending Doctor Sign-off",
+        statusVariant: "warning",
+      };
 
-    toast.success("Patient Enrolled", {
-      description: `${newProfile.name} (${newProfile.mrn}) added to Room 04 consultation queue.`,
-    });
+      setRecentPatients((prev) => [newProfile, ...prev.slice(0, 3)]);
+      setRecentActivity((prev) => [newActivity, ...prev]);
+
+      // 2. Refresh dashboard metrics from backend
+      try {
+        const refreshedMetrics = await apiClient.getDashboardMetrics();
+        if (refreshedMetrics) {
+          setBackendMetrics(refreshedMetrics);
+        }
+      } catch (err) {
+        console.warn("Notice: Metric refresh deferred.", err);
+      }
+
+      setIsAddPatientOpen(false);
+      setNewPatientForm({
+        name: "",
+        age: "",
+        gender: "Male",
+        phone: "",
+        language: "Kannada",
+        chiefComplaint: "",
+      });
+
+      toast.success("Patient Enrolled & Persisted", {
+        description: `${enrolled.name} (#${enrolled.id}) registered to OPD queue and persisted to SQLite backend.`,
+      });
+    } catch (err: any) {
+      toast.error("Registration Failed", {
+        description: err.message || "Could not register patient record to backend database.",
+      });
+    } finally {
+      setIsSubmittingPatient(false);
+    }
   };
 
   // Filtered Activity List
@@ -349,34 +401,34 @@ export function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {/* 1. Total Patients */}
         <MetricCard
-          label={mockDashboardData.stats.totalPatients.label}
-          value={mockDashboardData.stats.totalPatients.value}
-          subtitle={mockDashboardData.stats.totalPatients.change}
+          label="Registered Patients"
+          value={backendMetrics ? backendMetrics.total_patients.toString() : mockDashboardData.stats.totalPatients.value}
+          subtitle={backendMetrics ? "Active in SQLite registry" : mockDashboardData.stats.totalPatients.change}
           icon={Users}
-          trend={{ value: "+14 this wk", isPositive: true }}
+          trend={{ value: backendMetrics ? "FastAPI Live" : "+14 this wk", isPositive: true }}
         />
 
         {/* 2. Today's Consultations */}
         <MetricCard
-          label={mockDashboardData.stats.todayConsultations.label}
-          value={mockDashboardData.stats.todayConsultations.value}
-          subtitle={mockDashboardData.stats.todayConsultations.change}
+          label="Today's Consultations"
+          value={backendMetrics ? backendMetrics.today_consultations.toString() : mockDashboardData.stats.todayConsultations.value}
+          subtitle={backendMetrics ? "Logged in today's encounters" : mockDashboardData.stats.todayConsultations.change}
           icon={HeartPulse}
           badge={<Badge variant="teal" size="sm" dot>Live OPD</Badge>}
         />
 
         {/* 3. Pending Clinical Notes */}
         <MetricCard
-          label={mockDashboardData.stats.pendingNotes.label}
-          value={pendingApprovals.length.toString()}
-          subtitle="Require doctor signature"
+          label="Pending Review Notes"
+          value={backendMetrics ? backendMetrics.pending_clinical_note_reviews.toString() : pendingApprovals.length.toString()}
+          subtitle="Awaiting doctor signature"
           icon={FileText}
           badge={
             <Badge
-              variant={pendingApprovals.length > 0 ? "warning" : "success"}
+              variant={(backendMetrics ? backendMetrics.pending_clinical_note_reviews : pendingApprovals.length) > 0 ? "warning" : "success"}
               size="sm"
             >
-              {pendingApprovals.length > 0 ? `${pendingApprovals.length} Pending` : "All Signed"}
+              {(backendMetrics ? backendMetrics.pending_clinical_note_reviews : pendingApprovals.length) > 0 ? `${backendMetrics ? backendMetrics.pending_clinical_note_reviews : pendingApprovals.length} Pending` : "All Signed"}
             </Badge>
           }
         />
@@ -392,9 +444,9 @@ export function DashboardPage() {
 
         {/* 5. Medication Safety Alerts */}
         <MetricCard
-          label={mockDashboardData.stats.safetyAlerts.label}
-          value={mockDashboardData.stats.safetyAlerts.value}
-          subtitle={mockDashboardData.stats.safetyAlerts.change}
+          label="Active Safety Alerts"
+          value={backendMetrics ? backendMetrics.active_alerts.toString() : mockDashboardData.stats.safetyAlerts.value}
+          subtitle={backendMetrics ? "High/severe allergies flagged" : mockDashboardData.stats.safetyAlerts.change}
           icon={ShieldAlert}
           badge={<Badge variant="danger" size="sm">SafeGuarded</Badge>}
         />
@@ -1103,6 +1155,7 @@ export function DashboardPage() {
               variant="outline"
               size="sm"
               onClick={() => setIsAddPatientOpen(false)}
+              disabled={isSubmittingPatient}
             >
               Cancel
             </Button>
@@ -1110,6 +1163,7 @@ export function DashboardPage() {
               variant="teal"
               size="sm"
               onClick={handleAddPatientSubmit}
+              loading={isSubmittingPatient}
               leftIcon={<Plus className="size-4" />}
             >
               Enroll & Queue

@@ -1,0 +1,86 @@
+{
+  "audit": "PHASE_G_FINAL_BACKEND_READINESS_AUDIT",
+  "project": "Arogya Mithra",
+  "timestamp": "2026-11-14T03:06:00+05:30",
+  "policy": "READ_ONLY_FIRST",
+  "total_findings": 5,
+  "summary": {
+    "CRITICAL": 0,
+    "HIGH": 1,
+    "MEDIUM": 2,
+    "LOW": 1,
+    "INFORMATIONAL": 1
+  },
+  "readiness_decisions": {
+    "local_technical_demonstration": "READY",
+    "controlled_synthetic_demonstration": "READY_CONDITIONAL",
+    "real_clinical_or_patient_data": "STRICT_NO_GO"
+  },
+  "findings": [
+    {
+      "id": "FINDING-G-001",
+      "severity": "HIGH",
+      "category": "CLINICAL_SAFETY_OBSERVABILITY",
+      "title": "Extraction Mode and Model Failure Degradation Not Explicitly Exposed in Note Confidence Header",
+      "evidence": "In backend/app/services/soap_service.py (lines 313-320), confidence_text is statically assigned 'Deterministic rule-based draft extraction. Requires licensed physician verification before clinical sign-off.' When LocalHybridExtractionAdapter is utilized, neither SOAPPayload nor ClinicalSOAPNoteResponse carries hybrid_result.failure_mode, review_reasons, or an explicit banner distinguishing between a successful LLM-reconciled extraction and an Ollama-failed deterministic-only fallback extraction.",
+      "affected_files": [
+        "backend/app/services/soap_service.py",
+        "backend/app/services/adapters/local_hybrid_adapter.py",
+        "backend/app/schemas/clinical_note.py"
+      ],
+      "risk": "If the local Ollama daemon crashes or times out during a clinical consultation, the fallback pre-parser generates a valid note payload, but the physician is not explicitly warned in the confidence header that AI model enrichment failed and the note is operating under degraded fallback mode.",
+      "recommended_remediation": "1. Expose extraction provenance metadata (e.g. extraction_mode: 'HYBRID_LLM_RECONCILED' vs 'DETERMINISTIC_FALLBACK', model_used, failure_reason) in SOAPPayload or adapter response.\n2. In soap_service.py, dynamically construct confidence_notes to prominently display '[WARNING: AI Model Offline - Generated via Deterministic Fallback]' when Ollama is unreachable."
+    },
+    {
+      "id": "FINDING-G-002",
+      "severity": "MEDIUM",
+      "category": "NETWORK_SECURITY",
+      "title": "Permissive Wildcard CORS Configuration in Application Lifespan",
+      "evidence": "backend/app/main.py lines 39-45 configures CORSMiddleware with allow_origins=['*'] and allow_credentials=False.",
+      "affected_files": [
+        "backend/app/main.py",
+        "backend/app/core/config.py"
+      ],
+      "risk": "While acceptable for standalone local academic demonstrations and decoupled frontend-backend development, unrestricted origins on a clinic intranet would allow arbitrary web applications to issue cross-origin requests to patient and encounter endpoints.",
+      "recommended_remediation": "Configure ALLOWED_ORIGINS in Settings with explicit defaults ('http://localhost:3000', 'http://127.0.0.1:3000') and restrict wildcard origins in production environments."
+    },
+    {
+      "id": "FINDING-G-003",
+      "severity": "MEDIUM",
+      "category": "CONFIGURATION_CONSISTENCY",
+      "title": "Divergence Between Documented LLM_FALLBACK_TO_MOCK and Enforced Factory Fail-Closed Behavior",
+      "evidence": "backend/app/core/config.py declares LLM_FALLBACK_TO_MOCK: bool = Field(default=True). In contrast, backend/app/services/adapters/factory.py (lines 40-46) strictly raises LLMAdapterNotImplementedError for unimplemented providers and never silently falls back to mock.",
+      "affected_files": [
+        "backend/app/core/config.py",
+        "backend/app/services/adapters/factory.py"
+      ],
+      "risk": "Configuration ambiguity where a deployment operator might believe setting LLM_FALLBACK_TO_MOCK controls provider failover, when clinical safety rules intentionally enforce hard exceptions against silent mock fallback.",
+      "recommended_remediation": "Harmonize the configuration setting with factory architecture. Deprecate or document that clinical safety mandates explicit fail-closed exceptions rather than silent provider fallback."
+    },
+    {
+      "id": "FINDING-G-004",
+      "severity": "LOW",
+      "category": "TEST_INFRASTRUCTURE",
+      "title": "Starlette / FastAPI Deprecation Warnings in Automated Test Suite",
+      "evidence": "Pytest logs 2 StarletteDeprecationWarning instances: TestClient httpx2 recommendation and HTTP_422_UNPROCESSABLE_ENTITY deprecation in test_clinical_notes.py:test_short_or_invalid_consultation_text.",
+      "affected_files": [
+        "backend/tests/test_clinical_notes.py"
+      ],
+      "risk": "Does not cause functional or safety failures currently, but future updates to FastAPI / Starlette may deprecate the legacy constants.",
+      "recommended_remediation": "Update test assertion from HTTP_422_UNPROCESSABLE_ENTITY to HTTP_422_UNPROCESSABLE_CONTENT."
+    },
+    {
+      "id": "FINDING-G-005",
+      "severity": "INFORMATIONAL",
+      "category": "DEMONSTRATION_OPERATIONS",
+      "title": "Local Ollama Cold-Start Latency Requires Pre-Warming for Smooth Demonstrations",
+      "evidence": "Real local Ollama execution logs show that cold-starting llama3.2:latest or sarvam-1:research introduces an initial 10-15s GPU/CPU memory allocation latency, while warmed inference completes in 4-6s.",
+      "affected_files": [
+        "research/local_hybrid_prototype_v2_1/ollama_adapter.py"
+      ],
+      "risk": "During a live academic presentation, an unwarmed local Ollama daemon could cause the first generate request to appear sluggish or trigger HTTP timeout if timeout_seconds is set low.",
+      "recommended_remediation": "Include pre-demonstration health check and model pre-warming command ('ollama run llama3.2:latest \"\"') in the academic demonstration guide."
+    }
+  ]
+}
+

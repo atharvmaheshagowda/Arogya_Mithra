@@ -1,7 +1,7 @@
 from datetime import datetime
 from enum import Enum
-from typing import List, Optional
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Any, List, Optional
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.clinical_context import BMIMeasurement, VitalMeasurement
 from app.schemas.medication_safety import SOAPMedicationSafetyReport
@@ -183,6 +183,41 @@ class SOAPPatientContext(BaseModel):
     )
 
 
+class ExtractionExecutionStatus(str, Enum):
+    """Explicit extraction execution status separating execution pipeline from clinical review disposition."""
+    MODEL_ASSISTED = "MODEL_ASSISTED"
+    DETERMINISTIC_ONLY = "DETERMINISTIC_ONLY"
+    MOCK = "MOCK"
+
+
+class ExtractionMetadata(BaseModel):
+    """Execution status and model provenance metadata independent of clinical review disposition."""
+    execution_status: ExtractionExecutionStatus = Field(
+        default=ExtractionExecutionStatus.MOCK,
+        description="Execution mode: MODEL_ASSISTED, DETERMINISTIC_ONLY, or MOCK",
+    )
+    model_inference_succeeded: Optional[bool] = Field(
+        default=None,
+        description="True if model inference succeeded, False if failed, None for mock provider",
+    )
+    model_id: Optional[str] = Field(
+        default=None,
+        description="Model identifier utilized (e.g. 'llama3.2:latest', 'sarvam-1:research', or 'mock')",
+    )
+    fallback_reason: Optional[str] = Field(
+        default=None,
+        description="Explicit concise reason why deterministic-only fallback was engaged",
+    )
+    review_required: bool = Field(
+        default=False,
+        description="True if an unresolved safety issue or model failure requires clinician review",
+    )
+    review_reasons: List[str] = Field(
+        default_factory=list,
+        description="Detailed list of clinical or technical safety review triggers",
+    )
+
+
 class SOAPPayload(BaseModel):
     subjective: SubjectiveSection
     objective: ObjectiveSection
@@ -196,6 +231,10 @@ class SOAPPayload(BaseModel):
         default=None,
         description="Deterministic medication safety evaluation of proposed therapies in SOAP plan",
     )
+    extraction_metadata: Optional[ExtractionMetadata] = Field(
+        default=None,
+        description="Execution status and model provenance metadata distinguishing model-assisted vs deterministic fallback",
+    )
 
 
 class SOAPGenerateRequest(BaseModel):
@@ -207,10 +246,12 @@ class SOAPGenerateRequest(BaseModel):
     )
     patient_id: Optional[str] = Field(
         default=None,
+        validation_alias=AliasChoices("patient_id", "patient_identifier"),
         description="Optional patient ID (e.g. 'SYN-PAT-001') to enrich clinical context",
     )
     encounter_id: Optional[str] = Field(
         default=None,
+        validation_alias=AliasChoices("encounter_id", "encounter_identifier"),
         description="Optional encounter ID (e.g. 'SYN-ENC-001-B') to link vitals and check consistency",
     )
     language_code: str = Field(
@@ -221,6 +262,8 @@ class SOAPGenerateRequest(BaseModel):
             "is not supported by the offline rule engine and requires the upcoming LLM adapter."
         ),
     )
+
+    model_config = ConfigDict(populate_by_name=True)
 
 
 class NoteReviewRequest(BaseModel):
@@ -242,6 +285,19 @@ class NoteReviewRequest(BaseModel):
         default=None,
         description="Clinical review remarks or rationale",
     )
+
+    @field_validator("action", mode="before")
+    @classmethod
+    def normalize_action(cls, v: Any) -> Any:
+        if isinstance(v, str):
+            v_lower = v.strip().lower()
+            if v_lower in ("approve", "approved"):
+                return ClinicalNoteStatus.APPROVED
+            if v_lower in ("amend", "amended", "reviewed_with_edits", "review_with_edits"):
+                return ClinicalNoteStatus.REVIEWED_WITH_EDITS
+            if v_lower in ("reject", "rejected"):
+                return ClinicalNoteStatus.REJECTED
+        return v
 
 
 class ClinicalSOAPNoteResponse(BaseModel):
@@ -266,6 +322,10 @@ class ClinicalSOAPNoteResponse(BaseModel):
     medication_safety: Optional[SOAPMedicationSafetyReport] = Field(
         default=None,
         description="Deterministic medication safety evaluation of proposed therapies in SOAP plan",
+    )
+    extraction_metadata: Optional[ExtractionMetadata] = Field(
+        default=None,
+        description="Execution status and model provenance metadata distinguishing model-assisted vs deterministic fallback",
     )
 
     model_config = ConfigDict(from_attributes=True)

@@ -5,7 +5,14 @@
  * drug-drug interaction auditing, and evidence-grounded clinical references (CDSCO, BNF, FDA).
  */
 
-export type SafetyAlertSeverity = "Critical" | "High" | "Moderate" | "Informational";
+export type SafetyAlertSeverity =
+  | "Critical"
+  | "High"
+  | "Warning"
+  | "Moderate"
+  | "Low"
+  | "Informational"
+  | "Unknown / Review Required";
 
 export type SafetyCategory =
   | "Drug-drug interactions"

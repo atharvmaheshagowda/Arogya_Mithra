@@ -1,0 +1,65 @@
+{
+  "phase": "H6",
+  "title": "Jury Demonstration Readiness Assessment",
+  "timestamp": "2026-11-14T09:52:30+05:30",
+  "audit_baseline": "Phase H5.4 Accepted Baseline",
+  "readiness_verdict": "READY_FOR_JURY_DEMONSTRATION",
+  "database_integrity": {
+    "file_path": "Arogya.db",
+    "exact_bytes": 98304,
+    "last_write_time": "12-11-2026 22:37:54",
+    "unmutated": true
+  },
+  "test_metrics": {
+    "total_backend_tests": 261,
+    "passed_backend_tests": 261,
+    "failed_backend_tests": 0,
+    "success_rate": 1.0,
+    "ts_normalization_tests_passed": 18,
+    "ts_normalization_tests_total": 18
+  },
+  "upload_size_limit_resolution": {
+    "code_definition": "MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024",
+    "exact_limit_bytes": 5242880,
+    "exact_limit_mb": 5,
+    "h5_4_report_claim": 10,
+    "resolved_truth": 5,
+    "status": "CORRECTED_IN_RUNBOOK_AND_PRESENTATION_DOCS"
+  },
+  "demonstration_assets": {
+    "master_runbook": "research/PHASE_H6_DEMO_RUNBOOK.md",
+    "jury_defense_qa": "research/PHASE_H6_JURY_QA.md",
+    "synthetic_scenario": "Lakshmi Narayana Gowda (52y M, AM-94021) - Kannada/English OPD Cough & Glycemic Review",
+    "backup_options": [
+      "Option A: Interactive Terminal pytest execution (261 tests green in <3s)",
+      "Option B: Node.js AST execution of normalizeSafetySeverity (18/18 passed)",
+      "Option C: Static pre-rendered 8-stage visual workflow sequence"
+    ]
+  },
+  "presentation_corrections": [
+    {
+      "claim": "Fully autonomous clinical documentation engine",
+      "correction": "Clinician-in-the-loop ambient documentation copilot with mandatory physician verification."
+    },
+    {
+      "claim": "Instant OCR extraction from any paper lab report",
+      "correction": "Deterministic regex parsing of structured text, with automatic MANUAL_REVIEW_REQUIRED routing for scanned records."
+    },
+    {
+      "claim": "Accepts lab files up to 10 MB",
+      "correction": "Accepts plain-text, PDF, and image document uploads up to 5 MB with strict payload gating."
+    },
+    {
+      "claim": "Clinically proven to save 3 hours per doctor daily",
+      "correction": "Benchmarked on synthetic outpatient workflows; human clinical trials planned for Phase II."
+    }
+  ],
+  "compliance_guards": {
+    "real_patient_data_used": false,
+    "clinical_rules_modified": false,
+    "packages_installed": 0,
+    "network_requests": 0,
+    "git_operations_executed": 0,
+    "default_llm_provider": "mock"
+  }
+}

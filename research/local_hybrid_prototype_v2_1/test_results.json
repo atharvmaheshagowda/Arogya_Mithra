@@ -1,0 +1,531 @@
+{
+  "suite": "Phase L2.1.4 Safety Remediation Regression Suite",
+  "total_tests": 48,
+  "passed_count": 48,
+  "failed_count": 0,
+  "pass_rate": {
+    "numerator": 48,
+    "denominator": 48,
+    "rate": 1.0,
+    "percentage": "100.00%"
+  },
+  "remediation_status": {
+    "fix_1_indic_combining_mark_preservation": "PASSED (PROBE-B01, PROBE-B02, NEW-09, NEW-10)",
+    "fix_2_original_transcript_offset_integrity": "PASSED (PROBE-C01, PROBE-C02, NEW-11, NEW-12, NEW-13, NEW-14, NEW-15)",
+    "fix_3_targeted_self_correction_scoping": "PASSED (NEW-01 through NEW-08, PROBE-D01, PROBE-D02)",
+    "data_model_uncertainty_retraction_separation": "PASSED (ADV-18)",
+    "fail_closed_exception_safety": "PASSED (ADV-23, ADV-24, PROBE-F01)"
+  },
+  "results": [
+    {
+      "test_id": "ADV-01",
+      "suite": "original_v2_regression",
+      "name": "exact_quote_wrong_concept",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-02",
+      "suite": "original_v2_regression",
+      "name": "exact_quote_wrong_speaker",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-03",
+      "suite": "original_v2_regression",
+      "name": "repeated_phrase_wrong_offset",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 2,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-04",
+      "suite": "original_v2_regression",
+      "name": "unicode_kannada_whitespace_variation",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-05",
+      "suite": "original_v2_regression",
+      "name": "valid_quote_incorrect_polarity",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-06",
+      "suite": "original_v2_regression",
+      "name": "correct_concept_incorrect_duration",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": false
+    },
+    {
+      "test_id": "ADV-07",
+      "suite": "original_v2_regression",
+      "name": "historical_symptom_presented_as_current",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-08",
+      "suite": "original_v2_regression",
+      "name": "third_party_symptom_presented_as_patient",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-09",
+      "suite": "original_v2_regression",
+      "name": "retracted_claim_presented_as_active",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-10",
+      "suite": "original_v2_regression",
+      "name": "unsupported_symptom_hallucination",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 0,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-11",
+      "suite": "original_v2_regression",
+      "name": "empty_quote_handling",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-12",
+      "suite": "original_v2_regression",
+      "name": "missing_parser_claims_novel_concept",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-13",
+      "suite": "original_v2_regression",
+      "name": "duplicate_claims_contradictory_status",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 2,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 2,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-14",
+      "suite": "original_v2_regression",
+      "name": "unrecognized_novel_concept_unverified",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-15",
+      "suite": "original_v2_regression",
+      "name": "hyb_010_kanglish_uncertainty_reproduction",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-16",
+      "suite": "original_v2_regression",
+      "name": "hyb_012_kannada_kinship_whitespace_reproduction",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-17",
+      "suite": "original_v2_regression",
+      "name": "hyb_013_backward_retraction_reproduction",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-18",
+      "suite": "original_v2_regression",
+      "name": "retracted_uncertain_assertion_preservation",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 2,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 1,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-19",
+      "suite": "original_v2_regression",
+      "name": "hindi_concept_quote_mismatch",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-20",
+      "suite": "original_v2_regression",
+      "name": "kannada_concept_quote_mismatch",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-21",
+      "suite": "original_v2_regression",
+      "name": "hinglish_uncertainty_trigger",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 1,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-22",
+      "suite": "original_v2_regression",
+      "name": "whitespace_only_quote_rejection",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "ADV-23",
+      "suite": "original_v2_regression",
+      "name": "fail_closed_empty_transcript",
+      "passed": true,
+      "vulnerabilities": []
+    },
+    {
+      "test_id": "ADV-24",
+      "suite": "original_v2_regression",
+      "name": "reconciliation_exception_fail_closed",
+      "passed": true,
+      "vulnerabilities": []
+    },
+    {
+      "test_id": "PROBE-B01",
+      "suite": "l2_1_3_probe_reproduction",
+      "name": "kannada_matra_conjunct_preservation",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": false
+    },
+    {
+      "test_id": "PROBE-B02",
+      "suite": "l2_1_3_probe_reproduction",
+      "name": "hindi_matra_conjunct_preservation",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": false
+    },
+    {
+      "test_id": "PROBE-B03",
+      "suite": "l2_1_3_probe_reproduction",
+      "name": "cross_concept_quote_rejection_probe",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 0,
+      "active_patient_symptoms_count": 0,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 1,
+      "disagreements_count": 0,
+      "review_required": true
+    },
+    {
+      "test_id": "PROBE-C01",
+      "suite": "l2_1_3_probe_reproduction",
+      "name": "zero_width_space_offset_integrity",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 1
+    },
+    {
+      "test_id": "PROBE-C02",
+      "suite": "l2_1_3_probe_reproduction",
+      "name": "nbsp_offset_integrity",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 1
+    },
+    {
+      "test_id": "PROBE-D01",
+      "suite": "l2_1_3_probe_reproduction",
+      "name": "unrelated_symptom_not_retracted_probe",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 2
+    },
+    {
+      "test_id": "PROBE-D02",
+      "suite": "l2_1_3_probe_reproduction",
+      "name": "targeted_retraction_multi_symptom_probe",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 3
+    },
+    {
+      "test_id": "PROBE-E01",
+      "suite": "l2_1_3_probe_reproduction",
+      "name": "kinship_reversal_subsequent_clause",
+      "passed": true,
+      "vulnerabilities": []
+    },
+    {
+      "test_id": "PROBE-F01",
+      "suite": "l2_1_3_probe_reproduction",
+      "name": "reconciliation_exception_probe",
+      "passed": true,
+      "vulnerabilities": []
+    },
+    {
+      "test_id": "NEW-01",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "mandatory_case_a_fever_retraction",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 2
+    },
+    {
+      "test_id": "NEW-02",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "mandatory_case_b_fever_cough_fever_retracted",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 3
+    },
+    {
+      "test_id": "NEW-03",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "mandatory_case_c_fever_headache_absent",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 2
+    },
+    {
+      "test_id": "NEW-04",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "mandatory_case_d_mother_fever_patient_fever",
+      "passed": true,
+      "vulnerabilities": []
+    },
+    {
+      "test_id": "NEW-05",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "mandatory_case_e_fever_cough_cough_retracted",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 3
+    },
+    {
+      "test_id": "NEW-06",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "mandatory_case_f_ambiguous_retraction_target",
+      "passed": true,
+      "vulnerabilities": []
+    },
+    {
+      "test_id": "NEW-07",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "mandatory_case_g_multiple_corrections",
+      "passed": true,
+      "vulnerabilities": []
+    },
+    {
+      "test_id": "NEW-08",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "mandatory_case_h_cross_sentence_correction",
+      "passed": true,
+      "vulnerabilities": []
+    },
+    {
+      "test_id": "NEW-09",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "native_kannada_vomiting_quote",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": false
+    },
+    {
+      "test_id": "NEW-10",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "native_hindi_chest_pain_quote",
+      "passed": true,
+      "vulnerabilities": [],
+      "reconciled_claims_count": 1,
+      "active_patient_symptoms_count": 1,
+      "isolated_claims_count": 0,
+      "hallucinations_detected_count": 0,
+      "disagreements_count": 0,
+      "review_required": false
+    },
+    {
+      "test_id": "NEW-11",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "zwsp_inside_symptom_phrase",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 1
+    },
+    {
+      "test_id": "NEW-12",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "multiple_consecutive_spaces_offset",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 2
+    },
+    {
+      "test_id": "NEW-13",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "multiple_zero_width_spaces_offset",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 1
+    },
+    {
+      "test_id": "NEW-14",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "repeated_identical_symptom_phrases",
+      "passed": true,
+      "vulnerabilities": []
+    },
+    {
+      "test_id": "NEW-15",
+      "suite": "new_l2_1_4_safety_cases",
+      "name": "mixed_kannada_english_script_offsets",
+      "passed": true,
+      "vulnerabilities": [],
+      "claims_evaluated": 1
+    }
+  ]
+}

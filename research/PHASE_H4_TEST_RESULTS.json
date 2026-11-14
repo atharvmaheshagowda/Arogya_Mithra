@@ -1,0 +1,84 @@
+{
+  "phase": "H4",
+  "generated_at": "2026-11-14T06:45:00+05:30",
+  "test_framework": "pytest-9.2.0 (Python 3.12.10, anyio-4.16.0)",
+  "database_integrity": {
+    "file": "Arogya.db",
+    "verified_size_bytes": 98304,
+    "last_write_time": "2026-11-12T22:37:54",
+    "mutation_count": 0,
+    "status": "UNTOUCHED"
+  },
+  "overall_summary": {
+    "total_tests_collected": 239,
+    "total_passed": 239,
+    "total_failed": 0,
+    "total_skipped": 0,
+    "total_duration_seconds": 129.21,
+    "status": "ALL_TESTS_PASSING"
+  },
+  "test_suites": [
+    {
+      "suite_file": "backend/tests/test_h4_clinical_safety.py",
+      "tests_run": 14,
+      "passed": 14,
+      "failed": 0,
+      "test_cases": [
+        {"name": "test_invariant_1_negation_preservation_mock", "status": "PASSED"},
+        {"name": "test_invariant_1_negation_preservation_hybrid", "status": "PASSED"},
+        {"name": "test_invariant_2_uncertainty_preservation_mock", "status": "PASSED"},
+        {"name": "test_invariant_2_uncertainty_preservation_hybrid", "status": "PASSED"},
+        {"name": "test_invariant_3_family_attribution_hybrid", "status": "PASSED"},
+        {"name": "test_invariant_4_historical_context_separation", "status": "PASSED"},
+        {"name": "test_invariant_5_self_correction_retraction_hybrid", "status": "PASSED"},
+        {"name": "test_invariant_6_source_evidence_attached", "status": "PASSED"},
+        {"name": "test_invariant_7_and_8_execution_metadata_and_fallback", "status": "PASSED"},
+        {"name": "test_invariant_9_unrecorded_allergy_requires_review", "status": "PASSED"},
+        {"name": "test_invariant_11_unresolved_or_ambiguous_medication_never_safe", "status": "PASSED"},
+        {"name": "test_invariant_10_actual_allergies_and_active_meds_checked", "status": "PASSED"},
+        {"name": "test_invariant_12_and_13_note_draft_and_review_persistence", "status": "PASSED"},
+        {"name": "test_invariant_14_report_extraction_never_fabricates_biomarkers", "status": "PASSED"}
+      ]
+    },
+    {
+      "suite_file": "backend/tests/test_h1_h2_integration.py",
+      "tests_run": 9,
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "suite_file": "backend/tests/test_clinical_notes.py",
+      "tests_run": 59,
+      "passed": 59,
+      "failed": 0
+    },
+    {
+      "suite_file": "backend/tests/test_medication_safety.py",
+      "tests_run": 20,
+      "passed": 20,
+      "failed": 0
+    },
+    {
+      "suite_file": "backend/tests/test_local_hybrid_adapter.py",
+      "tests_run": 12,
+      "passed": 12,
+      "failed": 0
+    },
+    {
+      "suite_file": "backend/tests/test_phase_f_comprehensive.py",
+      "tests_run": 17,
+      "passed": 17,
+      "failed": 0
+    },
+    {
+      "suite_file": "backend/tests/other_suites (encounters, patients, cors, health, models, fallback)",
+      "tests_run": 108,
+      "passed": 108,
+      "failed": 0
+    }
+  ],
+  "browser_testing_status": {
+    "status": "BLOCKED",
+    "reason": "Missing 109 npm package tarballs in local offline cache prevented node_modules creation. Network access and downloads are prohibited by safety policy."
+  }
+}

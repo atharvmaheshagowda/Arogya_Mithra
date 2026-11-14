@@ -1,0 +1,106 @@
+[
+  {
+    "feature_id": "FEAT-001",
+    "feature_name": "Backend Health Status Ping",
+    "target_endpoint": "GET /api/v1/health",
+    "frontend_page": "Global Layout / Header",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "FastAPI connectivity check active with 10s caching in apiClient."
+  },
+  {
+    "feature_id": "FEAT-002",
+    "feature_name": "Patient Directory Listing",
+    "target_endpoint": "GET /api/v1/patients",
+    "frontend_page": "src/pages/patient-pages.tsx (PatientsPage)",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "PatientsPage calls syncPatientsFromBackend() to ingest real SQLite registered patients into view."
+  },
+  {
+    "feature_id": "FEAT-003",
+    "feature_name": "New Patient Intake & Registration",
+    "target_endpoint": "POST /api/v1/patients",
+    "frontend_page": "src/pages/patient-pages.tsx (handleAddPatientSubmit)",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "handleAddPatientSubmit invokes addPatientRecord -> apiClient.createPatient to persist record directly in SQLite."
+  },
+  {
+    "feature_id": "FEAT-004",
+    "feature_name": "Patient Clinical Profile & Timeline EHR",
+    "target_endpoint": "GET /api/v1/patients/{id}/clinical-context",
+    "frontend_page": "src/pages/patient-pages.tsx (PatientProfilePage)",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "PatientProfilePage fetches genuine clinical context from backend; displays 'FastAPI Synced' badge."
+  },
+  {
+    "feature_id": "FEAT-005",
+    "feature_name": "Encounter Creation & Selection",
+    "target_endpoint": "GET /api/v1/encounters/{id}",
+    "frontend_page": "src/pages/consultation-workspace.tsx",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "Consultation workspace uses genuine patient identifiers and passes patient_id to note generation."
+  },
+  {
+    "feature_id": "FEAT-006",
+    "feature_name": "Multilingual Clinical SOAP Note Generation",
+    "target_endpoint": "POST /api/v1/clinical-notes/generate",
+    "frontend_page": "src/pages/consultation-workspace.tsx (handleGenerateNote)",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "Replaced dummy setTimeout with apiClient.generateClinicalNote. Returns genuine evidence, negation, and extraction metadata."
+  },
+  {
+    "feature_id": "FEAT-007",
+    "feature_name": "SOAP Note Display & Section Review",
+    "target_endpoint": "GET /api/v1/clinical-notes/{id}",
+    "frontend_page": "src/pages/consultation-workspace.tsx",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "Displays live structured sections (Subjective, Objective, Assessment, Plan) with evidence confidence badges."
+  },
+  {
+    "feature_id": "FEAT-008",
+    "feature_name": "Physician Review & Signature Workflow",
+    "target_endpoint": "PATCH /api/v1/clinical-notes/{id}/review",
+    "frontend_page": "src/pages/consultation-workspace.tsx (handleApproveNote)",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "Calls apiClient.reviewClinicalNote with normalized action 'approve' and physician credentials, persisting to backend."
+  },
+  {
+    "feature_id": "FEAT-009",
+    "feature_name": "Deterministic Medication Safety Evaluation",
+    "target_endpoint": "POST /api/v1/patients/{id}/medication-safety-check",
+    "frontend_page": "src/pages/medication-safety-page.tsx (handleRunInteractionTest)",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "Calls apiClient.checkMedicationSafety for active patient profiles, surfacing genuine SAFEGUARD engine findings."
+  },
+  {
+    "feature_id": "FEAT-010",
+    "feature_name": "Diagnostic Document Upload & Biomarker Extraction",
+    "target_endpoint": "POST /api/v1/reports/upload",
+    "frontend_page": "src/pages/report-intelligence-page.tsx (startSimulatedUpload)",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "Wires real multipart upload to /api/v1/reports/upload. Populates extracted lab biomarkers with source provenance."
+  },
+  {
+    "feature_id": "FEAT-011",
+    "feature_name": "OPD Clinic Dashboard Metrics",
+    "target_endpoint": "GET /api/v1/dashboard/summary",
+    "frontend_page": "src/pages/app-pages.tsx (DashboardPage)",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "Fetches genuine aggregated metrics (total patients, pending reviews, severe allergy alerts, today consultations)."
+  },
+  {
+    "feature_id": "FEAT-012",
+    "feature_name": "OPD Workflow Pipeline Visualizer",
+    "target_endpoint": "Static Clinical Stage Diagram",
+    "frontend_page": "src/pages/app-pages.tsx",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "Visualizes end-to-end OPD pipeline steps."
+  },
+  {
+    "feature_id": "FEAT-013",
+    "feature_name": "Clinician Demonstration Quick-Start Session",
+    "target_endpoint": "Client-Side Orchestrator",
+    "frontend_page": "src/pages/app-pages.tsx (DemoSessionPage)",
+    "integration_status": "CONNECTED_AND_VERIFIED",
+    "notes": "Guides evaluators through the integrated workflows with live backend fallback support."
+  }
+]

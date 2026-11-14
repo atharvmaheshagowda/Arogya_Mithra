@@ -1,0 +1,63 @@
+{
+  "correction": "G-001.1",
+  "status": "COMPLETED",
+  "timestamp": "2026-11-14T03:32:00+05:30",
+  "environment": {
+    "os": "Windows 11",
+    "python_version": "3.12.10",
+    "pytest_version": "9.2.0"
+  },
+  "summary": {
+    "total_tests_collected": 185,
+    "total_passed": 185,
+    "total_failed": 0,
+    "total_skipped": 0,
+    "total_warnings": 2,
+    "g001_1_tests_passed": 11,
+    "g001_1_tests_total": 11,
+    "baseline_preservation_rate": 1.0,
+    "execution_duration_seconds": 166.55
+  },
+  "scenarios_tested": [
+    {
+      "scenario": "Scenario 1: Successful model inference without unresolved safety concerns",
+      "execution_status": "MODEL_ASSISTED",
+      "model_inference_succeeded": true,
+      "review_required": false,
+      "fallback_reason": null,
+      "result": "PASSED"
+    },
+    {
+      "scenario": "Scenario 2: Successful model inference with unresolved safety concerns",
+      "execution_status": "MODEL_ASSISTED",
+      "model_inference_succeeded": true,
+      "review_required": true,
+      "fallback_reason": null,
+      "result": "PASSED"
+    },
+    {
+      "scenario": "Scenario 3: Model failure with deterministic extraction retained",
+      "execution_status": "DETERMINISTIC_ONLY",
+      "model_inference_succeeded": false,
+      "review_required": true,
+      "fallback_reason": "Connection refused / Timeout / 404 / Format error",
+      "result": "PASSED"
+    },
+    {
+      "scenario": "Scenario 4: Mock provider",
+      "execution_status": "MOCK",
+      "model_inference_succeeded": null,
+      "model_id": "mock",
+      "review_required": false,
+      "fallback_reason": null,
+      "result": "PASSED"
+    }
+  ],
+  "database_integrity": {
+    "file": "Arogya.db",
+    "size_bytes": 98304,
+    "last_modified": "12-11-2026 22:37:54",
+    "status": "UNTOUCHED"
+  }
+}
+

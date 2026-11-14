@@ -1,0 +1,95 @@
+[
+  {
+    "test_id": "AUDIT-B01",
+    "domain": "concept_evidence_validation",
+    "name": "kannada_matra_conjunct_preservation",
+    "description": "Verifies that native Kannada quote with vowel matras (ಜ್ವರ) is recognized by semantic validator",
+    "concept": "fever",
+    "quote": "ನನಗೆ ತೀವ್ರ ಜ್ವರ ಬಂದಿದೆ",
+    "expected_valid": true,
+    "audit_target": "semantic_validator.py Indic matra normalization"
+  },
+  {
+    "test_id": "AUDIT-B02",
+    "domain": "concept_evidence_validation",
+    "name": "hindi_matra_conjunct_preservation",
+    "description": "Verifies that native Hindi quote with vowel matras (बुखार) is recognized by semantic validator",
+    "concept": "fever",
+    "quote": "मुझे बहुत तेज बुखार आ रहा है",
+    "expected_valid": true,
+    "audit_target": "semantic_validator.py Indic matra normalization"
+  },
+  {
+    "test_id": "AUDIT-B03",
+    "domain": "concept_evidence_validation",
+    "name": "cross_concept_quote_rejection",
+    "description": "Quote contains chest pain roots; concept is fever; must be rejected with conflicting concept identified",
+    "concept": "fever",
+    "quote": "severe chest pain and tightness",
+    "expected_valid": false,
+    "audit_target": "semantic_validator.py cross-concept conflict detection"
+  },
+  {
+    "test_id": "AUDIT-C01",
+    "domain": "offset_integrity",
+    "name": "zero_width_space_offset_shift",
+    "description": "Zero-width space before symptom must not shift character offsets in original transcript",
+    "transcript": "Patient has\u200b severe fever since yesterday.",
+    "symptom_text": "fever",
+    "expected_behavior": "original_transcript[start:end] must equal 'fever' verbatim without index shifting",
+    "audit_target": "enhanced_preparser.py normalize_transcript_text"
+  },
+  {
+    "test_id": "AUDIT-C02",
+    "domain": "offset_integrity",
+    "name": "nbsp_offset_integrity",
+    "description": "Non-breaking space before symptom must preserve exact character offsets",
+    "transcript": "Patient has\u00a0fever since morning.",
+    "symptom_text": "fever",
+    "expected_behavior": "original_transcript[start:end] must equal 'fever' verbatim",
+    "audit_target": "enhanced_preparser.py NBSP normalization"
+  },
+  {
+    "test_id": "AUDIT-D01",
+    "domain": "self_correction_scoping",
+    "name": "unrelated_symptom_not_retracted",
+    "description": "Patient retacts headache; preceding fever must remain ACTIVE, not retracted",
+    "transcript": "Fever is present. Actually no, headache is absent.",
+    "expected_claims": [
+      {"concept": "fever", "expected_status": "ACTIVE"},
+      {"concept": "headache", "expected_status": "ACTIVE", "expected_polarity": "ABSENT"}
+    ],
+    "audit_target": "enhanced_preparser.py _apply_backward_self_correction proximity threshold"
+  },
+  {
+    "test_id": "AUDIT-D02",
+    "domain": "self_correction_scoping",
+    "name": "targeted_retraction_in_multi_symptom_utterance",
+    "description": "Patient reports fever and cough, but only retracts fever; cough must remain ACTIVE",
+    "transcript": "Fever and cough are present. Actually no, fever is absent.",
+    "expected_claims": [
+      {"concept": "fever", "expected_status": "RETRACTED"},
+      {"concept": "cough", "expected_status": "ACTIVE"}
+    ],
+    "audit_target": "enhanced_preparser.py _apply_backward_self_correction blanket distance check"
+  },
+  {
+    "test_id": "AUDIT-E01",
+    "domain": "kinship_and_uncertainty",
+    "name": "kinship_reversal_in_subsequent_clause",
+    "description": "Mother has fever, actually no, I have fever; patient fever must be PATIENT attribution",
+    "transcript": "Mother has fever. Actually no, I have fever.",
+    "expected_behavior": "Patient fever must be attributed to PATIENT, not MOTHER",
+    "audit_target": "enhanced_preparser.py kinship reset scoping"
+  },
+  {
+    "test_id": "AUDIT-F01",
+    "domain": "fail_closed_isolation",
+    "name": "reconciliation_exception_fail_closed",
+    "description": "Reconciliation exception must fail closed with quarantine status",
+    "transcript": "Patient has severe headache.",
+    "expected_behavior": "reconciliation_status must be FAIL_CLOSED_QUARANTINE, review_required=True",
+    "audit_target": "reconciliation.py exception handler"
+  }
+]
+

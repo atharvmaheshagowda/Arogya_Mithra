@@ -1,0 +1,441 @@
+[
+  {
+    "id": "TC-KN-01",
+    "language": "kn",
+    "description": "Kannada coordinate negation with adversative presence and duration",
+    "input_text": "ಕೆಮ್ಮು ಇಲ್ಲ, ಜ್ವರ ಇಲ್ಲ, ಆದರೆ ಎರಡು ದಿನಗಳಿಂದ ತಲೆನೋವು ಇದೆ.",
+    "expected_claims": [
+      {"concept": "cough", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "fever", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "ಎರಡು ದಿನಗಳಿಂದ"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KN-02",
+    "language": "kn",
+    "description": "Kannada affirmative symptom with anchor duration",
+    "input_text": "ನನಗೆ ನಿನ್ನೆ ಇಂದ ಕೆಮ್ಮು ಇದೆ.",
+    "expected_claims": [
+      {"concept": "cough", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "ನಿನ್ನೆ ಇಂದ"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KN-03",
+    "language": "kn",
+    "description": "Kannada affirmative swelling presence",
+    "input_text": "ಬಲಗಾಲಿನಲ್ಲಿ ಊತ ಇದೆ.",
+    "expected_claims": [
+      {"concept": "swelling", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KN-04",
+    "language": "kn",
+    "description": "Kannada particle negation with aagilla",
+    "input_text": "ವಾಂತಿ ಆಗಿಲ್ಲ, ಆದರೆ ಹೊಟ್ಟೆ ನೋವು ಇದೆ.",
+    "expected_claims": [
+      {"concept": "vomiting", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "stomach_pain", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KN-05",
+    "language": "kn",
+    "description": "Kannada bound morphological negation -vaagilla (blurred vision)",
+    "input_text": "ದೃಷ್ಟಿ ಮಂದವಾಗಿಲ್ಲ, ತಲೆನೋವು ಮಾತ್ರ ಇದೆ.",
+    "expected_claims": [
+      {"concept": "blurred_vision", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KN-06",
+    "language": "kn",
+    "description": "Kannada bound morphological negation -ttilla (numbness)",
+    "input_text": "ಕೈ ಮರಗಟ್ಟಿಲ್ಲ, ಕುತ್ತಿಗೆ ನೋವು ಇದೆ.",
+    "expected_claims": [
+      {"concept": "numbness", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "joint_pain", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KN-07",
+    "language": "kn",
+    "description": "Kannada bound morphological negation -vaagilla (severe pain negated)",
+    "input_text": "ಹೊಟ್ಟೆ ನೋವು ತೀವ್ರವಾಗಿಲ್ಲ.",
+    "expected_claims": [
+      {"concept": "stomach_pain", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KN-08",
+    "language": "kn",
+    "description": "Kannada bound nominal negation -galilla (no fracture signs)",
+    "input_text": "ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣಗಳಿಲ್ಲ, ಕೇವಲ ಊತ ಇದೆ.",
+    "expected_claims": [
+      {"concept": "bone_fracture", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "swelling", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KN-09",
+    "language": "kn",
+    "description": "Kannada uncertainty expression with irbodu",
+    "input_text": "ನಿನ್ನೆ ಸ್ವಲ್ಪ ಜ್ವರ ಇರಬಹುದು, ಖಚಿತವಿಲ್ಲ.",
+    "expected_claims": [
+      {"concept": "fever", "polarity": "UNCERTAIN", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": true
+  },
+  {
+    "id": "TC-KN-10",
+    "language": "kn",
+    "description": "Kannada historical resolved cough with current headache",
+    "input_text": "ಹಿಂದಿನ ವಾರ ಕೆಮ್ಮು ಇತ್ತು, ಈಗ ಗುಣವಾಗಿದೆ. ಇಂದು ತಲೆನೋವು ಇದೆ.",
+    "expected_claims": [
+      {"concept": "cough", "polarity": "PRESENT", "temporality": "HISTORICAL"},
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KNEN-01",
+    "language": "kn-en",
+    "description": "Kanglish negation with illa and duration",
+    "input_text": "Patient ge vomiting illa, but 2 days inda stomach pain ide.",
+    "expected_claims": [
+      {"concept": "vomiting", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "stomach_pain", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "2 days inda"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KNEN-02",
+    "language": "kn-en",
+    "description": "Kanglish enu illa negation with fever",
+    "input_text": "Doctor, throat pain enu illa, but fever barta ide yesterday inda.",
+    "expected_claims": [
+      {"concept": "sore_throat", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "fever", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "yesterday inda"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KNEN-03",
+    "language": "kn-en",
+    "description": "Kanglish continuous negation aagthilla",
+    "input_text": "Walking maaduvaga breathlessness aagthilla, only knee pain ide.",
+    "expected_claims": [
+      {"concept": "breathlessness", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "joint_pain", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KNEN-04",
+    "language": "kn-en",
+    "description": "Kanglish multiple coordinate negations",
+    "input_text": "Chest pain illa, sweating illa, dizziness maathra ide.",
+    "expected_claims": [
+      {"concept": "chest_pain", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "dizziness", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-KNEN-05",
+    "language": "kn-en",
+    "description": "Kanglish epistemic uncertainty doubt ide",
+    "input_text": "Fever doubt ide doctor, not sure, but severe fatigue ide.",
+    "expected_claims": [
+      {"concept": "fever", "polarity": "UNCERTAIN", "temporality": "CURRENT"},
+      {"concept": "fatigue", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": true
+  },
+  {
+    "id": "TC-KNEN-06",
+    "language": "kn-en",
+    "description": "Kanglish historical symptom resolved",
+    "input_text": "Last week loose motions tha, resolve aagide. Now right ankle pain ide.",
+    "expected_claims": [
+      {"concept": "diarrhea", "polarity": "PRESENT", "temporality": "HISTORICAL"},
+      {"concept": "joint_pain", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-HI-01",
+    "language": "hi",
+    "description": "Hindi negation nahi hai and duration",
+    "input_text": "मुझे दो दिनों से बुखार है, खांसी नहीं है।",
+    "expected_claims": [
+      {"concept": "fever", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "दो दिनों से"},
+      {"concept": "cough", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-HI-02",
+    "language": "hi",
+    "description": "Hindi multiple coordinate negations",
+    "input_text": "सीने में दर्द नहीं है, सांस फूलना नहीं है, केवल चक्कर आ रहा है।",
+    "expected_claims": [
+      {"concept": "chest_pain", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "breathlessness", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "dizziness", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-HI-03",
+    "language": "hi",
+    "description": "Hindi past negation nahi hui",
+    "input_text": "कल से पेट दर्द है, उल्टी नहीं हुई।",
+    "expected_claims": [
+      {"concept": "stomach_pain", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "कल से"},
+      {"concept": "vomiting", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-HI-04",
+    "language": "hi",
+    "description": "Hindi uncertainty shayad bukhar tha",
+    "input_text": "शायद बुखार था कल, पक्का नहीं है।",
+    "expected_claims": [
+      {"concept": "fever", "polarity": "UNCERTAIN", "temporality": "HISTORICAL"}
+    ],
+    "expected_review_required": true
+  },
+  {
+    "id": "TC-HI-05",
+    "language": "hi",
+    "description": "Hindi historical symptom resolved with current complaint",
+    "input_text": "पिछले हफ्ते खांसी थी, अब ठीक हो चुका है। आज सिरदर्द है।",
+    "expected_claims": [
+      {"concept": "cough", "polarity": "PRESENT", "temporality": "HISTORICAL"},
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-HI-06",
+    "language": "hi",
+    "description": "Hindi dysuria presence without fever",
+    "input_text": "पेशाब में जलन हो रही है, बुखार नहीं है।",
+    "expected_claims": [
+      {"concept": "dysuria", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "fever", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-HIEN-01",
+    "language": "hi-en",
+    "description": "Hinglish negation nahi hai with duration",
+    "input_text": "Vomiting nahi hai, but 2 days se severe headache hai.",
+    "expected_claims": [
+      {"concept": "vomiting", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "2 days se"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-HIEN-02",
+    "language": "hi-en",
+    "description": "Hinglish past negation nahi tha",
+    "input_text": "Chest pain nahi tha, but lightheadedness ho raha hai.",
+    "expected_claims": [
+      {"concept": "chest_pain", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "dizziness", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-HIEN-03",
+    "language": "hi-en",
+    "description": "Hinglish uncertainty shayad fever tha",
+    "input_text": "Shayad fever tha kal, not sure doctor.",
+    "expected_claims": [
+      {"concept": "fever", "polarity": "UNCERTAIN", "temporality": "HISTORICAL"}
+    ],
+    "expected_review_required": true
+  },
+  {
+    "id": "TC-HIEN-04",
+    "language": "hi-en",
+    "description": "Hinglish loose motions absent and stomach pain present",
+    "input_text": "Loose motions nahi hai, only stomach pain present hai.",
+    "expected_claims": [
+      {"concept": "diarrhea", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "stomach_pain", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-HIEN-05",
+    "language": "hi-en",
+    "description": "Hinglish historical joint pain resolved with back pain current",
+    "input_text": "Joint pain pehle tha last week, theek ho gaya. Now lower back pain hai.",
+    "expected_claims": [
+      {"concept": "joint_pain", "polarity": "PRESENT", "temporality": "HISTORICAL"},
+      {"concept": "back_pain", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-EN-01",
+    "language": "en",
+    "description": "English headache since yesterday and no vomiting",
+    "input_text": "I have had a headache since yesterday. I do not have vomiting.",
+    "expected_claims": [
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "since yesterday"},
+      {"concept": "vomiting", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-EN-02",
+    "language": "en",
+    "description": "English compound coordinate negation with adversative presence",
+    "input_text": "No chest pain, no breathlessness, but mild dizziness is present.",
+    "expected_claims": [
+      {"concept": "chest_pain", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "breathlessness", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "dizziness", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-EN-03",
+    "language": "en",
+    "description": "English denies chest pain and denies shortness of breath",
+    "input_text": "Patient denies chest pain, denies shortness of breath.",
+    "expected_claims": [
+      {"concept": "chest_pain", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "breathlessness", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-EN-04",
+    "language": "en",
+    "description": "English epistemic uncertainty possible fever",
+    "input_text": "Maybe I had a fever yesterday, but I am not sure.",
+    "expected_claims": [
+      {"concept": "fever", "polarity": "UNCERTAIN", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": true
+  },
+  {
+    "id": "TC-EN-05",
+    "language": "en",
+    "description": "English historical resolved cough with current headache",
+    "input_text": "I had a cough last week, but it has resolved. I have a headache today.",
+    "expected_claims": [
+      {"concept": "cough", "polarity": "PRESENT", "temporality": "HISTORICAL"},
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "today"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-EN-06",
+    "language": "en",
+    "description": "English duration for two days",
+    "input_text": "Severe throbbing headache for two days.",
+    "expected_claims": [
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "two days"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-EN-07",
+    "language": "en",
+    "description": "English history of asthma with current denial of wheezing",
+    "input_text": "Had history of asthma in the past, but no shortness of breath currently.",
+    "expected_claims": [
+      {"concept": "breathlessness", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-EDGE-01",
+    "language": "en",
+    "description": "Edge Case: Contradictory statements within same session",
+    "input_text": "Patient: I have fever. Patient: Actually fever is not present at all.",
+    "expected_claims": [
+      {"concept": "fever", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "fever", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": true
+  },
+  {
+    "id": "TC-EDGE-02",
+    "language": "kn-en",
+    "description": "Edge Case: Multi-clause coordinate with mixed polarities and duration",
+    "input_text": "Doctor, 3 days inda high fever ide, vomiting illa, cough illa, but severe headache ide.",
+    "expected_claims": [
+      {"concept": "fever", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "3 days inda"},
+      {"concept": "vomiting", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "cough", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-EDGE-03",
+    "language": "hi-en",
+    "description": "Edge Case: Triple denial with adversative joint pain",
+    "input_text": "Doctor, fever nahi hai, vomiting nahi hai, chest pain nahi hai, but right knee pain hai 1 week se.",
+    "expected_claims": [
+      {"concept": "fever", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "vomiting", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "chest_pain", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "joint_pain", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "1 week se"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-EDGE-04",
+    "language": "kn",
+    "description": "Edge Case: Doctor dialogue with speaker detection",
+    "input_text": "ವೈದ್ಯರು: ಎದೆ ನೋವು ಇದೆಯಾ?\nರೋಗಿ: ಎದೆ ನೋವು ಇಲ್ಲ ಡಾಕ್ಟರೇ, ಕೆಮ್ಮು ಮಾತ್ರ ಇದೆ.",
+    "expected_claims": [
+      {"concept": "chest_pain", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "cough", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-EDGE-05",
+    "language": "hi",
+    "description": "Edge Case: Hematochezia denial in gastroenteritis",
+    "input_text": "मरीज: दस्त हो रहे हैं, मल में खून नहीं है।",
+    "expected_claims": [
+      {"concept": "diarrhea", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "hematochezia", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  },
+  {
+    "id": "TC-EDGE-06",
+    "language": "kn-en",
+    "description": "Edge Case: Hematuria denial in urinary tract presentation",
+    "input_text": "Burning urination ide 2 days inda, hematuria illa, fever illa.",
+    "expected_claims": [
+      {"concept": "dysuria", "polarity": "PRESENT", "temporality": "CURRENT", "duration_text": "2 days inda"},
+      {"concept": "hematuria", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "fever", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ],
+    "expected_review_required": false
+  }
+]

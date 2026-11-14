@@ -1,0 +1,93 @@
+{
+  "phase": "G",
+  "remediation_id": "FINDING-G-003",
+  "title": "LLM Fallback Configuration Consistency Remediation",
+  "timestamp": "2026-11-14T04:10:00+05:30",
+  "database_integrity": {
+    "file": "Arogya.db",
+    "size_bytes": 98304,
+    "last_write_time": "2026-11-12T22:37:54+05:30",
+    "unmodified": true
+  },
+  "test_execution": {
+    "total_backend_tests": 206,
+    "passed": 206,
+    "failed": 0,
+    "warnings": 2,
+    "duration_seconds": 180.37,
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest backend/tests"
+  },
+  "fallback_configuration_tests": {
+    "file": "backend/tests/test_fallback_configuration.py",
+    "tests_count": 11,
+    "passed": 11,
+    "failed": 0,
+    "test_cases": [
+      {
+        "name": "test_default_configuration_selects_mock",
+        "description": "Default configuration uses DeterministicMockSOAPAdapter with MOCK status",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_explicit_local_hybrid_selection",
+        "description": "LLM_PROVIDER='local_hybrid' selects LocalHybridExtractionAdapter with fallback_to_deterministic=True",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_explicit_local_hybrid_with_fallback_disabled",
+        "description": "LLM_FALLBACK_TO_MOCK=False propagates fallback_to_deterministic=False to adapter",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_unknown_provider_rejected_at_settings",
+        "description": "Unknown provider rejected by Pydantic field validator at configuration load time",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_unknown_provider_rejected_at_factory",
+        "description": "Factory strictly raises ValueError on unhandled provider strings; never falls back to mock",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_unimplemented_providers_raise_not_implemented",
+        "description": "External providers ('gemini', 'openai', 'generic_http') raise LLMAdapterNotImplementedError; never silently substitute mock",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_local_hybrid_model_failure_with_fallback_enabled",
+        "description": "When Ollama is unreachable and fallback enabled, returns DETERMINISTIC_ONLY metadata and explicit fallback reason",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_local_hybrid_model_failure_with_fallback_disabled",
+        "description": "When Ollama is unreachable and fallback disabled, raises explicit RuntimeError (fail-closed strict mode)",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_local_hybrid_success_produces_model_assisted",
+        "description": "When Ollama succeeds, emits MODEL_ASSISTED metadata with model_inference_succeeded=True",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_factory_never_silently_substitutes_mock_for_configured_local_hybrid",
+        "description": "Factory returns LocalHybridExtractionAdapter even if model endpoint is unreachable; never silently switches adapter",
+        "status": "PASSED"
+      },
+      {
+        "name": "test_end_to_end_service_fallback_workflow",
+        "description": "End-to-end SOAPNoteService workflow attaches warning banners, retains draft state, and stores DETERMINISTIC_ONLY metadata",
+        "status": "PASSED"
+      }
+    ]
+  },
+  "invariants_verified": {
+    "fail_closed_configuration": true,
+    "zero_silent_mock_substitution": true,
+    "deterministic_fallback_explicit": true,
+    "strict_mode_fail_closed_supported": true,
+    "database_unmodified": true,
+    "git_operations_avoided": true,
+    "frontend_unmodified": true
+  }
+}
+

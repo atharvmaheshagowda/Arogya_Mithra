@@ -1,0 +1,100 @@
+{
+  "remediation": "FINDING-G-002",
+  "status": "COMPLETED",
+  "timestamp": "2026-11-14T03:44:00+05:30",
+  "environment": {
+    "os": "Windows 11",
+    "python_version": "3.12.10",
+    "pytest_version": "9.2.0"
+  },
+  "summary": {
+    "total_tests_collected": 195,
+    "total_passed": 195,
+    "total_failed": 0,
+    "total_skipped": 0,
+    "total_warnings": 2,
+    "g002_cors_tests_passed": 10,
+    "g002_cors_tests_total": 10,
+    "baseline_preservation_rate": 1.0,
+    "execution_duration_seconds": 176.71
+  },
+  "verified_origins": [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000"
+  ],
+  "scenarios_tested": [
+    {
+      "test_name": "test_approved_origin_receives_cors_headers",
+      "origin": "http://localhost:5173",
+      "expected_allow_origin": "http://localhost:5173",
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_approved_ip_origin_receives_cors_headers",
+      "origin": "http://127.0.0.1:5173",
+      "expected_allow_origin": "http://127.0.0.1:5173",
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_unapproved_origin_is_not_granted_cors_headers",
+      "origin": "https://malicious-phishing-site.com",
+      "expected_allow_origin": null,
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_options_preflight_for_approved_origin",
+      "origin": "http://localhost:5173",
+      "method": "OPTIONS",
+      "expected_status": 200,
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_options_preflight_for_unapproved_origin",
+      "origin": "https://unauthorized-origin.com",
+      "method": "OPTIONS",
+      "expected_allow_origin": null,
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_credentials_kept_disabled_by_default",
+      "allow_credentials": false,
+      "expected_header": "access-control-allow-credentials != 'true'",
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_wildcard_combined_with_credentials_rejected",
+      "config": "CORS_ORIGINS=['*'], CORS_ALLOW_CREDENTIALS=True",
+      "expected_exception": "ValidationError",
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_wildcard_in_production_environment_rejected",
+      "config": "ENVIRONMENT='production', CORS_ORIGINS=['*']",
+      "expected_exception": "ValidationError",
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_comma_separated_env_string_parsed_safely",
+      "input": "http://localhost:5173, http://127.0.0.1:5173, http://demo.clinic.local",
+      "expected_parsed": ["http://localhost:5173", "http://127.0.0.1:5173", "http://demo.clinic.local"],
+      "result": "PASSED"
+    },
+    {
+      "test_name": "test_empty_cors_origins_falls_back_safely",
+      "input": "",
+      "expected_fallback": "DEFAULT_CORS_ORIGINS",
+      "result": "PASSED"
+    }
+  ],
+  "database_integrity": {
+    "file": "Arogya.db",
+    "size_bytes": 98304,
+    "last_modified": "12-11-2026 22:37:54",
+    "status": "UNTOUCHED"
+  }
+}
+

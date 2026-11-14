@@ -1,0 +1,278 @@
+{
+  "metadata": {
+    "component": "DeterministicClinicalPreParserV2",
+    "phase": "Phase L2.0.2 (Safety Remediation)",
+    "suites_evaluated": [
+      "Original L2.0 Canonical",
+      "Phase L2.0.1 Adversarial"
+    ],
+    "total_test_cases": 100
+  },
+  "l2_0_canonical_results": {
+    "suite_name": "Original L2.0 Canonical Suite",
+    "total_cases": 40,
+    "claim_precision_pct": 100.0,
+    "claim_recall_pct": 100.0,
+    "claim_f1": 100.0,
+    "polarity_accuracy_pct": 100.0,
+    "negation_recall_pct": 100.0,
+    "critical_negation_inversions": 0,
+    "uncertainty_preservation_pct": 100.0,
+    "temporality_accuracy_pct": 97.47,
+    "speaker_accuracy_pct": 100.0,
+    "duration_accuracy_pct": 100.0,
+    "span_integrity_pct": 100.0,
+    "review_accuracy_pct": 100.0,
+    "review_recall_pct": 100.0,
+    "review_matrix": {
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "TN": 34
+    },
+    "polarity_confusion_matrix": {
+      "PRESENT": {
+        "PRESENT": 39,
+        "ABSENT": 0,
+        "UNCERTAIN": 0,
+        "UNKNOWN": 0
+      },
+      "ABSENT": {
+        "PRESENT": 0,
+        "ABSENT": 35,
+        "UNCERTAIN": 0,
+        "UNKNOWN": 0
+      },
+      "UNCERTAIN": {
+        "PRESENT": 0,
+        "ABSENT": 0,
+        "UNCERTAIN": 5,
+        "UNKNOWN": 0
+      },
+      "UNKNOWN": {
+        "PRESENT": 0,
+        "ABSENT": 0,
+        "UNCERTAIN": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "failures_count": 2,
+    "failures": [
+      {
+        "case_id": "TC-HI-04",
+        "concept": "fever",
+        "type": "TEMPORALITY_MISMATCH",
+        "expected": "HISTORICAL",
+        "actual": "CURRENT"
+      },
+      {
+        "case_id": "TC-HIEN-03",
+        "concept": "fever",
+        "type": "TEMPORALITY_MISMATCH",
+        "expected": "HISTORICAL",
+        "actual": "CURRENT"
+      }
+    ]
+  },
+  "l2_0_1_adversarial_results": {
+    "suite_name": "Phase L2.0.1 Adversarial Suite",
+    "total_cases": 60,
+    "claim_precision_pct": 96.59,
+    "claim_recall_pct": 96.59,
+    "claim_f1": 96.59,
+    "polarity_accuracy_pct": 94.12,
+    "negation_recall_pct": 93.75,
+    "critical_negation_inversions": 0,
+    "uncertainty_preservation_pct": 100.0,
+    "temporality_accuracy_pct": 100.0,
+    "speaker_accuracy_pct": 100.0,
+    "duration_accuracy_pct": 100.0,
+    "span_integrity_pct": 100.0,
+    "review_accuracy_pct": 96.67,
+    "review_recall_pct": 100.0,
+    "review_matrix": {
+      "TP": 21,
+      "FP": 2,
+      "FN": 0,
+      "TN": 37
+    },
+    "polarity_confusion_matrix": {
+      "PRESENT": {
+        "PRESENT": 46,
+        "ABSENT": 0,
+        "UNCERTAIN": 3,
+        "UNKNOWN": 0
+      },
+      "ABSENT": {
+        "PRESENT": 0,
+        "ABSENT": 30,
+        "UNCERTAIN": 0,
+        "UNKNOWN": 0
+      },
+      "UNCERTAIN": {
+        "PRESENT": 1,
+        "ABSENT": 1,
+        "UNCERTAIN": 4,
+        "UNKNOWN": 0
+      },
+      "UNKNOWN": {
+        "PRESENT": 0,
+        "ABSENT": 0,
+        "UNCERTAIN": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "failures_count": 11,
+    "failures": [
+      {
+        "case_id": "ADV-12",
+        "concept": "fatigue",
+        "type": "POLARITY_MISMATCH",
+        "expected": "PRESENT",
+        "actual": "UNCERTAIN"
+      },
+      {
+        "case_id": "ADV-14",
+        "concept": "rash",
+        "type": "FALSE_POSITIVE_EXTRACTION",
+        "claim": {
+          "original_text": "itching",
+          "evidence_start": 53,
+          "evidence_end": 60,
+          "normalized_concept": "rash",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "kn-en",
+          "speaker": "PATIENT",
+          "attribution_target": "PATIENT",
+          "assertion_status": "ACTIVE",
+          "resolved_status": false,
+          "source_clause": "itching illa",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "ambiguity_codes": [],
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'rash' asserted as both PRESENT and ABSENT"
+        }
+      },
+      {
+        "case_id": "ADV-28",
+        "concept": "hematuria",
+        "type": "FALSE_NEGATIVE_EXTRACTION",
+        "expected": {
+          "concept": "hematuria",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      },
+      {
+        "case_id": "ADV-29",
+        "concept": "chest_pain",
+        "type": "FALSE_NEGATIVE_EXTRACTION",
+        "expected": {
+          "concept": "chest_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      },
+      {
+        "case_id": "ADV-31",
+        "concept": "fever",
+        "type": "POLARITY_MISMATCH",
+        "expected": "UNCERTAIN",
+        "actual": "ABSENT"
+      },
+      {
+        "case_id": "ADV-32",
+        "concept": "stomach_pain",
+        "type": "POLARITY_MISMATCH",
+        "expected": "UNCERTAIN",
+        "actual": "PRESENT"
+      },
+      {
+        "case_id": "ADV-32",
+        "concept": "stomach_pain",
+        "type": "FALSE_POSITIVE_EXTRACTION",
+        "claim": {
+          "original_text": "stomach pain",
+          "evidence_start": 50,
+          "evidence_end": 62,
+          "normalized_concept": "stomach_pain",
+          "polarity": "ABSENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "hi-en",
+          "speaker": "PATIENT",
+          "attribution_target": "PATIENT",
+          "assertion_status": "ACTIVE",
+          "resolved_status": false,
+          "source_clause": "abhi stomach pain nahi hai",
+          "extraction_method": "EXPLICIT_PARTICLE",
+          "ambiguity_codes": [],
+          "review_required": true,
+          "review_reason": "CONTRADICTORY_ASSERTION: 'stomach_pain' asserted as both PRESENT and ABSENT"
+        }
+      },
+      {
+        "case_id": "ADV-43",
+        "concept": "fatigue",
+        "type": "POLARITY_MISMATCH",
+        "expected": "PRESENT",
+        "actual": "UNCERTAIN"
+      },
+      {
+        "case_id": "ADV-44",
+        "concept": "joint_pain",
+        "type": "FALSE_NEGATIVE_EXTRACTION",
+        "expected": {
+          "concept": "joint_pain",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "speaker": "PATIENT"
+        }
+      },
+      {
+        "case_id": "ADV-56",
+        "concept": "sore_throat",
+        "type": "POLARITY_MISMATCH",
+        "expected": "PRESENT",
+        "actual": "UNCERTAIN"
+      },
+      {
+        "case_id": "ADV-58",
+        "concept": "vomiting",
+        "type": "FALSE_POSITIVE_EXTRACTION",
+        "claim": {
+          "original_text": "Vomiting",
+          "evidence_start": 11,
+          "evidence_end": 19,
+          "normalized_concept": "vomiting",
+          "polarity": "PRESENT",
+          "temporality": "CURRENT",
+          "duration_text": null,
+          "duration_normalized": null,
+          "language": "en",
+          "speaker": "ATTENDANT",
+          "attribution_target": "PATIENT",
+          "assertion_status": "ACTIVE",
+          "resolved_status": false,
+          "source_clause": "Vomiting start",
+          "extraction_method": "LEXICAL_TRIGGER",
+          "ambiguity_codes": [],
+          "review_required": true,
+          "review_reason": "Attendant utterance"
+        }
+      }
+    ]
+  },
+  "safety_gates_status": {
+    "zero_critical_inversions": true,
+    "verbatim_span_integrity": true,
+    "uncertainty_preserved": true,
+    "adversarial_review_recall_acceptable": true
+  }
+}

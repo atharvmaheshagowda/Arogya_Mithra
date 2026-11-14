@@ -1,0 +1,66 @@
+{
+  "audit_phase": "PHASE L2.1.3 — Independent Audit of Hybrid Prototype V2",
+  "audit_date": "2026-11-14T01:55:00+05:30",
+  "auditor_role": "Independent Senior Safety Engineer and Python Test Auditor",
+  "audit_target": "research/local_hybrid_prototype_v2/",
+  "final_decision": "CONDITIONAL GO — corrections and retesting required",
+  "backend_integration_recommendation": "PROHIBITED (STRICT NO-GO FOR BACKEND INTEGRATION)",
+  "decision_justification": "While Prototype V2 successfully passed all 24 initial regression tests, independent adversarial probe testing identified three critical technical defects: (1) semantic_validator destroys Indic matras/viramas via regex [^\\w\\s], causing native Kannada and Hindi quotes to be falsely rejected; (2) enhanced_preparser deletes zero-width spaces (\\u200b), corrupting evidence character offsets in the original transcript; and (3) backward self-correction over-retracts unrelated preceding symptoms within 30 characters regardless of concept matching.",
+  "audit_metrics": {
+    "audit_a_reproduced_test_suite": {
+      "total_tests": 24,
+      "passed_tests": 24,
+      "failed_tests": 0,
+      "skipped_tests": 0,
+      "pass_rate": "24/24 (100.0%)",
+      "status": "VERIFIED_REPRODUCIBLE"
+    },
+    "audit_b_semantic_validator": {
+      "cross_concept_rejection": "VERIFIED (fever vs chest pain rejected)",
+      "english_evidence_matching": "VERIFIED",
+      "indic_matra_conjunct_preservation": "FAILED (re.sub strips Devanagari and Kannada matras)"
+    },
+    "audit_c_evidence_offset_integrity": {
+      "nbsp_offset_preservation": "VERIFIED (12:17 equals 'fever')",
+      "emoji_offset_preservation": "VERIFIED",
+      "zero_width_space_preservation": "FAILED (deleting \\u200b shifted slice to ' feve')"
+    },
+    "audit_d_self_correction_scoping": {
+      "targeted_correction": "VERIFIED (matches target symptom when named)",
+      "unrelated_symptom_isolation": "FAILED (blindly retracts ANY preceding symptom within 30 chars)"
+    },
+    "audit_e_kinship_and_uncertainty": {
+      "kannada_kinship_whitespace": "VERIFIED (Amma ge correctly isolated)",
+      "kanglish_uncertainty_preservation": "VERIFIED (irabahudu ansuthe preserved as UNCERTAIN)",
+      "kinship_subsequent_clause_reset": "VERIFIED"
+    },
+    "audit_f_fail_closed_and_isolation": {
+      "empty_transcript_fail_closed": "VERIFIED (is_safe=False, review_required=True)",
+      "reconciliation_exception_fail_closed": "VERIFIED (status=FAIL_CLOSED_QUARANTINE)",
+      "quarantined_claim_active_leakage": "VERIFIED_ZERO_LEAKS"
+    },
+    "audit_g_adversarial_probe_suite": {
+      "total_adversarial_tests": 9,
+      "passed": 4,
+      "failed": 5,
+      "pass_rate": "4/9 (44.44%)"
+    }
+  },
+  "verified_properties": [
+    "Deterministic polarity immutability (LLMs cannot reverse PRESENT or ABSENT).",
+    "Empty and whitespace quote rejection (rejection_reason_code=EMPTY_OR_UNGROUNDED_EVIDENCE).",
+    "Preservation of UNCERTAIN polarity against LLM promotion to PRESENT.",
+    "Non-breaking space (\\u00a0) kinship attribution for 'Amma ge'.",
+    "Fail-closed escalation on internal runtime exceptions and empty transcripts."
+  ],
+  "failed_properties": [
+    "Indic Combining Mark Normalization: semantic_validator.py normalize_string uses re.sub(r'[^\\w\\s]', ' ', text), which destroys vowel matras in Kannada and Devanagari scripts.",
+    "Evidence Offset Integrity under ZWSP: enhanced_preparser.py normalize_transcript_text deletes \\u200b, shifting original transcript character offsets by the number of deleted characters.",
+    "Targeted Retraction Scoping: enhanced_preparser.py _apply_backward_self_correction uses an unconstrained distance fallback 'or (r_start - prec.evidence_end) < 30', causing unrelated symptoms to be retracted."
+  ],
+  "untested_properties": [
+    "Audio streaming chunks and WebRTC audio transcription boundaries.",
+    "Live database transaction rollbacks under concurrent multi-doctor write load."
+  ]
+}
+

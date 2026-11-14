@@ -1,0 +1,4 @@
+Model,JSON Validity,Precision,Recall,F1 Score,Negation Accuracy,Negation Inversions (Critical),Duration Accuracy,Uncertainty Preservation,Historical Accuracy,Hallucinations,F1 (kn),F1 (hi),F1 (kn-en),F1 (hi-en),F1 (en),Avg Latency (s),Tok/s
+sarvam-1:research,100.0%,0.351,0.487,0.375,46.8%,8,46.1%,25.0%,64.5%,0,0.292,0.238,0.467,0.222,0.567,1.62s,91.4
+gemma2:2b,97.4%,0.386,0.513,0.411,62.1%,5,65.8%,34.2%,96.1%,0,0.312,0.429,0.400,0.500,0.433,1.69s,71.5
+llama3.2:latest,84.2%,0.364,0.434,0.372,57.4%,7,73.7%,47.4%,88.2%,0,0.167,0.333,0.495,0.389,0.467,1.96s,49.0

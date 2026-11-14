@@ -1,0 +1,139 @@
+{
+  "phase": "H4",
+  "title": "Arogya Mithra Clinical Safety Invariants Matrix",
+  "generated_at": "2026-11-14T06:45:00+05:30",
+  "target_database": {
+    "filename": "Arogya.db",
+    "verified_size_bytes": 98304,
+    "last_write_time": "2026-11-12T22:37:54",
+    "status": "UNTOUCHED_ZERO_MUTATIONS"
+  },
+  "invariants": [
+    {
+      "id": "INV-001",
+      "name": "Negated symptoms remain absent",
+      "backend_mechanism": "NEGATION_CUE_REGEX in mock_adapter; Polarity.ABSENT in local_hybrid_adapter",
+      "backend_status": "VERIFIED_PASSING",
+      "frontend_component": "consultation-workspace.tsx (Field 8 Preserved Negations)",
+      "frontend_rendering_status": "VERIFIED_DISPLAYED",
+      "notes": "Negated symptoms ('no chest pain', 'denies fever') are routed strictly to pertinent_negatives and excluded from reported_symptoms."
+    },
+    {
+      "id": "INV-002",
+      "name": "Uncertain symptoms remain uncertain",
+      "backend_mechanism": "UNCERTAINTY_REGEX in mock_adapter; Polarity.UNCERTAIN / AssertionStatus.CONDITIONAL in local_hybrid_adapter",
+      "backend_status": "VERIFIED_PASSING",
+      "frontend_component": "consultation-workspace.tsx (Assessment Section & Field 8)",
+      "frontend_rendering_status": "VERIFIED_DISPLAYED",
+      "notes": "Suspected diagnoses and rule-out items are routed to differential diagnoses and qualified in clinical assessment."
+    },
+    {
+      "id": "INV-003",
+      "name": "Family-member symptoms retain correct speaker attribution",
+      "backend_mechanism": "AttributionTarget.FAMILY_MEMBER filtered in local_hybrid_adapter; dialogue partitioning in mock_adapter",
+      "backend_status": "VERIFIED_PASSING_HYBRID (KNOWN_LIMITATION_IN_MOCK)",
+      "frontend_component": "consultation-workspace.tsx (LISTEN Scribe transcript turns)",
+      "frontend_rendering_status": "VERIFIED_DISPLAYED",
+      "notes": "Local hybrid adapter strictly isolates third-party claims. Simple regex mock adapter lacks grammatical attribution separation."
+    },
+    {
+      "id": "INV-004",
+      "name": "Historical and resolved conditions remain separate from current conditions",
+      "backend_mechanism": "PatientClinicalContext separation (medical_history.active vs medical_history.historical/resolved; medications.active vs discontinued)",
+      "backend_status": "VERIFIED_PASSING",
+      "frontend_component": "patient-pages.tsx (Tab 2 Active vs Inactive Prescriptions, Tab 1 Comorbidities)",
+      "frontend_rendering_status": "VERIFIED_DISPLAYED",
+      "notes": "Historical/discontinued medications are never treated as active prescriptions."
+    },
+    {
+      "id": "INV-005",
+      "name": "Self-corrections do not leave superseded claims active",
+      "backend_mechanism": "AssertionStatus.RETRACTED / SUPERSEDED exclusion in local_hybrid_adapter",
+      "backend_status": "VERIFIED_PASSING_HYBRID (KNOWN_LIMITATION_IN_MOCK)",
+      "frontend_component": "consultation-workspace.tsx (Subjective symptoms)",
+      "frontend_rendering_status": "VERIFIED_DISPLAYED",
+      "notes": "Enhanced preparser resolves retracting phrases ('Actually no...'). Mock regex does not parse multi-clause conversational retractions."
+    },
+    {
+      "id": "INV-006",
+      "name": "Source evidence remains attached to extracted claims",
+      "backend_mechanism": "ExtractedItem.source_evidence populated with exact text slices/line references",
+      "backend_status": "VERIFIED_PASSING",
+      "frontend_component": "consultation-workspace.tsx & report-intelligence-page.tsx",
+      "frontend_rendering_status": "PARTIALLY_DISPLAYED",
+      "notes": "Backend attaches source evidence to all ExtractedItems. Frontend displays transcript lines and evidence confidence badge, but does not provide inline click-to-highlight provenance popovers."
+    },
+    {
+      "id": "INV-007",
+      "name": "Deterministic-only extraction displays its warning",
+      "backend_mechanism": "ExtractionMetadata.execution_status == DETERMINISTIC_ONLY; review_required == True; fallback_reason populated",
+      "backend_status": "VERIFIED_PASSING",
+      "frontend_component": "consultation-workspace.tsx (Document header badge & toast)",
+      "frontend_rendering_status": "PARTIALLY_DISPLAYED",
+      "notes": "Badge displays 'DETERMINISTIC_ONLY' and toast states generation mode, but dedicated visual alert banner for fallback_reason is omitted."
+    },
+    {
+      "id": "INV-008",
+      "name": "Model-assisted extraction displays accurate execution metadata",
+      "backend_mechanism": "ExtractionMetadata.execution_status == MODEL_ASSISTED, model_id, model_inference_succeeded",
+      "backend_status": "VERIFIED_PASSING",
+      "frontend_component": "consultation-workspace.tsx (Document header badge & toast)",
+      "frontend_rendering_status": "VERIFIED_DISPLAYED",
+      "notes": "Execution metadata accurately reflects whether local Ollama or deterministic/mock was engaged."
+    },
+    {
+      "id": "INV-009",
+      "name": "Missing or conflicting patient context remains visible",
+      "backend_mechanism": "Rule ALLERGY-UNRECORDED-001 triggers REVIEW_REQUIRED and surfaces 'No allergy history on file'",
+      "backend_status": "VERIFIED_PASSING",
+      "frontend_component": "medication-safety-page.tsx (Missing info findings) & patient-pages.tsx (Allergy alert)",
+      "frontend_rendering_status": "VERIFIED_DISPLAYED",
+      "notes": "Absence of recorded allergies never defaults to NKDA; requires explicit clinician verification."
+    },
+    {
+      "id": "INV-010",
+      "name": "Medication safety uses selected patient's actual allergies and active medication context",
+      "backend_mechanism": "evaluate_medication_safety checks patient.allergies and active patient.medications; ignores discontinued",
+      "backend_status": "VERIFIED_PASSING",
+      "frontend_component": "medication-safety-page.tsx (Patient Context Selector dropdown)",
+      "frontend_rendering_status": "VERIFIED_DISPLAYED",
+      "notes": "Tested cross-reactivity (Penicillin -> Amoxicillin) and verified that discontinued medications (Warfarin) do not trigger active DDI warnings."
+    },
+    {
+      "id": "INV-011",
+      "name": "Unknown or incomplete medication information never produces an unjustified SAFE result",
+      "backend_mechanism": "UNRESOLVED produces UNABLE_TO_VERIFY; AMBIGUOUS produces REVIEW_REQUIRED; unrecorded allergy produces REVIEW_REQUIRED",
+      "backend_status": "VERIFIED_PASSING",
+      "frontend_component": "medication-safety-page.tsx (SafetyStatus badges)",
+      "frontend_rendering_status": "VERIFIED_DISPLAYED",
+      "notes": "Zero instances of unjustified SAFE statuses when information is unverified, missing, or ambiguous."
+    },
+    {
+      "id": "INV-012",
+      "name": "Clinical notes remain DRAFT until backend-confirmed physician review",
+      "backend_mechanism": "SOAPGenerateResponse.status == 'draft'; PATCH /review required for transition; validation prevents client fabrication",
+      "backend_status": "VERIFIED_PASSING",
+      "frontend_component": "consultation-workspace.tsx (Draft Advisory badge, sign-off guard)",
+      "frontend_rendering_status": "VERIFIED_DISPLAYED",
+      "notes": "Draft state is strictly guarded until backend returns status == 'approved'."
+    },
+    {
+      "id": "INV-013",
+      "name": "Physician review status persists after page refresh",
+      "backend_mechanism": "clinical_soap_notes table in SQLite persists status, reviewing_doctor, reviewed_at",
+      "backend_status": "VERIFIED_PASSING_BACKEND (FRONTEND_REHYDRATION_GAP)",
+      "frontend_component": "consultation-workspace.tsx & app-pages.tsx (Dashboard)",
+      "frontend_rendering_status": "PARTIALLY_PERSISTED",
+      "notes": "Backend persists review state permanently. Dashboard pending review metric updates permanently. However, consultation-workspace.tsx initializes from static session.draftNote on hard refresh rather than re-fetching existing note by ID."
+    },
+    {
+      "id": "INV-014",
+      "name": "Report extraction never fabricates biomarkers or reference intervals",
+      "backend_mechanism": "Regex text matching with line evidence; unextracted routed to MANUAL_REVIEW_REQUIRED; source intervals vs demo intervals explicitly qualified",
+      "backend_status": "VERIFIED_PASSING",
+      "frontend_component": "report-intelligence-page.tsx",
+      "frontend_rendering_status": "VERIFIED_DISPLAYED",
+      "notes": "Reports with no detectable lab values return zero biomarkers and MANUAL_REVIEW_REQUIRED status. Reference ranges explicitly state '(Source Document Stated)' vs '(Configured Demo Range - Review Required)'."
+    }
+  ]
+}

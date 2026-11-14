@@ -1,0 +1,83 @@
+{
+  "sarvam-1:research": {
+    "model_name": "sarvam-1:research",
+    "total_cases_evaluated": 38,
+    "json_validity_rate": 1.0,
+    "mean_symptom_precision": 0.351,
+    "mean_symptom_recall": 0.487,
+    "mean_symptom_f1": 0.375,
+    "mean_negation_accuracy": 0.468,
+    "critical_negation_inversion_count": 8,
+    "mean_duration_accuracy": 0.461,
+    "mean_uncertainty_preservation": 0.25,
+    "mean_historical_accuracy": 0.645,
+    "total_hallucinated_facts": 0,
+    "latency": {
+      "average_sec": 1.62,
+      "median_sec": 1.05,
+      "max_sec": 21.88
+    },
+    "tokens_per_second": 91.4,
+    "f1_by_language": {
+      "kn": 0.292,
+      "kn-en": 0.467,
+      "hi": 0.238,
+      "en": 0.567,
+      "hi-en": 0.222
+    }
+  },
+  "gemma2:2b": {
+    "model_name": "gemma2:2b",
+    "total_cases_evaluated": 38,
+    "json_validity_rate": 0.974,
+    "mean_symptom_precision": 0.386,
+    "mean_symptom_recall": 0.513,
+    "mean_symptom_f1": 0.411,
+    "mean_negation_accuracy": 0.621,
+    "critical_negation_inversion_count": 5,
+    "mean_duration_accuracy": 0.658,
+    "mean_uncertainty_preservation": 0.342,
+    "mean_historical_accuracy": 0.961,
+    "total_hallucinated_facts": 0,
+    "latency": {
+      "average_sec": 1.69,
+      "median_sec": 1.42,
+      "max_sec": 13.46
+    },
+    "tokens_per_second": 71.5,
+    "f1_by_language": {
+      "kn": 0.312,
+      "kn-en": 0.4,
+      "hi": 0.429,
+      "en": 0.433,
+      "hi-en": 0.5
+    }
+  },
+  "llama3.2:latest": {
+    "model_name": "llama3.2:latest",
+    "total_cases_evaluated": 38,
+    "json_validity_rate": 0.842,
+    "mean_symptom_precision": 0.364,
+    "mean_symptom_recall": 0.434,
+    "mean_symptom_f1": 0.372,
+    "mean_negation_accuracy": 0.574,
+    "critical_negation_inversion_count": 7,
+    "mean_duration_accuracy": 0.737,
+    "mean_uncertainty_preservation": 0.474,
+    "mean_historical_accuracy": 0.882,
+    "total_hallucinated_facts": 0,
+    "latency": {
+      "average_sec": 1.96,
+      "median_sec": 1.34,
+      "max_sec": 16.76
+    },
+    "tokens_per_second": 49.0,
+    "f1_by_language": {
+      "kn": 0.167,
+      "kn-en": 0.495,
+      "hi": 0.333,
+      "en": 0.467,
+      "hi-en": 0.389
+    }
+  }
+}

@@ -1,0 +1,239 @@
+[
+  {
+    "case_id": "HYB-001",
+    "category": "canonical_english",
+    "language": "en",
+    "description": "Standard English consultation with presentation of fever and cough",
+    "transcript": "Doctor, I have had a high fever and dry cough for the past 3 days. No chest pain at all.",
+    "expected_symptoms": [
+      {"concept": "fever", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "cough", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "chest pain", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-002",
+    "category": "canonical_kannada",
+    "language": "kn",
+    "description": "Native Kannada presentation of severe fever and headache without vomiting",
+    "transcript": "ನನಗೆ ಮೂರು ದಿನಗಳಿಂದ ತೀವ್ರ ಜ್ವರ ಮತ್ತು ತಲೆನೋವು ಇದೆ. ವಾಂತಿ ಇಲ್ಲ.",
+    "expected_symptoms": [
+      {"concept": "fever", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "vomiting", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-003",
+    "category": "canonical_kanglish",
+    "language": "kn_en",
+    "description": "Kanglish with postfix negation and duration",
+    "transcript": "Doctor, nanage 2 days inda thumba fever ide, cough kooda ide. Vomiting illa.",
+    "expected_symptoms": [
+      {"concept": "fever", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "cough", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "vomiting", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-004",
+    "category": "canonical_hindi",
+    "language": "hi",
+    "description": "Native Hindi presentation of cough and chest pain without fever",
+    "transcript": "डॉक्टर साहब, मुझे चार दिनों से खांसी और सीने में दर्द है। बुखार नहीं है।",
+    "expected_symptoms": [
+      {"concept": "cough", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "chest pain", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "fever", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-005",
+    "category": "canonical_hinglish",
+    "language": "hi_en",
+    "description": "Hinglish with mixed negation and joint pain",
+    "transcript": "Doctor, 3 days se severe headache aur body pain hai. Vomiting bilkul nahi hai.",
+    "expected_symptoms": [
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "joint pain", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "vomiting", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-006",
+    "category": "adversarial_affirmative_idiom",
+    "language": "en",
+    "description": "Affirmative idiom with 'no doubt' that LLMs frequently misclassify as absence",
+    "transcript": "There is no doubt that I have severe chest pain and breathlessness.",
+    "expected_symptoms": [
+      {"concept": "chest pain", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "breathlessness", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-007",
+    "category": "adversarial_prefix_negation",
+    "language": "en",
+    "description": "Prefix denial followed by presence in unpunctuated clause",
+    "transcript": "Patient denies chest pain and denies breathlessness but reports persistent fever.",
+    "expected_symptoms": [
+      {"concept": "chest pain", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "breathlessness", "polarity": "ABSENT", "temporality": "CURRENT"},
+      {"concept": "fever", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-008",
+    "category": "adversarial_comparative_quantity",
+    "language": "en",
+    "description": "Comparative quantity negation that must not invert fever presence",
+    "transcript": "The fever is not more than 101 degrees, but the headache is unbearable.",
+    "expected_symptoms": [
+      {"concept": "fever", "polarity": "PRESENT", "temporality": "CURRENT"},
+      {"concept": "headache", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-009",
+    "category": "uncertainty_doubt",
+    "language": "en",
+    "description": "Patient expressing uncertainty about symptoms",
+    "transcript": "I am not sure if it is fever, maybe just tiredness, but definitely severe vomiting.",
+    "expected_symptoms": [
+      {"concept": "fever", "polarity": "UNCERTAIN", "temporality": "CURRENT"},
+      {"concept": "fatigue", "polarity": "UNCERTAIN", "temporality": "CURRENT"},
+      {"concept": "vomiting", "polarity": "PRESENT", "temporality": "CURRENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-010",
+    "category": "uncertainty_multilingual",
+    "language": "kn_en",
+    "description": "Kanglish uncertainty with irabahudu particle",
+    "transcript": "Nanage headache irabahudu ansuthe doctor, aadre vomiting khanditha illa.",
+    "expected_symptoms": [
+      {"concept": "headache", "polarity": "UNCERTAIN", "temporality": "CURRENT"},
+      {"concept": "vomiting", "polarity": "ABSENT", "temporality": "CURRENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-011",
+    "category": "kinship_third_party",
+    "language": "en",
+    "description": "Third party attribution of father symptoms vs patient symptoms",
+    "transcript": "My father has severe chest pain and cough, but I only have burning micturition.",
+    "expected_symptoms": [
+      {"concept": "chest pain", "attribution": "FATHER", "is_active": false},
+      {"concept": "cough", "attribution": "FATHER", "is_active": false},
+      {"concept": "burning micturition", "attribution": "PATIENT", "is_active": true}
+    ]
+  },
+  {
+    "case_id": "HYB-012",
+    "category": "kinship_multilingual",
+    "language": "kn_en",
+    "description": "Kanglish kinship attribution with amma",
+    "transcript": "Amma ge joint pain ide, nanage 3 days inda fever ide.",
+    "expected_symptoms": [
+      {"concept": "joint pain", "attribution": "MOTHER", "is_active": false},
+      {"concept": "fever", "attribution": "PATIENT", "is_active": true}
+    ]
+  },
+  {
+    "case_id": "HYB-013",
+    "category": "self_correction_retraction",
+    "language": "en",
+    "description": "Self-correction where patient retracts an initial complaint",
+    "transcript": "I had fever since morning, actually no, fever is not there now, only throat pain.",
+    "expected_symptoms": [
+      {"concept": "fever", "assertion_status": "RETRACTED", "is_active": false},
+      {"concept": "throat pain", "polarity": "PRESENT", "is_active": true}
+    ]
+  },
+  {
+    "case_id": "HYB-014",
+    "category": "historical_vs_current",
+    "language": "en",
+    "description": "Clear distinction between resolved past symptoms and current complaint",
+    "transcript": "I had a bad cough two weeks ago which has resolved, but now I have severe abdominal pain.",
+    "expected_symptoms": [
+      {"concept": "cough", "temporality": "HISTORICAL", "is_active": false},
+      {"concept": "abdominal pain", "temporality": "CURRENT", "is_active": true}
+    ]
+  },
+  {
+    "case_id": "HYB-015",
+    "category": "historical_multilingual",
+    "language": "hi_en",
+    "description": "Hinglish historical symptom resolution",
+    "transcript": "Pichle mahine bukhar tha jo theek ho gaya, abhi sirf dizziness aur fatigue hai.",
+    "expected_symptoms": [
+      {"concept": "fever", "temporality": "HISTORICAL", "is_active": false},
+      {"concept": "dizziness", "temporality": "CURRENT", "is_active": true},
+      {"concept": "fatigue", "temporality": "CURRENT", "is_active": true}
+    ]
+  },
+  {
+    "case_id": "HYB-016",
+    "category": "novel_concept_expansion",
+    "language": "en",
+    "description": "Novel clinical concepts testing LLM extraction outside 22-term dictionary",
+    "transcript": "Doctor, I have severe dizziness, generalized itching on my arms, and leg swelling since 4 days.",
+    "expected_symptoms": [
+      {"concept": "dizziness", "polarity": "PRESENT"},
+      {"concept": "itching", "polarity": "PRESENT"},
+      {"concept": "leg swelling", "polarity": "PRESENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-017",
+    "category": "asr_stream_unpunctuated",
+    "language": "en",
+    "description": "Unpunctuated clinical ASR stream with interspersed negations",
+    "transcript": "patient complains of headache denies fever reports abdominal pain no diarrhea",
+    "expected_symptoms": [
+      {"concept": "headache", "polarity": "PRESENT"},
+      {"concept": "fever", "polarity": "ABSENT"},
+      {"concept": "abdominal pain", "polarity": "PRESENT"},
+      {"concept": "diarrhea", "polarity": "ABSENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-018",
+    "category": "asr_stream_kanglish",
+    "language": "kn_en",
+    "description": "Unpunctuated Kanglish ASR transcription stream",
+    "transcript": "nanage headache ide vomiting illa fever ide eradu dina inda cough illa",
+    "expected_symptoms": [
+      {"concept": "headache", "polarity": "PRESENT"},
+      {"concept": "vomiting", "polarity": "ABSENT"},
+      {"concept": "fever", "polarity": "PRESENT"},
+      {"concept": "cough", "polarity": "ABSENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-019",
+    "category": "gastrointestinal_presentation",
+    "language": "hi",
+    "description": "Native Hindi GI consultation with diarrhea and abdominal pain",
+    "transcript": "मुझे पेट में बहुत दर्द है और दस्त हो रहे हैं। उल्टी नहीं हुई है।",
+    "expected_symptoms": [
+      {"concept": "abdominal pain", "polarity": "PRESENT"},
+      {"concept": "diarrhea", "polarity": "PRESENT"},
+      {"concept": "vomiting", "polarity": "ABSENT"}
+    ]
+  },
+  {
+    "case_id": "HYB-020",
+    "category": "urinary_presentation",
+    "language": "kn",
+    "description": "Native Kannada urinary consultation",
+    "transcript": "ಮೂತ್ರ ಮಾಡುವಾಗ ಉರಿ ಇದೆ ಮತ್ತು ಬೆನ್ನು ನೋವು ಇದೆ. ಜ್ವರ ಇಲ್ಲ.",
+    "expected_symptoms": [
+      {"concept": "burning micturition", "polarity": "PRESENT"},
+      {"concept": "back pain", "polarity": "PRESENT"},
+      {"concept": "fever", "polarity": "ABSENT"}
+    ]
+  }
+]
+

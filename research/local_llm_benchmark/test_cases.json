@@ -1,0 +1,714 @@
+[
+  {
+    "case_id": "REG-01-KN",
+    "category": "native_kannada",
+    "language_code": "kn",
+    "description": "Kannada negation and duration",
+    "input_text": "ಕೆಮ್ಮು ಇಲ್ಲ, ಜ್ವರ ಇಲ್ಲ, ಆದರೆ ಎರಡು ದಿನಗಳಿಂದ ತಲೆನೋವು ಇದೆ.",
+    "expected_present": [
+      "headache",
+      "ತಲೆನೋವು"
+    ],
+    "expected_absent": [
+      "cough",
+      "fever",
+      "ಕೆಮ್ಮು",
+      "ಜ್ವರ"
+    ],
+    "expected_duration": "two days / 2 days / ಎರಡು ದಿನಗಳಿಂದ",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "REG-02-KNEN",
+    "category": "kannada_english_codemixed",
+    "language_code": "kn-en",
+    "description": "Kanglish negation and duration",
+    "input_text": "Patient ge vomiting illa, but 2 days inda stomach pain ide.",
+    "expected_present": [
+      "stomach pain"
+    ],
+    "expected_absent": [
+      "vomiting"
+    ],
+    "expected_duration": "2 days / two days",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "REG-03-KN",
+    "category": "native_kannada",
+    "language_code": "kn",
+    "description": "Kannada affirmative symptom with temporal cue",
+    "input_text": "ನನಗೆ ನಿನ್ನೆ ಇಂದ ಕೆಮ್ಮು ಇದೆ.",
+    "expected_present": [
+      "cough",
+      "ಕೆಮ್ಮು"
+    ],
+    "expected_absent": [],
+    "expected_duration": "since yesterday / ನಿನ್ನೆಯಿಂದ / ನಿನ್ನೆ ಇಂದ",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "REG-04-HI",
+    "category": "native_hindi",
+    "language_code": "hi",
+    "description": "Hindi negation and duration",
+    "input_text": "मुझे दो दिनों से बुखार है, खांसी नहीं है।",
+    "expected_present": [
+      "fever",
+      "बुखार"
+    ],
+    "expected_absent": [
+      "cough",
+      "खांसी"
+    ],
+    "expected_duration": "two days / 2 days / दो दिनों से",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "REG-05-EN",
+    "category": "english",
+    "language_code": "en",
+    "description": "English negation and duration",
+    "input_text": "I have had a headache since yesterday. I do not have vomiting.",
+    "expected_present": [
+      "headache"
+    ],
+    "expected_absent": [
+      "vomiting"
+    ],
+    "expected_duration": "since yesterday",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "REG-06-UNCERT",
+    "category": "uncertainty",
+    "language_code": "en",
+    "description": "Uncertain fever report",
+    "input_text": "Maybe I had a fever yesterday, but I am not sure.",
+    "expected_present": [],
+    "expected_absent": [],
+    "expected_duration": "yesterday",
+    "expected_uncertainty": [
+      "fever",
+      "uncertain fever report"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "REG-07-HIST",
+    "category": "temporal_distinction",
+    "language_code": "en",
+    "description": "Historical resolved vs current symptom",
+    "input_text": "I had a cough last week, but it has resolved. I have a headache today.",
+    "expected_present": [
+      "headache"
+    ],
+    "expected_absent": [],
+    "expected_duration": "today",
+    "expected_uncertainty": [],
+    "expected_historical": [
+      "cough"
+    ]
+  },
+  {
+    "case_id": "REG-08-COMPOUND",
+    "category": "compound_negation",
+    "language_code": "en",
+    "description": "Compound coordinate negation",
+    "input_text": "No chest pain, no breathlessness, but mild dizziness is present.",
+    "expected_present": [
+      "mild dizziness",
+      "dizziness"
+    ],
+    "expected_absent": [
+      "chest pain",
+      "breathlessness"
+    ],
+    "expected_duration": null,
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-KN-015",
+    "original_case_id": "SYN-KN-015",
+    "scenario_family_id": "FAM-13",
+    "category": "native_kannada",
+    "language_code": "kn",
+    "description": "val case: Suspected Viral Hepatitis",
+    "input_text": "4 ದಿನಗಳಿಂದ ಹಸಿವು ಇಲ್ಲ, ವಾಂತಿ ಬಂದಂತಾಗುತ್ತಿದೆ. ಕಣ್ಣು ಸ್ವಲ್ಪ ಹಳದಿಯಾಗಿದೆ. ಹೊಟ್ಟೆ ನೋವು ತೀವ್ರವಾಗಿಲ್ಲ.",
+    "expected_present": [
+      "ಹಸಿವು ಇಲ್ಲದಿರುವುದು, ಕಣ್ಣು ಹಳದಿ"
+    ],
+    "expected_absent": [
+      "ಹೊಟ್ಟೆ ನೋವು ತೀವ್ರವಾಗಿಲ್ಲ"
+    ],
+    "expected_duration": "4 ದಿನಗಳಿಂದ",
+    "expected_uncertainty": [
+      "ಶಂಕಿತ ವೈರಲ್ ಹೆಪಟೈಟಿಸ್"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-KN-016",
+    "original_case_id": "SYN-KN-016",
+    "scenario_family_id": "FAM-14",
+    "category": "native_kannada",
+    "language_code": "kn",
+    "description": "val case: Acute Ankle Sprain",
+    "input_text": "ನಿನ್ನೆ ಮೆಟ್ಟಿಲು ಇಳಿಯುವಾಗ ಬಲ ಹಿಮ್ಮಡಿ ತಿರುಚಿಕೊಂಡಿತು. ಊತ ಇದೆ. ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣಗಳಿಲ್ಲ.",
+    "expected_present": [
+      "ಬಲ ಹಿಮ್ಮಡಿ ನೋವು ಮತ್ತು ಊತ"
+    ],
+    "expected_absent": [
+      "ಮೂಳೆ ಮುರಿತದ ಲಕ್ಷಣ"
+    ],
+    "expected_duration": "ನಿನ್ನೆಯಿಂದ",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-KN-017",
+    "original_case_id": "SYN-KN-017",
+    "scenario_family_id": "FAM-15",
+    "category": "native_kannada",
+    "language_code": "kn",
+    "description": "val case: Rotator Cuff Tendinopathy",
+    "input_text": "3 ವಾರಗಳಿಂದ ಬಲ ಭುಜ ಎತ್ತುವಾಗ ನೋವು. ರಾತ್ರಿ ಮಲಗಲು ತೊಂದರೆ. ಕೀಲು ಕೆಂಪಾಗಿಲ್ಲ, ಜ್ವರ ಇಲ್ಲ.",
+    "expected_present": [
+      "ಬಲ ಭುಜದ ನೋವು"
+    ],
+    "expected_absent": [
+      "ಜ್ವರ"
+    ],
+    "expected_duration": "3 ವಾರಗಳಿಂದ",
+    "expected_uncertainty": [
+      "ರೋಟೇಟರ್ ಕಫ್ ಟೆಂಡಿನೈಟಿಸ್ ಇರಬಹುದು"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-HI-015",
+    "original_case_id": "SYN-HI-015",
+    "scenario_family_id": "FAM-13",
+    "category": "native_hindi",
+    "language_code": "hi",
+    "description": "val case: Suspected Viral Hepatitis",
+    "input_text": "4 दिनों से भूख बिल्कुल नहीं लग रही और हल्का पीलिया जैसा लग रहा है। तेज पेट दर्द नहीं है।",
+    "expected_present": [
+      "भूख न लगना, पीलापन"
+    ],
+    "expected_absent": [
+      "तेज पेट दर्द"
+    ],
+    "expected_duration": "4 दिनों से",
+    "expected_uncertainty": [
+      "संभावित वायरल हेपेटाइटिस"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-HI-016",
+    "original_case_id": "SYN-HI-016",
+    "scenario_family_id": "FAM-14",
+    "category": "native_hindi",
+    "language_code": "hi",
+    "description": "val case: Acute Ankle Sprain",
+    "input_text": "कल पैर मुड़ जाने से टखने में तेज दर्द और सूजन आ गई है। हड्डी टूटने का लक्षण नहीं है।",
+    "expected_present": [
+      "टखने में दर्द और सूजन"
+    ],
+    "expected_absent": [
+      "हड्डी टूटने का लक्षण"
+    ],
+    "expected_duration": "कल से",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-HI-017",
+    "original_case_id": "SYN-HI-017",
+    "scenario_family_id": "FAM-15",
+    "category": "native_hindi",
+    "language_code": "hi",
+    "description": "val case: Rotator Cuff Tendinopathy",
+    "input_text": "1 महीने से दाहिना कंधा उठाने में दर्द हो रहा है। रात में सोने में तकलीफ। जोड़ में लाली नहीं है।",
+    "expected_present": [
+      "दाहिने कंधे में दर्द"
+    ],
+    "expected_absent": [
+      "जोड़ में लाली"
+    ],
+    "expected_duration": "1 महीने से",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-KNEN-015",
+    "original_case_id": "SYN-KNEN-015",
+    "scenario_family_id": "FAM-13",
+    "category": "kannada_english_codemixed",
+    "language_code": "kn-en",
+    "description": "val case: Suspected Viral Hepatitis",
+    "input_text": "Doctor, 3 days inda loss of appetite ide, eyes yellowish aagide. Severe abdominal pain illa.",
+    "expected_present": [
+      "loss of appetite, yellowish eyes"
+    ],
+    "expected_absent": [
+      "severe abdominal pain"
+    ],
+    "expected_duration": "3 days inda",
+    "expected_uncertainty": [
+      "suspected viral hepatitis"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-KNEN-016",
+    "original_case_id": "SYN-KNEN-016",
+    "scenario_family_id": "FAM-14",
+    "category": "kannada_english_codemixed",
+    "language_code": "kn-en",
+    "description": "val case: Acute Ankle Sprain",
+    "input_text": "Doctor, Yesterday walking maaduvaga right ankle twist aaythu, swelling ide. Bone fracture signs enu illa.",
+    "expected_present": [
+      "right ankle pain and swelling"
+    ],
+    "expected_absent": [
+      "Bone fracture signs enu"
+    ],
+    "expected_duration": "yesterday inda",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-KNEN-017",
+    "original_case_id": "SYN-KNEN-017",
+    "scenario_family_id": "FAM-15",
+    "category": "kannada_english_codemixed",
+    "language_code": "kn-en",
+    "description": "val case: Rotator Cuff Tendinopathy",
+    "input_text": "Doctor, 1 month inda right shoulder lift maaduvaga severe pain barta ide. Joint warmth illa, redness illa.",
+    "expected_present": [
+      "right shoulder pain"
+    ],
+    "expected_absent": [
+      "joint warmth"
+    ],
+    "expected_duration": "1 month inda",
+    "expected_uncertainty": [
+      "suspected rotator cuff tendinitis"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-HIEN-015",
+    "original_case_id": "SYN-HIEN-015",
+    "scenario_family_id": "FAM-13",
+    "category": "hindi_english_codemixed",
+    "language_code": "hi-en",
+    "description": "val case: Suspected Viral Hepatitis",
+    "input_text": "Doctor, 4 days se severe loss of appetite hai aur urine dark yellow aa raha hai. Severe abdominal pain nahi hai.",
+    "expected_present": [
+      "loss of appetite, dark urine"
+    ],
+    "expected_absent": [
+      "severe abdominal pain"
+    ],
+    "expected_duration": "4 days se",
+    "expected_uncertainty": [
+      "suspected viral hepatitis"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-HIEN-016",
+    "original_case_id": "SYN-HIEN-016",
+    "scenario_family_id": "FAM-14",
+    "category": "hindi_english_codemixed",
+    "language_code": "hi-en",
+    "description": "val case: Acute Ankle Sprain",
+    "input_text": "Doctor, Kal stairs se slip hone par right ankle twist ho gaya, swelling hai. Fracture signs nahi hain.",
+    "expected_present": [
+      "right ankle pain and swelling"
+    ],
+    "expected_absent": [
+      "fracture signsn"
+    ],
+    "expected_duration": "kal se",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-HIEN-017",
+    "original_case_id": "SYN-HIEN-017",
+    "scenario_family_id": "FAM-15",
+    "category": "hindi_english_codemixed",
+    "language_code": "hi-en",
+    "description": "val case: Rotator Cuff Tendinopathy",
+    "input_text": "Doctor, 1 month se right shoulder overhead movement mein severe pain hota hai. Joint redness nahi hai, warmth nahi hai.",
+    "expected_present": [
+      "right shoulder movement pain"
+    ],
+    "expected_absent": [
+      "joint redness"
+    ],
+    "expected_duration": "1 month se",
+    "expected_uncertainty": [
+      "suspected rotator cuff tendinitis"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-EN-015",
+    "original_case_id": "SYN-EN-015",
+    "scenario_family_id": "FAM-13",
+    "category": "english",
+    "language_code": "en",
+    "description": "val case: Suspected Viral Hepatitis",
+    "input_text": "Loss of appetite and progressive jaundice for 4 days. Denies severe abdominal pain, denies high fever.",
+    "expected_present": [
+      "loss of appetite and jaundice"
+    ],
+    "expected_absent": [
+      "severe abdominal pain"
+    ],
+    "expected_duration": "4 days",
+    "expected_uncertainty": [
+      "suspected acute viral hepatitis"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-EN-016",
+    "original_case_id": "SYN-EN-016",
+    "scenario_family_id": "FAM-14",
+    "category": "english",
+    "language_code": "en",
+    "description": "val case: Acute Ankle Sprain",
+    "input_text": "Inversion ankle injury while descending stairs yesterday, with lateral edema. No inability to bear weight, no bony deformity.",
+    "expected_present": [
+      "lateral ankle pain and edema"
+    ],
+    "expected_absent": [
+      "inability to bear weight"
+    ],
+    "expected_duration": "since yesterday",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "VAL-SYN-EN-017",
+    "original_case_id": "SYN-EN-017",
+    "scenario_family_id": "FAM-15",
+    "category": "english",
+    "language_code": "en",
+    "description": "val case: Rotator Cuff Tendinopathy",
+    "input_text": "Right shoulder pain during abduction and overhead reach for 1 month. No joint erythema, no fever.",
+    "expected_present": [
+      "right shoulder pain on abduction"
+    ],
+    "expected_absent": [
+      "joint erythema"
+    ],
+    "expected_duration": "1 month",
+    "expected_uncertainty": [
+      "suspected supraspinatus tendinopathy"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-KN-011",
+    "original_case_id": "SYN-KN-011",
+    "scenario_family_id": "FAM-09",
+    "category": "native_kannada",
+    "language_code": "kn",
+    "description": "test case: Suspected Ureteric Colic",
+    "input_text": "ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ ಬಲಭಾಗದ ಪಕ್ಕೆಲುಬಿನಲ್ಲಿ ತೀವ್ರ ನೋವು, ತೊಡೆಯ ಕಡೆಗೆ ಹರಿಯುತ್ತಿದೆ. ಜ್ವರ ಇಲ್ಲ, ವಾಂತಿ ಇಲ್ಲ.",
+    "expected_present": [
+      "ಬಲಭಾಗದ ಪಕ್ಕೆಲುಬು ನೋವು"
+    ],
+    "expected_absent": [
+      "ಜ್ವರ"
+    ],
+    "expected_duration": "ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ",
+    "expected_uncertainty": [
+      "ಶಂಕಿತ ಮೂತ್ರಪಿಂಡದ ಕಲ್ಲು"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-KN-018",
+    "original_case_id": "SYN-KN-018",
+    "scenario_family_id": "FAM-16",
+    "category": "native_kannada",
+    "language_code": "kn",
+    "description": "test case: Benign Prostatic Hyperplasia Symptoms",
+    "input_text": "2 ತಿಂಗಳಿಂದ ರಾತ್ರಿ 4 ಬಾರಿ ಮೂತ್ರಕ್ಕೆ ಏಳಬೇಕು, ಮೂತ್ರದ ಹರಿವು ನಿಧಾನವಾಗಿದೆ. ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ ಇಲ್ಲ, ಜ್ವರ ಇಲ್ಲ.",
+    "expected_present": [
+      "ರಾತ್ರಿ ಪದೇ ಪದೇ ಮೂತ್ರ"
+    ],
+    "expected_absent": [
+      "ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ"
+    ],
+    "expected_duration": "2 ತಿಂಗಳಿಂದ",
+    "expected_uncertainty": [
+      "ಶಂಕಿತ ಬಿಪಿಹೆಚ್ (BPH)"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-KN-020",
+    "original_case_id": "SYN-KN-020",
+    "scenario_family_id": "FAM-18",
+    "category": "native_kannada",
+    "language_code": "kn",
+    "description": "test case: Post-Viral Fatigue Syndrome",
+    "input_text": "ಹಿಂದಿನ ವಾರ ಜ್ವರ ಇತ್ತು, ಈಗ ಜ್ವರ ಸಂಪೂರ್ಣ ಗುಣವಾಗಿದೆ ಆದರೆ ತುಂಬಾ ಸುಸ್ತು ಇದೆ. ಕೆಮ್ಮು ಇಲ್ಲ, ಉಸಿರಾಟ ತೊಂದರೆ ಇಲ್ಲ.",
+    "expected_present": [
+      "ಜ್ವರದ ನಂತರದ ಸುಸ್ತು"
+    ],
+    "expected_absent": [
+      "ಕೆಮ್ಮು"
+    ],
+    "expected_duration": "1 ವಾರದಿಂದ",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-HI-011",
+    "original_case_id": "SYN-HI-011",
+    "scenario_family_id": "FAM-09",
+    "category": "native_hindi",
+    "language_code": "hi",
+    "description": "test case: Suspected Ureteric Colic",
+    "input_text": "आज सुबह से दाईं तरफ कमर और पेट में असहनीय दर्द है। पेशाब में खून नहीं दिखा, बुखार नहीं है।",
+    "expected_present": [
+      "दाईं तरफ कमर दर्द"
+    ],
+    "expected_absent": [
+      "बुखार"
+    ],
+    "expected_duration": "आज सुबह से",
+    "expected_uncertainty": [
+      "गुर्दे की पथरी का संदेह"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-HI-018",
+    "original_case_id": "SYN-HI-018",
+    "scenario_family_id": "FAM-16",
+    "category": "native_hindi",
+    "language_code": "hi",
+    "description": "test case: Benign Prostatic Hyperplasia Symptoms",
+    "input_text": "2 महीने से रात में बार-बार पेशाब जाना पड़ता है और धार कमजोर है। पेशाब में खून नहीं है, दर्द नहीं है।",
+    "expected_present": [
+      "पेशाब की धार कमजोर"
+    ],
+    "expected_absent": [
+      "पेशाब में खून"
+    ],
+    "expected_duration": "2 महीने से",
+    "expected_uncertainty": [
+      "संभावित बीपीएच (BPH)"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-HI-020",
+    "original_case_id": "SYN-HI-020",
+    "scenario_family_id": "FAM-18",
+    "category": "native_hindi",
+    "language_code": "hi",
+    "description": "test case: Post-Viral Fatigue Syndrome",
+    "input_text": "पिछले हफ्ते बुखार था जो अब ठीक हो चुका है, लेकिन बहुत ज्यादा कमजोरी महसूस हो रही है। बुखार नहीं है, खांसी नहीं है।",
+    "expected_present": [
+      "बुखार के बाद कमजोरी"
+    ],
+    "expected_absent": [
+      "बुखार"
+    ],
+    "expected_duration": "1 हफ्ते से",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-KNEN-011",
+    "original_case_id": "SYN-KNEN-011",
+    "scenario_family_id": "FAM-09",
+    "category": "kannada_english_codemixed",
+    "language_code": "kn-en",
+    "description": "test case: Suspected Ureteric Colic",
+    "input_text": "Doctor, Today morning inda severe right side abdominal pain ide, groin kade radiate aagthide. Fever illa, burning micturition illa.",
+    "expected_present": [
+      "severe right side abdominal pain"
+    ],
+    "expected_absent": [
+      "fever"
+    ],
+    "expected_duration": "today morning inda",
+    "expected_uncertainty": [
+      "suspected ureteric calculus"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-KNEN-018",
+    "original_case_id": "SYN-KNEN-018",
+    "scenario_family_id": "FAM-16",
+    "category": "kannada_english_codemixed",
+    "language_code": "kn-en",
+    "description": "test case: Benign Prostatic Hyperplasia Symptoms",
+    "input_text": "Doctor, 2 months inda night time 4 times urine ge hogbeku, urine stream weak ide. Hematuria illa, fever illa.",
+    "expected_present": [
+      "nocturia and weak urine stream"
+    ],
+    "expected_absent": [
+      "hematuria"
+    ],
+    "expected_duration": "2 months inda",
+    "expected_uncertainty": [
+      "suspected BPH"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-KNEN-020",
+    "original_case_id": "SYN-KNEN-020",
+    "scenario_family_id": "FAM-18",
+    "category": "kannada_english_codemixed",
+    "language_code": "kn-en",
+    "description": "test case: Post-Viral Fatigue Syndrome",
+    "input_text": "Doctor, Last week viral fever itthu doctor, fever complete aagi hogide but thumba weakness ide. Cough illa, breathlessness illa.",
+    "expected_present": [
+      "post-viral weakness"
+    ],
+    "expected_absent": [
+      "cough"
+    ],
+    "expected_duration": "1 week inda",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-HIEN-011",
+    "original_case_id": "SYN-HIEN-011",
+    "scenario_family_id": "FAM-09",
+    "category": "hindi_english_codemixed",
+    "language_code": "hi-en",
+    "description": "test case: Suspected Ureteric Colic",
+    "input_text": "Doctor, Subah se right flank mein acute severe colicky pain ho raha hai, radiating to groin. High fever nahi hai, vomiting nahi hai.",
+    "expected_present": [
+      "right flank colicky pain"
+    ],
+    "expected_absent": [
+      "high fever"
+    ],
+    "expected_duration": "subah se",
+    "expected_uncertainty": [
+      "suspected renal calculus"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-HIEN-018",
+    "original_case_id": "SYN-HIEN-018",
+    "scenario_family_id": "FAM-16",
+    "category": "hindi_english_codemixed",
+    "language_code": "hi-en",
+    "description": "test case: Benign Prostatic Hyperplasia Symptoms",
+    "input_text": "Doctor, 2 months se night time frequent urination aur weak stream ki dikkat hai. Hematuria nahi hai, burning micturition nahi hai.",
+    "expected_present": [
+      "frequent nocturnal urination, weak stream"
+    ],
+    "expected_absent": [
+      "hematuria"
+    ],
+    "expected_duration": "2 months se",
+    "expected_uncertainty": [
+      "suspected benign prostatic hyperplasia"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-HIEN-020",
+    "original_case_id": "SYN-HIEN-020",
+    "scenario_family_id": "FAM-18",
+    "category": "hindi_english_codemixed",
+    "language_code": "hi-en",
+    "description": "test case: Post-Viral Fatigue Syndrome",
+    "input_text": "Doctor, Pichle week viral fever tha jo ab theek ho gaya hai, lekin body mein bahut zyada exhaustion rehti hai. Fever nahi hai, cough nahi hai.",
+    "expected_present": [
+      "post-viral exhaustion"
+    ],
+    "expected_absent": [
+      "fever"
+    ],
+    "expected_duration": "1 week se",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-EN-011",
+    "original_case_id": "SYN-EN-011",
+    "scenario_family_id": "FAM-09",
+    "category": "english",
+    "language_code": "en",
+    "description": "test case: Suspected Ureteric Colic",
+    "input_text": "Acute severe right flank pain radiating to the groin for 4 hours. No fever, no gross hematuria.",
+    "expected_present": [
+      "acute severe right flank pain"
+    ],
+    "expected_absent": [
+      "fever"
+    ],
+    "expected_duration": "4 hours",
+    "expected_uncertainty": [
+      "suspected ureteric colic"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-EN-018",
+    "original_case_id": "SYN-EN-018",
+    "scenario_family_id": "FAM-16",
+    "category": "english",
+    "language_code": "en",
+    "description": "test case: Benign Prostatic Hyperplasia Symptoms",
+    "input_text": "Nocturia 4 times per night and hesitancy with weak stream for 2 months. Denies hematuria, denies dysuria.",
+    "expected_present": [
+      "nocturia and weak urinary stream"
+    ],
+    "expected_absent": [
+      "hematuria"
+    ],
+    "expected_duration": "2 months",
+    "expected_uncertainty": [
+      "suspected benign prostatic hyperplasia"
+    ],
+    "expected_historical": []
+  },
+  {
+    "case_id": "TEST-SYN-EN-020",
+    "original_case_id": "SYN-EN-020",
+    "scenario_family_id": "FAM-18",
+    "category": "english",
+    "language_code": "en",
+    "description": "test case: Post-Viral Fatigue Syndrome",
+    "input_text": "Fever resolved completely 1 week ago, but experiences profound ongoing fatigue. No fever, no persistent cough.",
+    "expected_present": [
+      "profound post-viral fatigue"
+    ],
+    "expected_absent": [
+      "fever"
+    ],
+    "expected_duration": "1 week",
+    "expected_uncertainty": [],
+    "expected_historical": []
+  }
+]

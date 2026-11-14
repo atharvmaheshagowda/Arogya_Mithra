@@ -59,6 +59,8 @@ import {
   getPatientById,
   addPatientRecord,
   subscribePatients,
+  syncPatientsFromBackend,
+  fetchPatientClinicalContext,
   type PatientProfile,
   type AllergyItem,
   type MedicationItem,
@@ -67,6 +69,7 @@ import {
   type ConsultationItem,
   type TimelineEvent,
 } from "@/lib/patient-service";
+import { apiClient } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
@@ -80,6 +83,13 @@ export function PatientsPage() {
   const { toast } = useToast();
 
   const [patients, setPatients] = useState<PatientProfile[]>(() => getPatients());
+  const [isLoadingBackend, setIsLoadingBackend] = useState(false);
+
+  // Sync with backend on mount
+  useEffect(() => {
+    setIsLoadingBackend(true);
+    syncPatientsFromBackend().finally(() => setIsLoadingBackend(false));
+  }, []);
 
   // Subscribe to patient store updates
   useEffect(() => {
@@ -116,7 +126,7 @@ export function PatientsPage() {
   });
 
   // Handle Add Patient Submission
-  const handleAddPatientSubmit = (e: React.FormEvent) => {
+  const handleAddPatientSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPatientForm.name.trim() || !newPatientForm.age.trim()) {
       toast.error("Required Fields Missing", {
@@ -125,7 +135,7 @@ export function PatientsPage() {
       return;
     }
 
-    const created = addPatientRecord({
+    const created = await addPatientRecord({
       name: newPatientForm.name.trim(),
       age: parseInt(newPatientForm.age, 10) || 30,
       dob: newPatientForm.dob,
@@ -504,7 +514,7 @@ export function PatientsPage() {
                             <Button
                               variant="teal"
                               size="xs"
-                              onClick={() => navigate("/app/consultations")}
+                              onClick={() => navigate(`/app/consultations?patientId=${encodeURIComponent(patient.id)}`)}
                               leftIcon={<Mic className="size-3.5" />}
                             >
                               Scribe
@@ -836,8 +846,15 @@ export function PatientProfilePage() {
     setSearchParams({ tab });
   };
 
-  // Timeline category filter
-  const [timelineFilter, setTimelineFilter] = useState<string>("all");
+  const [backendContext, setBackendContext] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (patientId) {
+      fetchPatientClinicalContext(patientId).then((ctx) => {
+        if (ctx) setBackendContext(ctx);
+      });
+    }
+  }, [patientId]);
 
   if (!patient) {
     return (
@@ -908,6 +925,11 @@ export function PatientProfilePage() {
             <span className="font-mono text-xs font-bold text-accent">
               MRN: #{patient.id}
             </span>
+            {backendContext && (
+              <Badge variant="navy" size="sm">
+                FastAPI Synced
+              </Badge>
+            )}
             <Badge variant={patient.statusVariant} size="sm">
               {patient.status}
             </Badge>
@@ -956,7 +978,7 @@ export function PatientProfilePage() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate("/app/reports")}
+              onClick={() => navigate(`/app/reports?patientId=${encodeURIComponent(patient.id)}`)}
               leftIcon={<FileCheck2 className="size-4" />}
             >
               Upload Lab
@@ -964,7 +986,7 @@ export function PatientProfilePage() {
             <Button
               variant="teal"
               size="sm"
-              onClick={() => navigate("/app/consultations")}
+              onClick={() => navigate(`/app/consultations?patientId=${encodeURIComponent(patient.id)}`)}
               leftIcon={<Mic className="size-4" />}
               rightIcon={<ArrowRight className="size-4" />}
               className="shadow-sm font-semibold"
@@ -1362,9 +1384,22 @@ export function PatientProfilePage() {
             title="SAFEGUARD Medication Safety Gate"
             icon={hasCriticalAllergy ? ShieldAlert : ShieldCheck}
           >
-            {hasCriticalAllergy
-              ? `Penicillin class molecules blocked for ${patient.name}. CDSCO contraindication gating active.`
-              : `All current medications verified against documented allergies. No drug-drug interactions detected.`}
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <span>
+                {hasCriticalAllergy
+                  ? `Penicillin class molecules blocked for ${patient.name}. CDSCO contraindication gating active.`
+                  : `All current medications verified against documented allergies. No drug-drug interactions detected.`}
+              </span>
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={() => navigate(`/app/safety?patientId=${encodeURIComponent(patient.id)}`)}
+                leftIcon={<ShieldCheck className="size-3.5" />}
+                className="shrink-0"
+              >
+                Open Safety Checker
+              </Button>
+            </div>
           </ClinicalCalloutCard>
 
           {/* Current Active Regimen */}
@@ -1578,7 +1613,7 @@ export function PatientProfilePage() {
             <Button
               variant="teal"
               size="sm"
-              onClick={() => navigate("/app/consultations")}
+              onClick={() => navigate(`/app/consultations?patientId=${encodeURIComponent(patient.id)}`)}
               leftIcon={<Mic className="size-4" />}
             >
               New Consultation Scribe

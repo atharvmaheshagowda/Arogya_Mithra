@@ -1,0 +1,35 @@
+{
+  "timestamp": "2026-11-14T00:16:00+05:30",
+  "operating_system": "Windows-11-10.0.26300-SP0",
+  "python_version": "3.12.10",
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD (Ryzen 7 7435HS)",
+  "system_ram_gb": 16.0,
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "total_vram_mb": 4096.0,
+    "free_vram_mb": 2471.0,
+    "driver_version": "566.07",
+    "cuda_compute_capability": "8.6"
+  },
+  "ollama": {
+    "version": "0.40.16",
+    "endpoint": "http://127.0.0.1:11434",
+    "installed_models": [
+      "sarvam-1:research",
+      "moondream:latest",
+      "nomic-embed-text:latest",
+      "gemma2:2b",
+      "llama3.2:latest"
+    ]
+  },
+  "evaluation_scope": {
+    "generative_models": ["sarvam-1:research", "gemma2:2b", "llama3.2:latest"],
+    "embedding_models": ["nomic-embed-text:latest"],
+    "vision_models": ["moondream:latest"],
+    "total_test_cases": 38,
+    "fixed_regression_cases": 8,
+    "validation_cases": 15,
+    "test_cases": 15
+  }
+}
+

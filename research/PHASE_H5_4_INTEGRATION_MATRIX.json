@@ -1,0 +1,116 @@
+{
+  "audit_phase": "H5.4",
+  "timestamp": "2026-11-14T08:35:20+05:30",
+  "audit_mode": "STRICT_READ_ONLY",
+  "test_metrics": {
+    "total_backend_tests": 261,
+    "passed_backend_tests": 261,
+    "failed_backend_tests": 0,
+    "test_duration_seconds": 177.46,
+    "success_rate": 1.0
+  },
+  "database_integrity": {
+    "file_path": "Arogya.db",
+    "exact_bytes": 98304,
+    "last_write_time": "12-11-2026 22:37:54",
+    "unmutated": true
+  },
+  "integration_workflows": [
+    {
+      "workflow_id": "WF-01",
+      "name": "OPD Dashboard Metrics & Aggregation",
+      "endpoint": "GET /api/v1/dashboard/summary",
+      "frontend_page": "src/pages/app-pages.tsx",
+      "status": "PASS",
+      "details": "Active medications separated from alerts; dynamic SQLite counts."
+    },
+    {
+      "workflow_id": "WF-02",
+      "name": "Patient Registration & Directory",
+      "endpoint": "POST /api/v1/patients, GET /api/v1/patients",
+      "frontend_page": "src/pages/app-pages.tsx, src/pages/patient-pages.tsx",
+      "status": "PASS",
+      "details": "Backend persistence verified; metrics refreshed; duplicate submission guards in place."
+    },
+    {
+      "workflow_id": "WF-03",
+      "name": "Patient Clinical Context Aggregation",
+      "endpoint": "GET /api/v1/patients/{id}/clinical-context",
+      "frontend_page": "src/pages/patient-pages.tsx, src/pages/consultation-workspace.tsx",
+      "status": "PASS",
+      "details": "Allergies, active/historical meds, vitals, and reference encounters gathered accurately."
+    },
+    {
+      "workflow_id": "WF-04",
+      "name": "Consultation Dialogue & SOAP Generation",
+      "endpoint": "POST /api/v1/clinical-notes/generate",
+      "frontend_page": "src/pages/consultation-workspace.tsx",
+      "status": "PASS",
+      "details": "Grounded extraction; preserves negations, uncertainties, and speaker attribution."
+    },
+    {
+      "workflow_id": "WF-05",
+      "name": "Clinical Note Draft Amendment Persistence",
+      "endpoint": "PATCH /api/v1/clinical-notes/{id}/review",
+      "frontend_page": "src/pages/consultation-workspace.tsx",
+      "status": "PASS",
+      "details": "Action 'amend' saves edited_soap and sets status 'reviewed_with_edits'; note remains unapproved draft; rehydration hook restores edited text."
+    },
+    {
+      "workflow_id": "WF-06",
+      "name": "Clinical Note Approval & EHR Commit",
+      "endpoint": "PATCH /api/v1/clinical-notes/{id}/review",
+      "frontend_page": "src/pages/consultation-workspace.tsx",
+      "status": "PASS",
+      "details": "Action 'approve' sets status 'approved' and records doctor timestamp; invalid re-approval blocked."
+    },
+    {
+      "workflow_id": "WF-07",
+      "name": "Field 9 Source Evidence Provenance",
+      "endpoint": "N/A (Schema field)",
+      "frontend_page": "src/pages/consultation-workspace.tsx",
+      "status": "PASS",
+      "details": "Verbatim dialogue quotes and polarity tags rendered directly from backend payload."
+    },
+    {
+      "workflow_id": "WF-08",
+      "name": "Deterministic Fallback Notice",
+      "endpoint": "N/A (Metadata field)",
+      "frontend_page": "src/pages/consultation-workspace.tsx",
+      "status": "PASS",
+      "details": "Warning banner displayed whenever execution_status === 'DETERMINISTIC_ONLY'."
+    },
+    {
+      "workflow_id": "WF-09",
+      "name": "Medication Safety & Interaction Audit",
+      "endpoint": "POST /api/v1/patients/{id}/medication-safety-check",
+      "frontend_page": "src/pages/medication-safety-page.tsx",
+      "status": "PASS",
+      "details": "CDSCO/BNF signatures audited; normalizeSafetySeverity executed in Node.js with 18/18 pass; multi-finding list renders all findings distinctly."
+    },
+    {
+      "workflow_id": "WF-10",
+      "name": "Diagnostic Report Intelligence & Provenance",
+      "endpoint": "POST /api/v1/reports/upload",
+      "frontend_page": "src/pages/report-intelligence-page.tsx",
+      "status": "PASS",
+      "details": "File type/size gated; zero biomarkers routes to MANUAL_REVIEW_REQUIRED; zero fabricated lab results."
+    },
+    {
+      "workflow_id": "WF-11",
+      "name": "Patient Context Routing & Propagation",
+      "endpoint": "N/A (Client routing)",
+      "frontend_page": "src/pages/patient-pages.tsx, src/pages/consultation-workspace.tsx, src/pages/medication-safety-page.tsx",
+      "status": "PASS",
+      "details": "?patientId= synced across navigation; non-existent ID renders Patient Context Alert; zero silent substitution."
+    },
+    {
+      "workflow_id": "WF-12",
+      "name": "Live Browser Visual Execution",
+      "endpoint": "N/A (Frontend build)",
+      "frontend_page": "All pages",
+      "status": "NOT VERIFIED",
+      "details": "109 offline package tarballs missing from cache; strict offline boundary enforced without network access."
+    }
+  ]
+}

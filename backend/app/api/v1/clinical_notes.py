@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, status
+from typing import Optional
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
@@ -18,6 +19,11 @@ def _format_note_response(note: ClinicalSOAPNote) -> ClinicalSOAPNoteResponse:
     soap = SOAPPayload.model_validate(note.soap_data)
     edited_soap = SOAPPayload.model_validate(note.edited_soap_data) if note.edited_soap_data else None
     active_safety = edited_soap.medication_safety if edited_soap is not None else soap.medication_safety
+    active_metadata = (
+        edited_soap.extraction_metadata
+        if (edited_soap is not None and edited_soap.extraction_metadata is not None)
+        else soap.extraction_metadata
+    )
     return ClinicalSOAPNoteResponse(
         id=note.id,
         note_id=note.note_id,
@@ -38,6 +44,7 @@ def _format_note_response(note: ClinicalSOAPNote) -> ClinicalSOAPNoteResponse:
         edited_soap=edited_soap,
         patient_context=soap.patient_context,
         medication_safety=active_safety,
+        extraction_metadata=active_metadata,
     )
 
 
@@ -60,6 +67,32 @@ def generate_clinical_note(
 ):
     note = default_soap_service.generate_draft(db, request)
     return _format_note_response(note)
+
+
+@router.get(
+    "",
+    response_model=list[ClinicalSOAPNoteResponse],
+    summary="List clinical SOAP notes",
+    description=(
+        "Retrieves a paginated list of clinical SOAP notes. "
+        "Allows optional filtering by patient identifier and clinical note status."
+    ),
+)
+def list_clinical_notes(
+    skip: int = Query(0, ge=0, description="Records to skip for pagination"),
+    limit: int = Query(20, ge=1, le=100, description="Max records to return (up to 100)"),
+    patient_id: Optional[str] = Query(None, description="Filter by patient identifier"),
+    status: Optional[str] = Query(None, description="Filter by note status (draft, reviewed_with_edits, approved, rejected)"),
+    db: Session = Depends(get_db),
+):
+    notes = default_soap_service.list_notes(
+        db=db,
+        skip=skip,
+        limit=limit,
+        patient_identifier=patient_id,
+        status_filter=status,
+    )
+    return [_format_note_response(note) for note in notes]
 
 
 @router.get(

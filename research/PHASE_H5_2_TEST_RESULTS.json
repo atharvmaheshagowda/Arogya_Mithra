@@ -1,0 +1,74 @@
+{
+  "phase": "H5.2",
+  "title": "Clinical Workflow Integrity Remediation",
+  "timestamp": "2026-11-14T07:59:15+05:30",
+  "summary": {
+    "total_backend_tests": 251,
+    "passed_backend_tests": 251,
+    "failed_backend_tests": 0,
+    "execution_time_seconds": 156.76,
+    "success_rate": 1.0,
+    "database_unmutated": true,
+    "database_bytes": 98304,
+    "database_timestamp": "12-11-2026 22:37:54"
+  },
+  "remediated_issues": [
+    {
+      "id": "H5-FIX-01",
+      "component": "Patient Context Propagation",
+      "status": "RESOLVED",
+      "files_modified": [
+        "src/pages/patient-pages.tsx",
+        "src/pages/consultation-workspace.tsx",
+        "src/pages/medication-safety-page.tsx"
+      ],
+      "verification": "Query parameter ?patientId= preserved across navigation; explicit non-existent IDs trigger Patient Context Alert; dropdown selection updates URL query."
+    },
+    {
+      "id": "H5-FIX-02",
+      "component": "Dashboard Patient Registration Backend Persistence",
+      "status": "RESOLVED",
+      "files_modified": [
+        "src/pages/app-pages.tsx"
+      ],
+      "verification": "Asynchronous patient registration calls apiClient.createPatient via addPatientRecord; duplicate submission guard added; dashboard summary metrics refreshed via backend API."
+    },
+    {
+      "id": "H5-FIX-03",
+      "component": "Clinical Note Draft Amendment Persistence",
+      "status": "RESOLVED",
+      "files_modified": [
+        "src/pages/consultation-workspace.tsx"
+      ],
+      "verification": "Save Draft dispatches PATCH /api/v1/clinical-notes/{id}/review with action='reviewed_with_edits' and edited_soap; note retains draft advisory state; rehydration retrieves edited_soap on reload."
+    }
+  ],
+  "h5_2_regression_tests": [
+    {
+      "test_name": "test_patient_context_invalid_id_returns_404",
+      "status": "PASSED"
+    },
+    {
+      "test_name": "test_patient_registration_increments_dashboard_metrics",
+      "status": "PASSED"
+    },
+    {
+      "test_name": "test_clinical_note_draft_amendment_persistence_contract",
+      "status": "PASSED"
+    },
+    {
+      "test_name": "test_clinical_note_rehydration_retrieves_amended_soap",
+      "status": "PASSED"
+    },
+    {
+      "test_name": "test_amendment_rejection_on_invalid_status",
+      "status": "PASSED"
+    }
+  ],
+  "offline_boundary_verification": {
+    "git_operations_executed": 0,
+    "packages_installed": 0,
+    "network_requests": 0,
+    "default_llm_provider": "mock"
+  }
+}

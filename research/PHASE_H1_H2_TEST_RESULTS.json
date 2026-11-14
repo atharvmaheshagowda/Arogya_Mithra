@@ -1,0 +1,62 @@
+{
+  "timestamp": "2026-11-14T05:31:00+05:30",
+  "phase": "H1_H2",
+  "test_execution": {
+    "command": ".\\.venv\\Scripts\\pytest.exe",
+    "total_tests": 225,
+    "passed": 225,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 1,
+    "duration_seconds": 184.48,
+    "environment": {
+      "python_version": "3.12.10",
+      "pytest_version": "9.2.0",
+      "os": "Windows",
+      "llm_provider_default": "mock",
+      "allow_deterministic_fallback": true
+    }
+  },
+  "endpoints_verified": [
+    {
+      "endpoint": "POST /api/v1/clinical-notes/generate",
+      "feature": "SOAP Generation Contract Aliases",
+      "status": "VERIFIED_PASSING"
+    },
+    {
+      "endpoint": "PATCH /api/v1/clinical-notes/{note_id}/review",
+      "feature": "Note Review Action Normalization",
+      "status": "VERIFIED_PASSING"
+    },
+    {
+      "endpoint": "GET /api/v1/clinical-notes",
+      "feature": "Clinical Notes Listing & Filtering",
+      "status": "VERIFIED_PASSING"
+    },
+    {
+      "endpoint": "GET /api/v1/dashboard/summary",
+      "feature": "OPD Clinic Dashboard Metrics",
+      "status": "VERIFIED_PASSING"
+    },
+    {
+      "endpoint": "POST /api/v1/reports/upload",
+      "feature": "Diagnostic Document Upload & Extraction",
+      "status": "VERIFIED_PASSING"
+    }
+  ],
+  "database_integrity": {
+    "file": "Arogya.db",
+    "size_bytes": 98304,
+    "last_write_time": "12-11-2026 22:37:54",
+    "modified_during_test": false
+  },
+  "frontend_dependency_audit": {
+    "node_modules_present": false,
+    "package_json_present": true,
+    "package_lock_present": true,
+    "npm_cache_contains_all_195_packages": true,
+    "offline_dry_run_status": "SUCCESSFUL (195 packages resolved offline in 1s)",
+    "permission_gate": "npm install requires explicit user approval before execution"
+  }
+}
+

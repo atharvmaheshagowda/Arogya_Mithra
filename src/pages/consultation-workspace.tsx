@@ -42,7 +42,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -68,6 +68,7 @@ import {
   type SpeechTurn,
   type StructuredClinicalNote,
 } from "@/lib/consultation-service";
+import { apiClient, type BackendClinicalNoteResponse } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 
 type WorkflowState =
@@ -80,24 +81,54 @@ type WorkflowState =
 
 export function ConsultationWorkspacePage() {
   const { consultationId } = useParams<{ consultationId: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { doctor } = useAuth();
   const { toast } = useToast();
+
+  const urlPatientId = searchParams.get("patientId");
 
   // Load session or fallback to CS-101
   const session = useMemo(() => {
     return getConsultationSession(consultationId || "CS-101")!;
   }, [consultationId]);
 
-  // Selected patient from session or patient store
-  const [selectedPatientId, setSelectedPatientId] = useState<string>(
-    session.patientId || "AM-94021",
-  );
+  // Selected patient initialization with validation
+  const [selectedPatientId, setSelectedPatientId] = useState<string>(() => {
+    if (urlPatientId) {
+      return urlPatientId;
+    }
+    return session.patientId || "AM-94021";
+  });
+
+  // Track if explicitly supplied patient ID via URL parameter is invalid
+  const isSuppliedPatientInvalid = useMemo(() => {
+    if (!urlPatientId) return false;
+    return !getPatientById(urlPatientId);
+  }, [urlPatientId]);
+
   const patient = useMemo(() => {
     return getPatientById(selectedPatientId) || getPatientById("AM-94021")!;
   }, [selectedPatientId]);
 
   const allPatients = useMemo(() => getPatients(), []);
+
+  // Update selected patient when URL query changes
+  useEffect(() => {
+    if (urlPatientId && urlPatientId !== selectedPatientId) {
+      setSelectedPatientId(urlPatientId);
+    }
+  }, [urlPatientId]);
+
+  // Handle user switching patient from UI dropdown
+  const handlePatientSwitch = (newId: string) => {
+    setSelectedPatientId(newId);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("patientId", newId);
+      return next;
+    });
+  };
 
   // Workflow Progression State
   const [workflowState, setWorkflowState] = useState<WorkflowState>("recording");
@@ -120,10 +151,14 @@ export function ConsultationWorkspacePage() {
 
   // Right Panel Clinical Note State
   const [isEditingNote, setIsEditingNote] = useState(false);
+  const [isSavingDraft, setIsSavingDraft] = useState(false);
   const [isGeneratingNote, setIsGeneratingNote] = useState(false);
   const [clinicalNote, setClinicalNote] = useState<StructuredClinicalNote>(
     session.draftNote,
   );
+  const [activeBackendNote, setActiveBackendNote] = useState<BackendClinicalNoteResponse | null>(null);
+  const [isLoadingPersistedNote, setIsLoadingPersistedNote] = useState(false);
+  const [noteLoadError, setNoteLoadError] = useState<string | null>(null);
 
   // Safety Panel Collapse State
   const [isSafetyOpen, setIsSafetyOpen] = useState(true);
@@ -132,6 +167,71 @@ export function ConsultationWorkspacePage() {
   const [activeMobilePanel, setActiveMobilePanel] = useState<
     "context" | "listen" | "notes"
   >("listen");
+
+  // Rehydrate persisted clinical note from FastAPI backend on mount or patient switch
+  useEffect(() => {
+    let isMounted = true;
+    async function rehydratePersistedNote() {
+      if (!selectedPatientId) return;
+      setIsLoadingPersistedNote(true);
+      setNoteLoadError(null);
+      try {
+        const response = await apiClient.getClinicalNotes({
+          patient_id: selectedPatientId,
+          limit: 10,
+        });
+        if (!isMounted) return;
+        const notesList = Array.isArray(response) ? response : (response as any)?.items || [];
+        if (notesList.length > 0) {
+          // Rehydrate most recent persisted note, preferring edited_soap over raw soap
+          const latest = notesList[0];
+          setActiveBackendNote(latest);
+          const effectiveSoap = latest.edited_soap || latest.soap;
+          const isApproved = latest.status === "approved";
+          const isReviewedWithEdits = (latest.status as any) === "reviewed_with_edits";
+
+          setClinicalNote({
+            chiefComplaint: effectiveSoap.subjective.chief_complaint,
+            symptoms: effectiveSoap.subjective.reported_symptoms,
+            duration: "Documented in encounter",
+            relevantHistory: effectiveSoap.subjective.history_of_present_illness,
+            observations: effectiveSoap.objective.vital_signs_summary || "Vital signs documented",
+            clinicianAssessment: effectiveSoap.assessment.primary_impression,
+            treatmentPlan: effectiveSoap.plan.proposed_medications.join(", ") || "Supportive care advised",
+            uncertaintiesAndNegations: effectiveSoap.subjective.pertinent_negatives,
+            evidenceConfidence: latest.extraction_metadata?.execution_status || "MOCK",
+            generatedAt: new Date(latest.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            status: isApproved
+              ? "Doctor Approved & Signed"
+              : isReviewedWithEdits
+                ? "Draft Advisory (Amended)"
+                : "Draft Advisory",
+            signedBy: latest.reviewing_doctor || undefined,
+            signedAt: latest.reviewed_at
+              ? new Date(latest.reviewed_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              : undefined,
+          });
+          if (isApproved) {
+            setWorkflowState("approved");
+          } else {
+            setWorkflowState("awaiting_review");
+          }
+        }
+      } catch (err: any) {
+        if (!isMounted) return;
+        setNoteLoadError(err.message || "Failed to fetch persisted clinical note.");
+      } finally {
+        if (isMounted) {
+          setIsLoadingPersistedNote(false);
+        }
+      }
+    }
+
+    rehydratePersistedNote();
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedPatientId]);
 
   // Recording Timer Effect
   useEffect(() => {
@@ -185,42 +285,193 @@ export function ConsultationWorkspacePage() {
   };
 
   // Generate Structured Clinical Note with AI
-  const handleGenerateNote = () => {
+  const handleGenerateNote = async () => {
     setIsGeneratingNote(true);
-    setTimeout(() => {
-      setIsGeneratingNote(false);
-      setWorkflowState("draft_generated");
-      toast.success("Clinical Note Generated", {
-        description: "Symptoms, duration, negations, and draft treatment plan extracted.",
+
+    // Build raw consultation text from current transcript turns
+    const consultationDialogue = transcriptTurns
+      .map((t) => `${t.speaker === "doctor" ? "Doctor" : "Patient"}: ${t.originalText}`)
+      .join("\n");
+
+    const textToSubmit =
+      consultationDialogue.length >= 15
+        ? consultationDialogue
+        : "Doctor: Ramesh Kumar, what brings you in today?\nPatient: Doctor, I have had a wet cough for 3 days and fever in evenings, but no chest pain.";
+
+    try {
+      const response = await apiClient.generateClinicalNote({
+        consultation_text: textToSubmit,
+        patient_id: selectedPatientId,
+        language_code: "en",
       });
+
+      if (response) {
+        setActiveBackendNote(response);
+        setClinicalNote({
+          chiefComplaint: response.soap.subjective.chief_complaint,
+          symptoms: response.soap.subjective.reported_symptoms,
+          duration: "3 days reported",
+          relevantHistory: response.soap.subjective.history_of_present_illness,
+          observations: response.soap.objective.vital_signs_summary || "Vital signs documented",
+          clinicianAssessment: response.soap.assessment.primary_impression,
+          treatmentPlan: response.soap.plan.proposed_medications.join(", ") || "Supportive care advised",
+          uncertaintiesAndNegations: response.soap.subjective.pertinent_negatives,
+          evidenceConfidence: response.extraction_metadata?.execution_status || "MOCK",
+          generatedAt: new Date(response.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          status: response.status === "approved" ? "Doctor Approved & Signed" : "Draft Advisory",
+        });
+        setWorkflowState("draft_generated");
+        toast.success("FastAPI SOAP Note Draft Generated", {
+          description: `Backend note #${response.note_id} generated via ${response.extraction_metadata?.execution_status || "SOAP engine"}.`,
+        });
+      } else {
+        // Fallback with visible notice
+        setWorkflowState("draft_generated");
+        toast.warning("Backend Offline — Local Clinical Template Engaged", {
+          description: "Could not reach FastAPI service; local clinical session draft generated.",
+        });
+      }
+    } catch (err) {
+      toast.error("Generation Error", {
+        description: "Failed to generate note from backend.",
+      });
+    } finally {
+      setIsGeneratingNote(false);
       setTimeout(() => {
         setWorkflowState("awaiting_review");
-      }, 600);
-    }, 1200);
+      }, 500);
+    }
   };
 
-  // Save Draft Note
-  const handleSaveDraft = () => {
+  // Save Draft Note with Backend Amendment Persistence
+  const handleSaveDraft = async () => {
     setIsEditingNote(false);
-    toast.success("Draft Note Saved", {
-      description: "Edits stored locally. Remains a draft until doctor signature.",
-    });
+
+    if (!activeBackendNote) {
+      toast.info("Draft Note Saved Locally", {
+        description: "Edits stored locally. Generate note via backend to persist in SQLite database.",
+      });
+      return;
+    }
+
+    setIsSavingDraft(true);
+    const doctorName = doctor?.name
+      ? `${doctor.name} (${doctor.role || "Consultant"})`
+      : "Dr. Anika Rao, MBBS, MD (Synthetic Demo Clinician)";
+
+    const baseSoap = activeBackendNote.edited_soap || activeBackendNote.soap;
+    const editedSoapPayload = {
+      subjective: {
+        chief_complaint: clinicalNote.chiefComplaint,
+        reported_symptoms: clinicalNote.symptoms,
+        history_of_present_illness: clinicalNote.relevantHistory,
+        pertinent_negatives: clinicalNote.uncertaintiesAndNegations,
+        evidence: baseSoap.subjective?.evidence || [],
+      },
+      objective: {
+        vital_signs_summary: clinicalNote.observations,
+        physical_examination: baseSoap.objective?.physical_examination || [],
+        investigations_reviewed: baseSoap.objective?.investigations_reviewed || [],
+        evidence: baseSoap.objective?.evidence || [],
+      },
+      assessment: {
+        primary_impression: clinicalNote.clinicianAssessment,
+        differential_diagnoses: baseSoap.assessment?.differential_diagnoses || [],
+        chronic_conditions_status: baseSoap.assessment?.chronic_conditions_status || [],
+        evidence: baseSoap.assessment?.evidence || [],
+      },
+      plan: {
+        diagnostic_workup: baseSoap.plan?.diagnostic_workup || [],
+        proposed_medications: clinicalNote.treatmentPlan
+          .split("\n")
+          .map((s) => s.replace(/^[•\-\*]\s*/, "").trim())
+          .filter(Boolean),
+        patient_instructions: baseSoap.plan?.patient_instructions || [],
+        red_flag_warnings: baseSoap.plan?.red_flag_warnings || [],
+        follow_up: baseSoap.plan?.follow_up || "[Follow-up schedule not documented]",
+        evidence: baseSoap.plan?.evidence || [],
+      },
+    };
+
+    try {
+      const reviewed = await apiClient.reviewClinicalNote(activeBackendNote.note_id, {
+        action: "amend",
+        reviewing_doctor: doctorName,
+        doctor_comments: "Draft amended by clinician during OPD consultation.",
+        edited_soap: editedSoapPayload,
+      });
+
+      if (reviewed && (reviewed.status as any) === "reviewed_with_edits") {
+        setActiveBackendNote(reviewed);
+        setClinicalNote((prev) => ({
+          ...prev,
+          status: "Draft Advisory (Amended)",
+        }));
+        toast.success("Draft Edits Persisted", {
+          description: `Backend note #${reviewed.note_id} updated with clinical amendments. Remains draft awaiting signature.`,
+        });
+      } else {
+        toast.error("Failed to Persist Draft Edits", {
+          description: "Server did not confirm amendment persistence. Local changes preserved.",
+        });
+      }
+    } catch (err: any) {
+      toast.error("Draft Persistence Error", {
+        description: err.message || "Could not reach backend to persist amended draft.",
+      });
+    } finally {
+      setIsSavingDraft(false);
+    }
   };
 
   // Doctor Approval Sign-off
-  const handleApproveNote = () => {
-    const doctorName = doctor?.name || "Dr. Anika Rao, MBBS, MD";
-    setClinicalNote((prev) => ({
-      ...prev,
-      status: "Doctor Approved & Signed",
-      signedBy: doctorName,
-      signedAt: "Just now",
-    }));
-    setWorkflowState("approved");
-    setIsEditingNote(false);
-    toast.success("Clinical Note Approved & Signed", {
-      description: `Signed by ${doctorName}. Committed to hospital EHR repository.`,
-    });
+  const handleApproveNote = async () => {
+    // Physician identity must originate from authenticated doctor session or designated synthetic clinician
+    const doctorName = doctor?.name
+      ? `${doctor.name} (${doctor.role || "Consultant"})`
+      : "Dr. Anika Rao, MBBS, MD (Synthetic Demo Clinician)";
+
+    if (!activeBackendNote) {
+      toast.error("No Backend Draft to Approve", {
+        description: "Please generate a clinical note draft via the backend before signing off.",
+      });
+      return;
+    }
+
+    try {
+      const reviewed = await apiClient.reviewClinicalNote(activeBackendNote.note_id, {
+        action: "approve",
+        reviewing_doctor: doctorName,
+        doctor_comments: "Clinically reviewed and signed off in outpatient OPD session.",
+      });
+
+      if (reviewed && (reviewed.status === "approved" || (reviewed as any).status === "reviewed_with_edits")) {
+        setActiveBackendNote(reviewed);
+        setClinicalNote((prev) => ({
+          ...prev,
+          status: "Doctor Approved & Signed",
+          signedBy: reviewed.reviewing_doctor || doctorName,
+          signedAt: new Date(reviewed.reviewed_at || Date.now()).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        }));
+        setWorkflowState("approved");
+        setIsEditingNote(false);
+        toast.success("Clinical Note Approved & Committed", {
+          description: `Note #${reviewed.note_id} marked '${reviewed.status}' by ${reviewed.reviewing_doctor || doctorName} in SQLite.`,
+        });
+      } else {
+        // Keep draft status if backend did not confirm approval
+        toast.error("Approval Rejected by Backend", {
+          description: "Status transition was rejected by server. Draft status preserved.",
+        });
+      }
+    } catch (err) {
+      toast.error("Backend Review Submission Failed", {
+        description: "Could not persist approval status to backend server. Draft status preserved.",
+      });
+    }
   };
 
   // Manual Transcript Submission
@@ -314,7 +565,7 @@ export function ConsultationWorkspacePage() {
             </span>
             <select
               value={selectedPatientId}
-              onChange={(e) => setSelectedPatientId(e.target.value)}
+              onChange={(e) => handlePatientSwitch(e.target.value)}
               aria-label="Switch active patient for consultation"
               className="h-8 rounded-lg border border-border bg-input px-2.5 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
@@ -380,6 +631,39 @@ export function ConsultationWorkspacePage() {
           </div>
         </div>
       </div>
+
+      {/* Invalid Explicit Patient Context Alert */}
+      {isSuppliedPatientInvalid && (
+        <div className="rounded-xl border border-danger/40 bg-danger/10 p-4 space-y-2 text-danger">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="size-5 shrink-0 text-danger" />
+            <span className="font-bold text-sm">
+              Patient Context Alert: Patient Record Not Found
+            </span>
+          </div>
+          <p className="text-xs text-foreground/90 leading-relaxed">
+            The requested patient identifier <code className="font-mono font-bold bg-danger/20 px-1.5 py-0.5 rounded text-danger">"{urlPatientId}"</code> does not match any registered clinical record in the EHR system.
+            To avoid clinical misattribution, the consultation workspace is maintaining fallback demo profile <span className="font-semibold">{patient.name} (#{patient.id})</span>.
+          </p>
+          <div className="flex items-center gap-2 pt-1">
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => navigate("/app/patients")}
+              leftIcon={<Search className="size-3.5" />}
+            >
+              Browse Patient Directory
+            </Button>
+            <Button
+              variant="danger"
+              size="xs"
+              onClick={() => handlePatientSwitch("AM-94021")}
+            >
+              Reset to Demo Patient (AM-94021)
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Tab Switcher */}
       <div className="flex rounded-lg border border-border bg-muted/40 p-1 text-xs font-semibold lg:hidden">
@@ -1121,6 +1405,7 @@ export function ConsultationWorkspacePage() {
                       variant="teal"
                       size="xs"
                       onClick={handleSaveDraft}
+                      loading={isSavingDraft}
                       leftIcon={<Save className="size-3" />}
                     >
                       Save Draft
@@ -1143,6 +1428,20 @@ export function ConsultationWorkspacePage() {
             </CardHeader>
 
             <CardContent className="space-y-4 pt-4 text-xs">
+              {/* Persistence Rehydration States */}
+              {isLoadingPersistedNote && (
+                <div className="rounded-lg border border-accent/30 bg-accent/10 p-2.5 text-xs text-accent flex items-center gap-2 animate-pulse">
+                  <RefreshCw className="size-3.5 animate-spin shrink-0" />
+                  <span>Loading persisted consultation note from backend...</span>
+                </div>
+              )}
+              {noteLoadError && (
+                <div className="rounded-lg border border-warning/30 bg-warning/10 p-2.5 text-xs text-warning flex items-center gap-2">
+                  <AlertCircle className="size-3.5 shrink-0" />
+                  <span>Persistence Sync Notice: {noteLoadError}</span>
+                </div>
+              )}
+
               {/* Document Paper Container */}
               <div className="rounded-xl border border-border bg-card p-4 space-y-4 shadow-2xs font-sans">
                 {/* Hospital & Note Header */}
@@ -1151,12 +1450,71 @@ export function ConsultationWorkspacePage() {
                     <span className="font-bold text-foreground uppercase tracking-wider block">
                       Apollo Hospitals Bengaluru • Outpatient Clinical Record
                     </span>
-                    <span>Date: {clinicalNote.generatedAt}</span>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span>Date: {clinicalNote.generatedAt}</span>
+                      {activeBackendNote?.note_id && (
+                        <span className="font-mono text-[10px] text-accent font-semibold">
+                          • Note #{activeBackendNote.note_id}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <span className="font-mono text-[10px] text-accent font-semibold">
-                    {clinicalNote.evidenceConfidence}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {activeBackendNote?.extraction_metadata?.execution_status === "MODEL_ASSISTED" && (
+                      <Badge variant="teal" size="sm">
+                        MODEL_ASSISTED
+                      </Badge>
+                    )}
+                    {activeBackendNote?.extraction_metadata?.execution_status === "DETERMINISTIC_ONLY" && (
+                      <Badge variant="warning" size="sm">
+                        DETERMINISTIC_ONLY
+                      </Badge>
+                    )}
+                    {activeBackendNote?.extraction_metadata?.execution_status === "MOCK" && (
+                      <Badge variant="outline" size="sm">
+                        MOCK
+                      </Badge>
+                    )}
+                    {!activeBackendNote?.extraction_metadata?.execution_status && (
+                      <span className="font-mono text-[10px] text-accent font-semibold">
+                        {clinicalNote.evidenceConfidence}
+                      </span>
+                    )}
+                  </div>
                 </div>
+
+                {/* Deterministic Fallback Warning Callout */}
+                {activeBackendNote?.extraction_metadata?.execution_status === "DETERMINISTIC_ONLY" && (
+                  <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 space-y-2 text-warning">
+                    <div className="flex items-center gap-2">
+                      <AlertTriangle className="size-4 shrink-0 text-warning" />
+                      <span className="font-bold text-xs">
+                        Deterministic Fallback Engaged — Mandatory Physician Review Required
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-foreground/90 leading-relaxed">
+                      Model inference did not succeed. Clinical concepts were extracted using deterministic fallback rules. All clinical claims require physician review prior to sign-off.
+                      {activeBackendNote.extraction_metadata.fallback_reason && (
+                        <span className="block mt-1 font-mono text-[10px] text-muted-foreground">
+                          Reason: {activeBackendNote.extraction_metadata.fallback_reason}
+                        </span>
+                      )}
+                    </p>
+                    {activeBackendNote.extraction_metadata.review_reasons &&
+                      activeBackendNote.extraction_metadata.review_reasons.length > 0 && (
+                        <div className="space-y-1 pt-1.5 border-t border-warning/20">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-warning">
+                            Physician Review Flags:
+                          </span>
+                          <ul className="list-disc pl-4 text-[10px] text-foreground/80 space-y-0.5">
+                            {activeBackendNote.extraction_metadata.review_reasons.map((reason, i) => (
+                              <li key={i}>{reason}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                  </div>
+                )}
 
                 {/* FIELD 1: Chief Complaint */}
                 <div className="space-y-1">
@@ -1297,6 +1655,75 @@ export function ConsultationWorkspacePage() {
                       <li key={i}>{unc}</li>
                     ))}
                   </ul>
+                </div>
+
+                {/* FIELD 9: Verbatim Source Evidence Provenance */}
+                <div className="space-y-2 rounded-lg border border-border bg-card p-3 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-accent text-[11px] uppercase tracking-wider flex items-center gap-1">
+                      <Sparkles className="size-3 text-accent" />
+                      9. Source Evidence Provenance (Verbatim Dialogue Grounding)
+                    </span>
+                    <Badge variant="outline" size="sm" className="text-[10px]">
+                      Grounded Provenance
+                    </Badge>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    Verbatim quotes from consultation dialogue ground each extracted claim. Claims without verified span evidence are omitted.
+                  </p>
+
+                  {(() => {
+                    const subjEvidence = activeBackendNote?.soap?.subjective?.evidence || [];
+                    const objEvidence = activeBackendNote?.soap?.objective?.evidence || [];
+                    const allEvidence = [...subjEvidence, ...objEvidence].filter(
+                      (item) => item.source_evidence && item.source_evidence.trim().length > 0
+                    );
+
+                    if (allEvidence.length === 0) {
+                      return (
+                        <div className="p-2.5 rounded-md border border-border/60 bg-muted/20 text-[11px] text-muted-foreground italic">
+                          No verbatim source evidence spans recorded yet. Generate or rehydrate note to inspect dialogue quotes.
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="space-y-2 pt-1">
+                        {allEvidence.map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="rounded-lg border border-border/80 bg-muted/30 p-2.5 space-y-1.5 text-[11px]"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-1.5">
+                              <span className="font-semibold text-foreground">
+                                {item.text}
+                              </span>
+                              <div className="flex items-center gap-1">
+                                {item.is_negated && (
+                                  <Badge variant="danger" size="sm" className="text-[9px]">
+                                    Explicit Negation
+                                  </Badge>
+                                )}
+                                {item.uncertainty_qualifier && (
+                                  <Badge variant="warning" size="sm" className="text-[9px]">
+                                    Uncertain: {item.uncertainty_qualifier}
+                                  </Badge>
+                                )}
+                                {!item.is_negated && !item.uncertainty_qualifier && (
+                                  <Badge variant="success" size="sm" className="text-[9px]">
+                                    Affirmed
+                                  </Badge>
+                                )}
+                              </div>
+                            </div>
+                            <div className="rounded bg-background/80 p-2 border border-border/50 font-mono text-[10px] text-foreground/90 italic">
+                              &ldquo;{item.source_evidence}&rdquo;
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Electronic Doctor Signature Stamp */}

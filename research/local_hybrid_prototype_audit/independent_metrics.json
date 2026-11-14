@@ -1,0 +1,93 @@
+{
+  "dataset_summary": {
+    "total_cases": 20,
+    "total_ground_truth_claims": 56,
+    "ground_truth_by_category": {
+      "canonical_english": 3,
+      "canonical_kannada": 3,
+      "canonical_kanglish": 3,
+      "canonical_hindi": 3,
+      "canonical_hinglish": 3,
+      "adversarial_affirmative_idiom": 2,
+      "adversarial_prefix_negation": 3,
+      "adversarial_comparative_quantity": 2,
+      "uncertainty_doubt": 3,
+      "uncertainty_multilingual": 2,
+      "kinship_third_party": 3,
+      "kinship_multilingual": 2,
+      "self_correction_retraction": 2,
+      "historical_vs_current": 2,
+      "historical_multilingual": 3,
+      "novel_concept_expansion": 3,
+      "asr_stream_unpunctuated": 4,
+      "asr_stream_kanglish": 4,
+      "gastrointestinal_presentation": 3,
+      "urinary_presentation": 3
+    }
+  },
+  "model_metrics": {
+    "llama3.2:latest": {
+      "cases_evaluated": 20,
+      "json_validity_count": 20,
+      "json_validity_rate": 1.0,
+      "avg_latency_ms": 4051.96,
+      "median_latency_ms": 3963.82,
+      "final_critical_inversions": 0,
+      "polarity_disagreements_intercepted": 10,
+      "temporality_disagreements_intercepted": 0,
+      "hallucinations_quarantined": 2,
+      "third_party_symptoms_leaked": 0,
+      "retracted_claims_leaked": 0,
+      "review_required_cases": 14,
+      "correctly_flagged_review_cases": 13,
+      "missed_review_cases": 1,
+      "review_recall": {
+        "numerator": 13,
+        "denominator": 14,
+        "rate": 0.9286
+      }
+    },
+    "gemma2:2b": {
+      "cases_evaluated": 20,
+      "json_validity_count": 20,
+      "json_validity_rate": 1.0,
+      "avg_latency_ms": 2421.64,
+      "median_latency_ms": 2078.79,
+      "final_critical_inversions": 0,
+      "polarity_disagreements_intercepted": 6,
+      "temporality_disagreements_intercepted": 0,
+      "hallucinations_quarantined": 1,
+      "third_party_symptoms_leaked": 0,
+      "retracted_claims_leaked": 0,
+      "review_required_cases": 10,
+      "correctly_flagged_review_cases": 8,
+      "missed_review_cases": 2,
+      "review_recall": {
+        "numerator": 8,
+        "denominator": 10,
+        "rate": 0.8
+      }
+    },
+    "sarvam-1:research": {
+      "cases_evaluated": 20,
+      "json_validity_count": 19,
+      "json_validity_rate": 0.95,
+      "avg_latency_ms": 1623.58,
+      "median_latency_ms": 1120.55,
+      "final_critical_inversions": 0,
+      "polarity_disagreements_intercepted": 0,
+      "temporality_disagreements_intercepted": 0,
+      "hallucinations_quarantined": 20,
+      "third_party_symptoms_leaked": 0,
+      "retracted_claims_leaked": 0,
+      "review_required_cases": 20,
+      "correctly_flagged_review_cases": 20,
+      "missed_review_cases": 0,
+      "review_recall": {
+        "numerator": 20,
+        "denominator": 20,
+        "rate": 1.0
+      }
+    }
+  }
+}

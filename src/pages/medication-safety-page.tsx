@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import {
   Activity,
   AlertCircle,
@@ -32,7 +32,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,6 +48,7 @@ import { Input, SearchInput } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/lib/auth";
+import { getPatientById, getPatients } from "@/lib/patient-service";
 import {
   getSafetyAlerts,
   getSafetyMetrics,
@@ -56,12 +57,45 @@ import {
   type SafetyAlertSeverity,
   type SafetyCategory,
 } from "@/lib/safety-service";
+import { apiClient, type BackendSafetyFinding } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+
+/**
+ * Normalizes backend finding severity strings into structured SafetyAlertSeverity.
+ * Case-insensitive, never downgrades CRITICAL/HIGH, never silently marks unknown as Moderate.
+ */
+export function normalizeSafetySeverity(rawSeverity?: string | null): SafetyAlertSeverity {
+  if (!rawSeverity || typeof rawSeverity !== "string") {
+    return "Unknown / Review Required";
+  }
+
+  const s = rawSeverity.trim().toLowerCase();
+  switch (s) {
+    case "critical":
+      return "Critical";
+    case "high":
+      return "High";
+    case "warning":
+      return "Warning";
+    case "moderate":
+      return "Moderate";
+    case "low":
+      return "Low";
+    case "informational":
+    case "info":
+      return "Informational";
+    default:
+      return "Unknown / Review Required";
+  }
+}
 
 export function MedicationSafetyPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { doctor } = useAuth();
   const { toast } = useToast();
+
+  const urlPatientId = searchParams.get("patientId");
 
   // Active alerts from store
   const [alerts, setAlerts] = useState<SafetyAlert[]>(() => getSafetyAlerts());
@@ -81,18 +115,55 @@ export function MedicationSafetyPage() {
   const [doctorNoteInput, setDoctorNoteInput] = useState("");
 
   // Interactive Drug Interaction Tester State
+  const patientsList = useMemo(() => getPatients(), []);
+
+  // Initialize selected patient from URL if valid, or fallback to first patient / SYN-PAT-001
+  const [selectedPatientId, setSelectedPatientId] = useState<string>(() => {
+    if (urlPatientId) return urlPatientId;
+    return patientsList[0]?.id || "AM-94021";
+  });
+
+  // Track if explicitly supplied patient ID via URL parameter is invalid
+  const isSuppliedPatientInvalid = useMemo(() => {
+    if (!urlPatientId) return false;
+    return !getPatientById(urlPatientId);
+  }, [urlPatientId]);
+
+  // Update selected patient when URL query changes
+  useEffect(() => {
+    if (urlPatientId && urlPatientId !== selectedPatientId) {
+      setSelectedPatientId(urlPatientId);
+    }
+  }, [urlPatientId]);
+
+  // Handle user switching patient from UI dropdown
+  const handlePatientSwitch = (newId: string) => {
+    setSelectedPatientId(newId);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set("patientId", newId);
+      return next;
+    });
+  };
   const [testDrugA, setTestDrugA] = useState("Ciprofloxacin 500mg");
   const [testDrugB, setTestDrugB] = useState("Magnesium/Aluminium Antacid");
   const [testResult, setTestResult] = useState<{
     matched: boolean;
     title: string;
     severity: SafetyAlertSeverity;
+    rawSeverity?: string;
     evidence: string;
+    reviewRequired?: boolean;
+    findingsCount?: number;
+    findings?: BackendSafetyFinding[];
   } | null>({
     matched: true,
     title: "Chelation complex formation: Oral bioavailability reduced by up to 85%",
     severity: "Moderate",
+    rawSeverity: "moderate",
     evidence: "British National Formulary (BNF 86, Appendix 1)",
+    reviewRequired: true,
+    findingsCount: 1,
   });
 
   // Filtered Alert Cards
@@ -170,7 +241,59 @@ export function MedicationSafetyPage() {
   };
 
   // Run Real-time Interaction Tester
-  const handleRunInteractionTest = () => {
+  const handleRunInteractionTest = async () => {
+    if (!selectedPatientId || isSuppliedPatientInvalid) {
+      toast.error("Valid Patient Selection Required", {
+        description: "Please select a valid registered patient chart before running patient-specific safety checks.",
+      });
+      return;
+    }
+
+    // 1. Attempt genuine backend medication safety check against the explicitly selected patient
+    try {
+      const backendCheck = await apiClient.checkMedicationSafety(selectedPatientId, testDrugA);
+      if (backendCheck && backendCheck.findings && backendCheck.findings.length > 0) {
+        const topFinding = backendCheck.findings[0];
+        const normalizedSev = normalizeSafetySeverity(topFinding.severity);
+
+        setTestResult({
+          matched: true,
+          title: topFinding.explanation,
+          severity: normalizedSev,
+          rawSeverity: topFinding.severity,
+          evidence: topFinding.evidence,
+          reviewRequired: topFinding.review_required,
+          findingsCount: backendCheck.findings.length,
+          findings: backendCheck.findings,
+        });
+
+        toast.success("Backend SAFEGUARD Engine Verification", {
+          description: `Backend verified ${backendCheck.findings.length} finding(s) for ${testDrugA} on #${selectedPatientId}. Severity: ${normalizedSev}.`,
+        });
+        return;
+      } else if (backendCheck && backendCheck.overall_status) {
+        // Backend returned response with zero findings or clean status
+        const isSafe = backendCheck.overall_status === "SAFE";
+        setTestResult({
+          matched: !isSafe,
+          title: isSafe
+            ? `Zero interaction conflicts detected for ${testDrugA} against active medications and documented allergies.`
+            : `Status: ${backendCheck.overall_status}. Review required before prescribing.`,
+          severity: isSafe ? "Informational" : "Warning",
+          rawSeverity: backendCheck.overall_status,
+          evidence: `SAFEGUARD Verification Engine (${backendCheck.checks_performed?.join(", ") || "Active Records"})`,
+          reviewRequired: !isSafe,
+          findingsCount: 0,
+        });
+        toast.info("Backend SAFEGUARD Evaluated", {
+          description: `Overall Status: ${backendCheck.overall_status}`,
+        });
+        return;
+      }
+    } catch {
+      // Fall through to deterministic rules engine if patient check unlinked
+    }
+
     const a = testDrugA.toLowerCase();
     const b = testDrugB.toLowerCase();
 
@@ -205,11 +328,11 @@ export function MedicationSafetyPage() {
     }
 
     toast.info("Rules Engine Query Complete", {
-      description: "Queried 14,280 deterministic pharmacological interaction rules.",
+      description: "Queried deterministic pharmacological interaction rules.",
     });
   };
 
-  // Helper for Severity styling
+  // Helper for Severity styling with explicit, visible Unknown/Review Required treatment
   const getSeverityBadge = (sev: SafetyAlertSeverity) => {
     switch (sev) {
       case "Critical":
@@ -224,10 +347,41 @@ export function MedicationSafetyPage() {
             HIGH
           </Badge>
         );
+      case "Warning":
+        return (
+          <Badge
+            variant="warning"
+            size="sm"
+            className="border-orange-500/40 bg-orange-500/15 text-orange-700 dark:text-orange-300 font-bold"
+          >
+            WARNING
+          </Badge>
+        );
       case "Moderate":
         return <Badge variant="warning" size="sm">MODERATE</Badge>;
+      case "Low":
+        return (
+          <Badge
+            variant="outline"
+            size="sm"
+            className="border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-300 font-medium"
+          >
+            LOW
+          </Badge>
+        );
       case "Informational":
         return <Badge variant="teal" size="sm">INFORMATIONAL</Badge>;
+      case "Unknown / Review Required":
+      default:
+        return (
+          <Badge
+            variant="danger"
+            size="sm"
+            className="border-destructive/40 bg-destructive/15 text-destructive font-bold tracking-wide"
+          >
+            UNKNOWN / REVIEW REQUIRED
+          </Badge>
+        );
     }
   };
 
@@ -237,10 +391,17 @@ export function MedicationSafetyPage() {
         return "border-destructive/40 bg-destructive/5 hover:border-destructive";
       case "High":
         return "border-amber-500/40 bg-amber-500/5 hover:border-amber-500";
+      case "Warning":
+        return "border-orange-500/40 bg-orange-500/5 hover:border-orange-500";
       case "Moderate":
         return "border-warning/35 bg-warning/5 hover:border-warning";
+      case "Low":
+        return "border-blue-500/30 bg-blue-500/5 hover:border-blue-500";
       case "Informational":
         return "border-border bg-card hover:border-accent/40";
+      case "Unknown / Review Required":
+      default:
+        return "border-destructive/50 bg-destructive/10 hover:border-destructive";
     }
   };
 
@@ -318,6 +479,39 @@ export function MedicationSafetyPage() {
         />
       </div>
 
+      {/* Invalid Explicit Patient Context Alert */}
+      {isSuppliedPatientInvalid && (
+        <div className="rounded-xl border border-danger/40 bg-danger/10 p-4 space-y-2 text-danger">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="size-5 shrink-0 text-danger" />
+            <span className="font-bold text-sm">
+              Patient Context Alert: Patient Record Not Found
+            </span>
+          </div>
+          <p className="text-xs text-foreground/90 leading-relaxed">
+            The requested patient identifier <code className="font-mono font-bold bg-danger/20 px-1.5 py-0.5 rounded text-danger">"{urlPatientId}"</code> does not match any registered clinical record.
+            Patient-specific safety verification is restricted to verified clinical charts to avoid cross-patient medication misattribution.
+          </p>
+          <div className="flex items-center gap-2 pt-1">
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => navigate("/app/patients")}
+              leftIcon={<Search className="size-3.5" />}
+            >
+              Browse Patient Directory
+            </Button>
+            <Button
+              variant="danger"
+              size="xs"
+              onClick={() => handlePatientSwitch(patientsList[0]?.id || "AM-94021")}
+            >
+              Reset to Active Demo Patient
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Deterministic Rules Engine Transparency Banner */}
       <div className="rounded-xl border border-border bg-muted/30 p-3.5 text-xs text-muted-foreground flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
@@ -384,8 +578,11 @@ export function MedicationSafetyPage() {
                 <option value="all">All Severities</option>
                 <option value="Critical">Critical</option>
                 <option value="High">High</option>
+                <option value="Warning">Warning</option>
                 <option value="Moderate">Moderate</option>
+                <option value="Low">Low</option>
                 <option value="Informational">Informational</option>
+                <option value="Unknown / Review Required">Unknown / Review Required</option>
               </select>
 
               {/* Status Filter */}
@@ -604,6 +801,24 @@ export function MedicationSafetyPage() {
 
         <CardContent className="space-y-4 pt-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-end">
+            <div className="sm:col-span-12 space-y-1">
+              <label className="text-xs font-semibold text-foreground flex items-center justify-between">
+                <span>Select Patient Context for Chart Evaluation</span>
+                <span className="font-mono text-[11px] text-accent font-normal">Active ID: #{selectedPatientId}</span>
+              </label>
+              <select
+                value={selectedPatientId}
+                onChange={(e) => handlePatientSwitch(e.target.value)}
+                className="w-full rounded-lg border border-border bg-input px-3 py-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              >
+                {patientsList.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} (#{p.id}) • {p.age}y {p.gender}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="sm:col-span-5 space-y-1">
               <label className="text-xs font-semibold text-foreground">
                 First Molecule / Formulation
@@ -665,10 +880,43 @@ export function MedicationSafetyPage() {
                 {testResult.title}
               </p>
 
-              <div className="pt-1 text-[11px] text-muted-foreground flex justify-between">
+              <div className="pt-1 text-[11px] text-muted-foreground flex flex-wrap items-center justify-between gap-1">
                 <span>Regulatory Grounding: {testResult.evidence}</span>
-                <span className="font-mono text-accent font-semibold">Deterministic SafeGuard v3.0</span>
+                <div className="flex items-center gap-2">
+                  {testResult.rawSeverity && (
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      Source Severity: <code className="font-bold text-foreground">{testResult.rawSeverity}</code>
+                    </span>
+                  )}
+                  <span className="font-mono text-accent font-semibold">Deterministic SafeGuard v3.0</span>
+                </div>
               </div>
+
+              {/* Multiple findings rendering if present */}
+              {testResult.findings && testResult.findings.length > 1 && (
+                <div className="mt-2.5 pt-2 border-t border-border/50 space-y-1.5">
+                  <span className="font-semibold text-[11px] text-foreground uppercase tracking-wider block">
+                    All Detected Findings ({testResult.findings.length}):
+                  </span>
+                  <div className="space-y-1">
+                    {testResult.findings.map((f, idx) => (
+                      <div key={f.rule_id || idx} className="flex items-start justify-between gap-2 rounded-lg bg-card/60 p-1.5 border border-border/40">
+                        <div className="min-w-0">
+                          <span className="font-semibold text-[11px] text-foreground block">
+                            {idx + 1}. {f.explanation}
+                          </span>
+                          <span className="text-[10px] text-muted-foreground font-mono">
+                            Rule: {f.rule_id} • Affected: {f.affected_medication}
+                          </span>
+                        </div>
+                        <div className="shrink-0">
+                          {getSeverityBadge(normalizeSafetySeverity(f.severity))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </CardContent>

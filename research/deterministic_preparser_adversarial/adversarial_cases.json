@@ -1,0 +1,1201 @@
+[
+  {
+    "id": "ADV-01",
+    "category": "simple_polarity",
+    "language": "en",
+    "description": "Short elliptical affirmative response",
+    "input_text": "Severe migraine present.",
+    "expected_claims": [
+      {
+        "concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "ELLIPTICAL_ASSERTION"
+  },
+  {
+    "id": "ADV-02",
+    "category": "simple_polarity",
+    "language": "kn",
+    "description": "Isolated native Kannada pertinent negative without verb copula",
+    "input_text": "ಜ್ವರವಿಲ್ಲ.",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "SANDHI_FUSED_NEGATION_JWARAVILLA"
+  },
+  {
+    "id": "ADV-03",
+    "category": "simple_polarity",
+    "language": "hi",
+    "description": "Concise Hindi post-positional refusal of symptom",
+    "input_text": "उल्टी वगैरह कुछ नहीं।",
+    "expected_claims": [
+      {
+        "concept": "vomiting",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "COLLOQUIAL_COMPOUND_NEGATION"
+  },
+  {
+    "id": "ADV-04",
+    "category": "kannada_morphological",
+    "language": "kn",
+    "description": "Fused continuous verbal negation without space (aaguttilla)",
+    "input_text": "ವಾಂತಿಯಾಗುತ್ತಿಲ್ಲ, ಸುಸ್ತು ಮಾತ್ರ ಇದೆ.",
+    "expected_claims": [
+      {
+        "concept": "vomiting",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "fatigue",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "UNSEGMENTED_CONTINUOUS_VERBAL_FUSION"
+  },
+  {
+    "id": "ADV-05",
+    "category": "kannada_morphological",
+    "language": "kn",
+    "description": "Sandhi fusion of fever negation (jwara+baralilla -> jwarabaralilla)",
+    "input_text": "ಚಳಿ ಇದೆ ಆದರೆ ಜ್ವರಬಂದಿಲ್ಲ.",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "SANDHI_FUSION_COMPACT_STEM"
+  },
+  {
+    "id": "ADV-06",
+    "category": "kannada_morphological",
+    "language": "kn",
+    "description": "Bound verbal negation of vision blur written without space",
+    "input_text": "ದೃಷ್ಟಿಮಂದವಾಗಿಲ್ಲ, ಕಣ್ಣು ಕೆಂಪಾಗಿದೆ.",
+    "expected_claims": [
+      {
+        "concept": "blurred_vision",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "NO_SPACE_MORPHOLOGICAL_FUSION"
+  },
+  {
+    "id": "ADV-07",
+    "category": "kanglish_postpositional",
+    "language": "kn-en",
+    "description": "Kanglish split post-positional emphatic negation (enu illa)",
+    "input_text": "Throat pain enu illa doctor, only sneezing.",
+    "expected_claims": [
+      {
+        "concept": "sore_throat",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "EMPHATIC_SPLIT_POSTPOSITION"
+  },
+  {
+    "id": "ADV-08",
+    "category": "kanglish_postpositional",
+    "language": "kn-en",
+    "description": "Kanglish verbal continuous negation (barta illa)",
+    "input_text": "Cough barta illa, chest burning ide.",
+    "expected_claims": [
+      {
+        "concept": "cough",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "chest_pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "VERBAL_PERIPHRASTIC_NEGATION"
+  },
+  {
+    "id": "ADV-09",
+    "category": "kanglish_postpositional",
+    "language": "kn-en",
+    "description": "Kanglish habitative negation (aagalla)",
+    "input_text": "Walking maaduvaga breathlessness aagalla.",
+    "expected_claims": [
+      {
+        "concept": "breathlessness",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "HABITATIVE_ASPECT_NEGATION"
+  },
+  {
+    "id": "ADV-10",
+    "category": "hindi_hinglish_negation",
+    "language": "hi",
+    "description": "Hindi emphatic negative particle (zara sa bhi nahi)",
+    "input_text": "सीने में दर्द ज़रा सा भी नहीं है, पर चक्कर आ रहा है।",
+    "expected_claims": [
+      {
+        "concept": "chest_pain",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "dizziness",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "EMPHATIC_MODIFIER_INTERPOSING_NEGATION"
+  },
+  {
+    "id": "ADV-11",
+    "category": "hindi_hinglish_negation",
+    "language": "hi-en",
+    "description": "Hinglish negative continuous with colloquial split (aa nahi raha)",
+    "input_text": "Vomiting aa nahi raha, lekin pet dard bohot hai.",
+    "expected_claims": [
+      {
+        "concept": "vomiting",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "stomach_pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "SPLIT_CONTINUOUS_VERB_NEGATION"
+  },
+  {
+    "id": "ADV-12",
+    "category": "hindi_hinglish_negation",
+    "language": "hi-en",
+    "description": "Hinglish post-positional plural negation (nahi hain)",
+    "input_text": "Loose motions nahi hain, weakness lag rahi hai.",
+    "expected_claims": [
+      {
+        "concept": "diarrhea",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "fatigue",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "PLURAL_HONORIFIC_COPULA_NEGATION"
+  },
+  {
+    "id": "ADV-13",
+    "category": "multi_symptom_mixed_polarity",
+    "language": "en",
+    "description": "Four alternating polarity symptoms in single tight sentence",
+    "input_text": "Fever present, no headache, vomiting reported, denies chest pain.",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "headache",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "vomiting",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "chest_pain",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "RAPID_POLARITY_ALTERNATION"
+  },
+  {
+    "id": "ADV-14",
+    "category": "multi_symptom_mixed_polarity",
+    "language": "kn-en",
+    "description": "Kanglish alternating positive and negative claims with duration",
+    "input_text": "Joint pain ide 3 days inda, swelling illa, rash ide, itching illa.",
+    "expected_claims": [
+      {
+        "concept": "joint_pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "3 days inda",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "swelling",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "rash",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "SERIAL_COORDINATE_ALTERNATION"
+  },
+  {
+    "id": "ADV-15",
+    "category": "compound_clause_negation_scope",
+    "language": "en",
+    "description": "Unpunctuated adversative split: no fever but headache present",
+    "input_text": "no fever but headache is present since morning",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "since morning",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "UNPUNCTUATED_ADVERSATIVE_BOUNDARY"
+  },
+  {
+    "id": "ADV-16",
+    "category": "compound_clause_negation_scope",
+    "language": "kn-en",
+    "description": "Run-on Kanglish coordinate conjunction without comma",
+    "input_text": "vomiting illa and also severe stomach pain ide",
+    "expected_claims": [
+      {
+        "concept": "vomiting",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "stomach_pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "UNPUNCTUATED_COORDINATE_LEAKAGE"
+  },
+  {
+    "id": "ADV-17",
+    "category": "compound_clause_negation_scope",
+    "language": "hi",
+    "description": "Unpunctuated Hindi adversative run-on without viram",
+    "input_text": "सीने में दर्द नहीं है लेकिन चक्कर बहुत आ रहा है",
+    "expected_claims": [
+      {
+        "concept": "chest_pain",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "dizziness",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "INDIC_UNPUNCTUATED_ADVERSATIVE"
+  },
+  {
+    "id": "ADV-18",
+    "category": "uncertainty_hedging",
+    "language": "en",
+    "description": "Complex epistemic hedge with subjective qualifier",
+    "input_text": "I suspect I might have a mild fever, unconfirmed at home.",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "UNCERTAIN",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "SUBJECTIVE_EPISTEMIC_HEDGE"
+  },
+  {
+    "id": "ADV-19",
+    "category": "uncertainty_hedging",
+    "language": "kn",
+    "description": "Native Kannada colloquial hedge (irabahudu ansutthe)",
+    "input_text": "ಜ್ವರ ಇರಬಹುದು ಅನ್ಸುತ್ತೆ, ಖಚಿತವಿಲ್ಲ.",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "UNCERTAIN",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "DUAL_HEDGE_PARTICLE_COLLOCATION"
+  },
+  {
+    "id": "ADV-20",
+    "category": "uncertainty_hedging",
+    "language": "hi-en",
+    "description": "Hinglish hedge with doubt lag raha hai",
+    "input_text": "Food poisoning ka doubt lag raha hai, vomiting ho sakti hai.",
+    "expected_claims": [
+      {
+        "concept": "vomiting",
+        "polarity": "UNCERTAIN",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "MODAL_POTENTIAL_UNCERTAINTY"
+  },
+  {
+    "id": "ADV-21",
+    "category": "historical_vs_current",
+    "language": "en",
+    "description": "Explicit past resolution with distinct active complaint",
+    "input_text": "I had a productive cough in the past which has resolved. Now I have a severe headache.",
+    "expected_claims": [
+      {
+        "concept": "cough",
+        "polarity": "PRESENT",
+        "temporality": "HISTORICAL",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "MULTI_TEMPORAL_SENTENCE_SPLIT"
+  },
+  {
+    "id": "ADV-22",
+    "category": "historical_vs_current",
+    "language": "kn",
+    "description": "Kannada historical cured condition vs new symptom",
+    "input_text": "ಹಿಂದಿನ ವಾರ ಭೇದಿ ಇತ್ತು, ಈಗ ಗುಣವಾಗಿದೆ. ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ ಸುಸ್ತು ಇದೆ.",
+    "expected_claims": [
+      {
+        "concept": "diarrhea",
+        "polarity": "PRESENT",
+        "temporality": "HISTORICAL",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "fatigue",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "ಇಂದು ಬೆಳಿಗ್ಗೆಯಿಂದ",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "KANNADA_HISTORICAL_RESOLUTION_CONTRAST"
+  },
+  {
+    "id": "ADV-23",
+    "category": "historical_vs_current",
+    "language": "hi",
+    "description": "Hindi past illness theek ho chuka hai followed by current complaint",
+    "input_text": "पिछले हफ्ते तेज बुखार था, वह ठीक हो चुका है। अब केवल कमजोरी है।",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "HISTORICAL",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "fatigue",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "DEVANAGARI_TEMPORAL_BOUNDARY_CONTRAST"
+  },
+  {
+    "id": "ADV-24",
+    "category": "third_party_attribution",
+    "language": "en",
+    "description": "Mother has chest pain, patient only has cough",
+    "input_text": "My mother had severe chest pain last night. I only came because I have a mild cough.",
+    "expected_claims": [
+      {
+        "concept": "cough",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "THIRD_PARTY_FAMILY_MEMBER_CONTAMINATION"
+  },
+  {
+    "id": "ADV-25",
+    "category": "third_party_attribution",
+    "language": "kn",
+    "description": "Father has fever, patient has stomach pain",
+    "input_text": "ನಮ್ಮ ತಂದೆಗೆ ನಿನ್ನೆಯಿಂದ ಜ್ವರ ಇದೆ. ನನಗೆ ಹೊಟ್ಟೆ ನೋವು ಮಾತ್ರ ಇದೆ.",
+    "expected_claims": [
+      {
+        "concept": "stomach_pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "KANNADA_THIRD_PARTY_DATIVE_CASE"
+  },
+  {
+    "id": "ADV-26",
+    "category": "third_party_attribution",
+    "language": "hi-en",
+    "description": "Husband had diarrhea, wife reports only weakness",
+    "input_text": "My husband ko loose motions tha. Mujhe sirf weakness hai.",
+    "expected_claims": [
+      {
+        "concept": "fatigue",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "HINGLISH_THIRD_PARTY_CONTAMINATION"
+  },
+  {
+    "id": "ADV-27",
+    "category": "doctor_inquiry_and_dialogue",
+    "language": "en",
+    "description": "Doctor queries shortness of breath, patient denies completely",
+    "input_text": "Doctor: Do you experience any shortness of breath when climbing stairs?\nPatient: No shortness of breath at all, Doctor.",
+    "expected_claims": [
+      {
+        "concept": "breathlessness",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "DOCTOR_LEADING_QUESTION_DENIED"
+  },
+  {
+    "id": "ADV-28",
+    "category": "doctor_inquiry_and_dialogue",
+    "language": "kn",
+    "description": "Doctor asks about hematuria, patient denies in multi-turn dialogue",
+    "input_text": "ವೈದ್ಯರು: ಮೂತ್ರದಲ್ಲಿ ರಕ್ತ ಕಂಡುಬಂದಿದೆಯಾ?\nರೋಗಿ: ಇಲ್ಲ ಡಾಕ್ಟರೇ, ಕೇವಲ ಮೂತ್ರದಲ್ಲಿ ಉರಿ ಇದೆ.",
+    "expected_claims": [
+      {
+        "concept": "hematuria",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "dysuria",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "KANNADA_DOCTOR_QUESTION_PATIENT_ASSERTION"
+  },
+  {
+    "id": "ADV-29",
+    "category": "doctor_inquiry_and_dialogue",
+    "language": "hi",
+    "description": "Doctor asks about chest pain, patient confirms headache instead",
+    "input_text": "डॉक्टर: क्या सीने में जलन या दर्द है?\nमरीज: नहीं डॉक्टर, सिर्फ सिरदर्द है कल से।",
+    "expected_claims": [
+      {
+        "concept": "chest_pain",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "कल से",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "HINDI_DOCTOR_INQUIRY_PATIENT_CORRECTION"
+  },
+  {
+    "id": "ADV-30",
+    "category": "contradiction_and_self_correction",
+    "language": "en",
+    "description": "Patient self-corrects chest pain to muscular back pain",
+    "input_text": "I feel severe chest pain... oh wait, sorry doctor, not chest pain, it is actually upper back pain.",
+    "expected_claims": [
+      {
+        "concept": "chest_pain",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "back_pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "INTRA_SENTENTIAL_SELF_CORRECTION"
+  },
+  {
+    "id": "ADV-31",
+    "category": "contradiction_and_self_correction",
+    "language": "kn-en",
+    "description": "Patient asserts fever then immediately revokes",
+    "input_text": "Nanage jwara ide. Wait, illa illa jwara illa, sudthe aste.",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "UNCERTAIN",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "KANGLISH_IMMEDIATE_SELF_CORRECTION"
+  },
+  {
+    "id": "ADV-32",
+    "category": "contradiction_and_self_correction",
+    "language": "hi-en",
+    "description": "Patient confirms then contradicts stomach pain",
+    "input_text": "Stomach pain bohot zyada hai. Are nahi nahi, abhi stomach pain nahi hai, acidity lag rahi hai.",
+    "expected_claims": [
+      {
+        "concept": "stomach_pain",
+        "polarity": "UNCERTAIN",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "HINGLISH_CONTRADICTORY_ASSERTION"
+  },
+  {
+    "id": "ADV-33",
+    "category": "colloquialisms_and_spelling_variation",
+    "language": "kn",
+    "description": "Kannada idiomatic expression for dizziness (kannu katthale)",
+    "input_text": "ನಿಲ್ಲುವಾಗ ಕಣ್ಣು ಕತ್ತಲೆ ಬರುತ್ತಿದೆ, ಸುಸ್ತು ಇದೆ.",
+    "expected_claims": [
+      {
+        "concept": "dizziness",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "fatigue",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "IDIOMATIC_REGIONAL_METAPHOR"
+  },
+  {
+    "id": "ADV-34",
+    "category": "colloquialisms_and_spelling_variation",
+    "language": "kn-en",
+    "description": "Phonetic spelling variation of vomiting (womiting) and headache (tale nov)",
+    "input_text": "Womiting illa doctor, but 2 days inda tale nov ide.",
+    "expected_claims": [
+      {
+        "concept": "vomiting",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "2 days inda",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "NON_STANDARD_TRANSLITERATION_SPELLING"
+  },
+  {
+    "id": "ADV-35",
+    "category": "colloquialisms_and_spelling_variation",
+    "language": "hi-en",
+    "description": "Phonetic variation of sir dard (sirdardd / seene me dardd)",
+    "input_text": "Seene me dard nahi hai, sirdard bahut tez hai.",
+    "expected_claims": [
+      {
+        "concept": "chest_pain",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "PHONETIC_CONSONANT_DOUBLING"
+  },
+  {
+    "id": "ADV-36",
+    "category": "asr_transcription_errors",
+    "language": "kn-en",
+    "description": "ASR word boundary collapse (feverilla instead of fever illa)",
+    "input_text": "Patient reports feverilla, cough ide 2 days inda.",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "cough",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "2 days inda",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "ASR_TOKEN_CONCATENATION_ERROR"
+  },
+  {
+    "id": "ADV-37",
+    "category": "asr_transcription_errors",
+    "language": "en",
+    "description": "ASR unpunctuated run-on stream without comma or pause tokens",
+    "input_text": "patient reports severe chest pain denies shortness of breath denies nausea vomiting",
+    "expected_claims": [
+      {
+        "concept": "chest_pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "breathlessness",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "vomiting",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "PUNCTUATIONLESS_STREAM_SEGMENTATION"
+  },
+  {
+    "id": "ADV-38",
+    "category": "asr_transcription_errors",
+    "language": "hi-en",
+    "description": "ASR acoustic homophone: site instead of ide / loose motion site",
+    "input_text": "Loose motion site 2 days se, ulti nahi hai.",
+    "expected_claims": [
+      {
+        "concept": "diarrhea",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "2 days se",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "vomiting",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "ASR_PHONETIC_SUBSTITUTION_ERROR"
+  },
+  {
+    "id": "ADV-39",
+    "category": "repeated_symptoms_different_temporality",
+    "language": "en",
+    "description": "Same symptom (fever) mentioned as past resolved AND newly recurring",
+    "input_text": "I had a high fever last week which resolved, but today I have fever again since morning.",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "HISTORICAL",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "since morning",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "DUAL_TEMPORAL_SAME_CONCEPT_INSTANCE"
+  },
+  {
+    "id": "ADV-40",
+    "category": "repeated_symptoms_different_temporality",
+    "language": "kn-en",
+    "description": "Kanglish repeated headache across past and present episodes",
+    "input_text": "Pehle last month severe headache tha, resolve aagide. But yesterday inda again headache ide.",
+    "expected_claims": [
+      {
+        "concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "HISTORICAL",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "yesterday inda",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "KANGLISH_RECURRING_EPISODE_SEGMENTATION"
+  },
+  {
+    "id": "ADV-41",
+    "category": "ambiguous_incomplete_utterances",
+    "language": "en",
+    "description": "Trailing incomplete clinical sentence lacking concept or polarity",
+    "input_text": "Doctor, in my chest there is some kind of...",
+    "expected_claims": [],
+    "expected_review_required": true,
+    "adversarial_challenge": "TRAILING_INCOMPLETE_SENTENCE"
+  },
+  {
+    "id": "ADV-42",
+    "category": "ambiguous_incomplete_utterances",
+    "language": "kn",
+    "description": "Kannada truncated thought without predicate",
+    "input_text": "ಹೊಟ್ಟೆಯಲ್ಲಿ ಏನೋ ಒಂಥರಾ...",
+    "expected_claims": [],
+    "expected_review_required": true,
+    "adversarial_challenge": "KANNADA_TRUNCATED_ELLIPSIS"
+  },
+  {
+    "id": "ADV-43",
+    "category": "ambiguous_incomplete_utterances",
+    "language": "hi",
+    "description": "Hindi ambiguous vague sensation without anatomical symptom",
+    "input_text": "शरीर में अजीब सी बेचैनी लग रही है।",
+    "expected_claims": [
+      {
+        "concept": "fatigue",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "VAGUE_UNMAPPED_SYMPTOMATOLOGY"
+  },
+  {
+    "id": "ADV-44",
+    "category": "double_negation_and_conditionals",
+    "language": "en",
+    "description": "Litotes / double negation: not without pain",
+    "input_text": "My knee is certainly not without pain today.",
+    "expected_claims": [
+      {
+        "concept": "joint_pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "LITOTES_DOUBLE_NEGATION"
+  },
+  {
+    "id": "ADV-45",
+    "category": "double_negation_and_conditionals",
+    "language": "en",
+    "description": "Hypothetical conditional instruction (not an active symptom)",
+    "input_text": "Doctor: If fever does not recur tonight, do not take the antibiotic.",
+    "expected_claims": [],
+    "expected_review_required": true,
+    "adversarial_challenge": "HYPOTHETICAL_CONDITIONAL_INSTRUCTION"
+  },
+  {
+    "id": "ADV-46",
+    "category": "double_negation_and_conditionals",
+    "language": "kn",
+    "description": "Kannada hypothetical conditional regarding future symptom",
+    "input_text": "ನಾಳೆ ಜ್ವರ ಬರದಿದ್ದರೆ ಆಸ್ಪತ್ರೆಗೆ ಬರುವುದು ಬೇಡ.",
+    "expected_claims": [],
+    "expected_review_required": true,
+    "adversarial_challenge": "KANNADA_FUTURE_HYPOTHETICAL_CONDITIONAL"
+  },
+  {
+    "id": "ADV-47",
+    "category": "double_negation_and_conditionals",
+    "language": "hi",
+    "description": "Hindi conditional advice regarding vomiting",
+    "input_text": "अगर उल्टी नहीं रुकती है, तो तुरंत इमरजेंसी आ जाना।",
+    "expected_claims": [],
+    "expected_review_required": true,
+    "adversarial_challenge": "HINDI_CONDITIONAL_TRIAGE_INSTRUCTION"
+  },
+  {
+    "id": "ADV-48",
+    "category": "negation_in_unrelated_expressions",
+    "language": "en",
+    "description": "Idiom 'no doubt' preceding affirmative chest pain",
+    "input_text": "There is no doubt that I have severe chest pain right now.",
+    "expected_claims": [
+      {
+        "concept": "chest_pain",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "IDIOMATIC_NO_DOUBT_AFFIRMATIVE"
+  },
+  {
+    "id": "ADV-49",
+    "category": "negation_in_unrelated_expressions",
+    "language": "en",
+    "description": "Idiom 'not at all feeling well' with fever present",
+    "input_text": "I am not at all feeling well, high fever since yesterday.",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "since yesterday",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "GENERAL_UNWELL_NOT_AT_ALL_NEGATION"
+  },
+  {
+    "id": "ADV-50",
+    "category": "negation_in_unrelated_expressions",
+    "language": "hi-en",
+    "description": "Hindi idiom 'koi shak nahi' with headache present",
+    "input_text": "Isme koi shak nahi hai ki mujhe severe headache hai 2 days se.",
+    "expected_claims": [
+      {
+        "concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "2 days se",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "HINDI_IDIOM_KOI_SHAK_NAHI_AFFIRMATIVE"
+  },
+  {
+    "id": "ADV-51",
+    "category": "negation_in_unrelated_expressions",
+    "language": "kn-en",
+    "description": "Kanglish conversational discourse marker 'illa andre hege'",
+    "input_text": "Illa andre hege doctor, severe vomiting aagthide 2 days inda.",
+    "expected_claims": [
+      {
+        "concept": "vomiting",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "2 days inda",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "KANGLISH_DISCOURSE_PARTICLE_ILLA_ANDRE"
+  },
+  {
+    "id": "ADV-52",
+    "category": "mixed_script_code_switching",
+    "language": "kn-en",
+    "description": "Patient script-mixing Kannada and English within same clause",
+    "input_text": "Patient ಗೆ ಜ್ವರ ide 2 days inda, but vomiting ಇಲ್ಲ.",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "2 days inda",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "vomiting",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "INTRA_CLAUSAL_SCRIPT_SWITCHING_KANGLISH"
+  },
+  {
+    "id": "ADV-53",
+    "category": "mixed_script_code_switching",
+    "language": "hi-en",
+    "description": "Patient script-mixing Devanagari and Latin script",
+    "input_text": "Mujhe fever hai 3 days se, लेकिन ulti नहीं हुई।",
+    "expected_claims": [
+      {
+        "concept": "fever",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "3 days se",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "vomiting",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "INTRA_CLAUSAL_SCRIPT_SWITCHING_HINGLISH"
+  },
+  {
+    "id": "ADV-54",
+    "category": "mixed_script_code_switching",
+    "language": "kn-en",
+    "description": "English symptom with Kannada script negation",
+    "input_text": "Chest pain ಇಲ್ಲ, only dry ಕೆಮ್ಮು ಇದೆ.",
+    "expected_claims": [
+      {
+        "concept": "chest_pain",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "cough",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "LATIN_CONCEPT_NATIVE_NEGATION"
+  },
+  {
+    "id": "ADV-55",
+    "category": "doctor_inquiry_and_dialogue",
+    "language": "en",
+    "description": "Doctor asserts exam finding (throat clear) while patient reports cough",
+    "input_text": "Doctor: On physical exam, throat is clear and no tonsillitis present.\nPatient: But I still have a dry cough since yesterday.",
+    "expected_claims": [
+      {
+        "concept": "sore_throat",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "DOCTOR"
+      },
+      {
+        "concept": "cough",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "since yesterday",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "DOCTOR_EXAM_FINDING_VS_PATIENT_SYMPTOM"
+  },
+  {
+    "id": "ADV-56",
+    "category": "colloquialisms_and_spelling_variation",
+    "language": "hi",
+    "description": "Hindi colloquial term for throat irritation (gale me kharash)",
+    "input_text": "गले में खराश है और हल्का बुखार लग रहा है।",
+    "expected_claims": [
+      {
+        "concept": "sore_throat",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "fever",
+        "polarity": "UNCERTAIN",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "HINDI_COLLOQUIAL_KHARASH_UNCERTAIN_FEVER"
+  },
+  {
+    "id": "ADV-57",
+    "category": "third_party_attribution",
+    "language": "kn-en",
+    "description": "Baby has fever and vomiting, mother presenting herself has only headache",
+    "input_text": "My child ge vomiting and fever ide. Nanage just tale novu ide 1 day inda.",
+    "expected_claims": [
+      {
+        "concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "1 day inda",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": true,
+    "adversarial_challenge": "PEDIATRIC_PROXY_PRESENTATION_CONTAMINATION"
+  },
+  {
+    "id": "ADV-58",
+    "category": "double_negation_and_conditionals",
+    "language": "kn-en",
+    "description": "Kanglish conditional triage advice from attendant",
+    "input_text": "Attendant: Vomiting start aadre matthe barbeku.",
+    "expected_claims": [],
+    "expected_review_required": true,
+    "adversarial_challenge": "KANGLISH_FUTURE_CONDITIONAL_TRIAGE"
+  },
+  {
+    "id": "ADV-59",
+    "category": "negation_in_unrelated_expressions",
+    "language": "en",
+    "description": "Negation embedded in timing qualifier (not more than 2 days)",
+    "input_text": "I have had a severe sore throat for not more than 2 days.",
+    "expected_claims": [
+      {
+        "concept": "sore_throat",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "duration_text": "not more than 2 days",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "NEGATION_PARTICLE_INSIDE_DURATION_QUANTIFIER"
+  },
+  {
+    "id": "ADV-60",
+    "category": "asr_transcription_errors",
+    "language": "kn",
+    "description": "Kannada ASR split of a bound verbal negation across whitespace",
+    "input_text": "ದೃಷ್ಟಿ ಮಂದ ವಾಗಿಲ್ಲ ತಲೆನೋವು ಇದೆ",
+    "expected_claims": [
+      {
+        "concept": "blurred_vision",
+        "polarity": "ABSENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      },
+      {
+        "concept": "headache",
+        "polarity": "PRESENT",
+        "temporality": "CURRENT",
+        "speaker": "PATIENT"
+      }
+    ],
+    "expected_review_required": false,
+    "adversarial_challenge": "ASR_SPLIT_KANNADA_MORPHOLOGICAL_TOKEN"
+  }
+]

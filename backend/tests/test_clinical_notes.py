@@ -230,7 +230,7 @@ def test_short_or_invalid_consultation_text(client):
         "/api/v1/clinical-notes/generate",
         json={"consultation_text": "too short"},
     )
-    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_ENTITY
+    assert resp.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
 
 
 def test_draft_retrieval(client):

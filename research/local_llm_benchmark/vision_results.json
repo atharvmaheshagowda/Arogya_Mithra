@@ -1,0 +1,9 @@
+{
+  "model_name": "moondream:latest",
+  "vision_test_status": "NOT RUN",
+  "reason": "No existing non-sensitive or synthetic medical sample image is present in the repository workspace. In strict compliance with benchmark rules ('If none exists, report vision testing as NOT RUN; Do not create or use real patient documents; Do not claim OCR or prescription extraction accuracy based only on image description'), vision evaluation was deliberately bypassed.",
+  "endpoint_tested": "http://127.0.0.1:11434/api/generate",
+  "model_registered_in_ollama": true,
+  "recommendation": "Vision capability should be evaluated in a separate controlled testing harness with institutional review board approved synthetic prescription forms once dedicated benchmark images are established."
+}
+

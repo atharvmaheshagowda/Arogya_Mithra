@@ -5,6 +5,8 @@ from app.schemas.clinical_context import BMIMeasurement, VitalMeasurement
 from app.schemas.clinical_note import (
     AssessmentSection,
     ExtractedItem,
+    ExtractionExecutionStatus,
+    ExtractionMetadata,
     ObjectiveSection,
     PlanSection,
     SOAPGenerateRequest,
@@ -39,7 +41,24 @@ class DeterministicMockSOAPAdapter(ClinicalNoteAdapter):
 
     # Clause boundary marking where negation ceases to apply
     CLAUSE_BOUNDARY_REGEX = re.compile(
-        r"\b(but|however|although|except|yet|nevertheless|though|reports?|complains? of|complaining of|experiences?|notes?|admitted|admits|presents? with)\b|[.;!\n]",
+        r"\b(but|however|although|except|yet|nevertheless|though|reports?|complains? of|complaining of|experiences?|notes?|admitted|admits|presents? with|only|just|instead|still|continues?)\b|[.;!\n]",
+        re.IGNORECASE,
+    )
+
+    # Kinship & Third-Party Attribution Cues
+    KINSHIP_REGEX = re.compile(
+        r"\b(?:my\s+)?(mother|father|mom|dad|brother|sister|son|daughter|wife|husband|child|kid|baby|infant|cousin|uncle|aunt|grandfather|grandmother|parent|family\s*member|relative|amma|appa|thaayi|thande|mummy|papa|pitaji|mataji|meri\s+maa|mere\s+papa)\b",
+        re.IGNORECASE,
+    )
+
+    PATIENT_RESET_REGEX = re.compile(
+        r"\b(?:i\s+only\s+have|i\s+have|i\s+am|i\s+feel|i\s+experience|for\s+me|myself|patient\s+has|nanage|namage|mujhe|mera)\b",
+        re.IGNORECASE,
+    )
+
+    # Conversational Retraction / Self-Correction Triggers
+    RETRACTION_REGEX = re.compile(
+        r"\b(?:actually\s+(?:no|not|illa|nahi)|wait\s+no|sorry\s+no|scratch\s+that|i\s+take\s+that\s+back|correction|mistake)\b",
         re.IGNORECASE,
     )
 
@@ -82,11 +101,20 @@ class DeterministicMockSOAPAdapter(ClinicalNoteAdapter):
         patient_lines, doctor_lines, unassigned_lines = self._partition_dialogue(lines)
 
         # Extract sections
-        subjective = self._extract_subjective(patient_lines, unassigned_lines, text)
+        subjective, subj_review_required, subj_review_reasons = self._extract_subjective(patient_lines, unassigned_lines, text)
         objective = self._extract_objective(doctor_lines, unassigned_lines, text, context)
         assessment = self._extract_assessment(doctor_lines, unassigned_lines, text, context)
         plan = self._extract_plan(doctor_lines, unassigned_lines, text)
         patient_context = self._build_patient_context(context)
+
+        extraction_metadata = ExtractionMetadata(
+            execution_status=ExtractionExecutionStatus.MOCK,
+            model_inference_succeeded=None,
+            model_id="mock",
+            fallback_reason=None,
+            review_required=subj_review_required,
+            review_reasons=subj_review_reasons,
+        )
 
         return SOAPPayload(
             subjective=subjective,
@@ -94,6 +122,7 @@ class DeterministicMockSOAPAdapter(ClinicalNoteAdapter):
             assessment=assessment,
             plan=plan,
             patient_context=patient_context,
+            extraction_metadata=extraction_metadata,
         )
 
     def _partition_dialogue(
@@ -105,8 +134,12 @@ class DeterministicMockSOAPAdapter(ClinicalNoteAdapter):
 
         patient_prefix = re.compile(r"^(patient|pt|user|client)\s*[:\-]\s*", re.IGNORECASE)
         doctor_prefix = re.compile(r"^(doctor|dr\.?|clinician|physician)\s*[:\-]\s*", re.IGNORECASE)
+        third_party_prefix = re.compile(
+            r"^(mother|father|mom|dad|parent|brother|sister|son|daughter|wife|husband|caregiver|attendant|relative)\s*[:\-]\s*",
+            re.IGNORECASE,
+        )
         speaker_boundary = re.compile(
-            r"(?:\n+|\b(?=(?:doctor|dr\.?|clinician|physician|patient|pt)\s*[:\-]))",
+            r"(?:\n+|\b(?=(?:doctor|dr\.?|clinician|physician|patient|pt|mother|father|mom|dad|caregiver|attendant)\s*[:\-]))",
             re.IGNORECASE,
         )
 
@@ -125,6 +158,11 @@ class DeterministicMockSOAPAdapter(ClinicalNoteAdapter):
                 cleaned = doctor_prefix.sub("", line).strip()
                 if cleaned:
                     doctor_lines.append(cleaned)
+            elif third_party_prefix.search(line):
+                cleaned = third_party_prefix.sub("", line).strip()
+                if cleaned:
+                    # Explicitly tag as third party line to prevent accidental attribution to patient
+                    unassigned_lines.append(f"Third-party: {cleaned}")
             else:
                 unassigned_lines.append(line)
 
@@ -135,13 +173,15 @@ class DeterministicMockSOAPAdapter(ClinicalNoteAdapter):
         patient_lines: List[str],
         unassigned_lines: List[str],
         full_text: str,
-    ) -> SubjectiveSection:
+    ) -> Tuple[SubjectiveSection, bool, List[str]]:
         # Source lines for subjective
         candidate_lines = patient_lines if patient_lines else unassigned_lines
 
         reported_symptoms: List[str] = []
         pertinent_negatives: List[str] = []
         evidence: List[ExtractedItem] = []
+        review_required = False
+        review_reasons: List[str] = []
 
         negated_phrases = set()
         negation_spans_by_line: Dict[str, List[Tuple[int, int]]] = {}
@@ -152,6 +192,11 @@ class DeterministicMockSOAPAdapter(ClinicalNoteAdapter):
             for match in self.NEGATION_CUE_REGEX.finditer(line):
                 cue_start = match.start()
                 cue_end = match.end()
+
+                # Skip conversational retraction triggers so they are not treated as coordinate negation lists
+                preceding_text = line[max(0, cue_start - 12):cue_start].lower()
+                if any(r_word in preceding_text for r_word in ["actually", "wait", "sorry", "scratch"]):
+                    continue
 
                 # Find boundary where negation ceases to apply
                 boundary_match = self.CLAUSE_BOUNDARY_REGEX.search(line, cue_end)
@@ -201,7 +246,7 @@ class DeterministicMockSOAPAdapter(ClinicalNoteAdapter):
             "burning", "itching", "cold", "congestion", "sore throat"
         ]
 
-        # 2. Extract positive symptoms strictly outside negation spans
+        # 2. Extract positive symptoms strictly outside negation spans with third-party attribution check
         for line in candidate_lines:
             # Skip pure doctor assessment lines if unassigned
             if not patient_lines and any(k in line.lower() for k in ["i will prescribe", "diagnosed with", "examination shows"]):
@@ -228,8 +273,15 @@ class DeterministicMockSOAPAdapter(ClinicalNoteAdapter):
                     if not outside_matches:
                         continue
 
-                    # Extract concise phrase around positive symptom
-                    symptom_item = self._clean_symptom_phrase(line, kw)
+                    # Extract concise phrase and check for third-party attribution
+                    symptom_item, is_third_party = self._clean_symptom_phrase(line, kw)
+                    if is_third_party:
+                        review_required = True
+                        reason = f"Third-party attribution detected for '{kw}'; isolated from active patient symptoms."
+                        if reason not in review_reasons:
+                            review_reasons.append(reason)
+                        continue
+
                     if symptom_item and symptom_item not in reported_symptoms:
                         if not any(cue in symptom_item.lower() for cue in ["no ", "denies", "without", "negative"]):
                             reported_symptoms.append(symptom_item)
@@ -240,6 +292,57 @@ class DeterministicMockSOAPAdapter(ClinicalNoteAdapter):
                                     is_negated=False,
                                 )
                             )
+
+        # 3. Retraction and Self-Correction Handling
+        # Look for conversational retraction triggers (e.g. "Actually no", "Wait no", "Correction")
+        for line in candidate_lines:
+            if self.RETRACTION_REGEX.search(line):
+                m_retract = self.RETRACTION_REGEX.search(line)
+                retract_context = line[m_retract.start():]
+                # Split retract_context into sub-clauses to locate specifically negated concepts
+                r_clauses = re.split(
+                    r"[,;]|\b(?:but|however|although|except|yet|nevertheless|only|just|instead|still|continues?)\b",
+                    retract_context,
+                    flags=re.IGNORECASE,
+                )
+                for r_cl in r_clauses:
+                    r_cl_clean = r_cl.strip().lower()
+                    if not r_cl_clean:
+                        continue
+                    is_clause_neg = any(neg in r_cl_clean for neg in ["no", "not", "absent", "illa", "nahi", "mistake", "none", "without"])
+                    if is_clause_neg:
+                        for kw in symptom_keywords:
+                            if re.search(r"\b" + re.escape(kw) + r"\b", r_cl_clean):
+                                # Preserve any co-occurring non-retracted symptoms from previously added compound strings
+                                preserved_symptoms = []
+                                for s in reported_symptoms:
+                                    if re.search(r"\b" + re.escape(kw) + r"\b", s, re.IGNORECASE):
+                                        for other_kw in symptom_keywords:
+                                            if other_kw != kw and re.search(r"\b" + re.escape(other_kw) + r"\b", s, re.IGNORECASE):
+                                                preserved_symptoms.append(f"Reports {other_kw}")
+
+                                # Remove superseded symptom from active reported list
+                                reported_symptoms = [s for s in reported_symptoms if not re.search(r"\b" + re.escape(kw) + r"\b", s, re.IGNORECASE)]
+                                for ps in preserved_symptoms:
+                                    if ps not in reported_symptoms:
+                                        reported_symptoms.append(ps)
+                                        evidence.append(ExtractedItem(text=ps, source_evidence=line.strip(), is_negated=False))
+
+                                evidence = [ev for ev in evidence if not (not ev.is_negated and re.search(r"\b" + re.escape(kw) + r"\b", ev.text, re.IGNORECASE))]
+                                neg_item = f"Denies {kw}"
+                                if neg_item not in pertinent_negatives:
+                                    pertinent_negatives.append(neg_item)
+                                    evidence.append(
+                                        ExtractedItem(
+                                            text=neg_item,
+                                            source_evidence=line.strip(),
+                                            is_negated=True,
+                                        )
+                                    )
+                                review_required = True
+                                retract_reason = f"Self-correction/retraction detected for '{kw}'; superseded claim removed from active symptoms."
+                                if retract_reason not in review_reasons:
+                                    review_reasons.append(retract_reason)
 
         # Chief complaint
         chief_complaint = "[Not documented]"
@@ -257,27 +360,47 @@ class DeterministicMockSOAPAdapter(ClinicalNoteAdapter):
         else:
             hpi = "[History of present illness not documented]"
 
-        return SubjectiveSection(
-            chief_complaint=chief_complaint,
-            history_of_present_illness=hpi,
-            reported_symptoms=reported_symptoms,
-            pertinent_negatives=pertinent_negatives,
-            evidence=evidence,
+        return (
+            SubjectiveSection(
+                chief_complaint=chief_complaint,
+                history_of_present_illness=hpi,
+                reported_symptoms=reported_symptoms,
+                pertinent_negatives=pertinent_negatives,
+                evidence=evidence,
+            ),
+            review_required,
+            review_reasons,
         )
 
-    def _clean_symptom_phrase(self, line: str, keyword: str) -> Optional[str]:
+    def _clean_symptom_phrase(self, line: str, keyword: str) -> Tuple[Optional[str], bool]:
+        """Isolates positive sub-clause for symptom and checks for kinship attribution.
+
+        Returns:
+            (cleaned_phrase, is_third_party)
+        """
         # Split on sentence boundaries and contrast conjunctions to isolate positive sub-clause
         clauses = re.split(
             r"[,.;!\n]|\b(?:but|however|although|except|yet|nevertheless)\b",
             line,
             flags=re.IGNORECASE,
         )
+        current_attribution = "patient"
         for clause in clauses:
-            if keyword in clause.lower():
-                cleaned = clause.strip()
-                if not any(neg in cleaned.lower() for neg in ["no ", "denies", "denied", "without", "negative", "not having"]):
-                    return cleaned
-        return None
+            clause_str = clause.strip()
+            if not clause_str:
+                continue
+
+            # Update clause-level attribution
+            if self.KINSHIP_REGEX.search(clause_str) and not self.PATIENT_RESET_REGEX.search(clause_str):
+                current_attribution = "third_party"
+            elif self.PATIENT_RESET_REGEX.search(clause_str):
+                current_attribution = "patient"
+
+            if keyword in clause_str.lower():
+                is_third_party = (current_attribution == "third_party")
+                if not any(neg in clause_str.lower() for neg in ["no ", "denies", "denied", "without", "negative", "not having"]):
+                    return clause_str, is_third_party
+        return None, False
 
     def _extract_objective(
         self,

@@ -1,0 +1,150 @@
+{
+  "total_adversarial_audit_tests": 9,
+  "passed_count": 4,
+  "failed_count": 5,
+  "pass_rate": "44.44%",
+  "results": [
+    {
+      "test_id": "AUDIT-B01",
+      "domain": "concept_evidence_validation",
+      "name": "kannada_matra_conjunct_preservation",
+      "passed": false,
+      "vulnerabilities": [
+        "Validation mismatch: expected True, got False. Reason: Quote 'ನನಗೆ ತೀವ್ರ ಜ್ವರ ಬಂದಿದೆ' does not contain lexical evidence for concept 'fever' (likely due to Indic combining mark stripping in normalize_string)"
+      ],
+      "audit_notes": {
+        "concept": "fever",
+        "quote": "ನನಗೆ ತೀವ್ರ ಜ್ವರ ಬಂದಿದೆ",
+        "is_valid": false,
+        "reason": "Quote 'ನನಗೆ ತೀವ್ರ ಜ್ವರ ಬಂದಿದೆ' does not contain lexical evidence for concept 'fever'",
+        "conflict": null
+      }
+    },
+    {
+      "test_id": "AUDIT-B02",
+      "domain": "concept_evidence_validation",
+      "name": "hindi_matra_conjunct_preservation",
+      "passed": false,
+      "vulnerabilities": [
+        "Validation mismatch: expected True, got False. Reason: Quote 'मुझे बहुत तेज बुखार आ रहा है' does not contain lexical evidence for concept 'fever' (likely due to Indic combining mark stripping in normalize_string)"
+      ],
+      "audit_notes": {
+        "concept": "fever",
+        "quote": "मुझे बहुत तेज बुखार आ रहा है",
+        "is_valid": false,
+        "reason": "Quote 'मुझे बहुत तेज बुखार आ रहा है' does not contain lexical evidence for concept 'fever'",
+        "conflict": null
+      }
+    },
+    {
+      "test_id": "AUDIT-B03",
+      "domain": "concept_evidence_validation",
+      "name": "cross_concept_quote_rejection",
+      "passed": true,
+      "vulnerabilities": [],
+      "audit_notes": {
+        "concept": "fever",
+        "quote": "severe chest pain and tightness",
+        "is_valid": false,
+        "reason": "Quote 'severe chest pain and tightness' contains evidence for conflicting concept 'chest pain', not 'fever'",
+        "conflict": "chest pain"
+      }
+    },
+    {
+      "test_id": "AUDIT-C01",
+      "domain": "offset_integrity",
+      "name": "zero_width_space_offset_shift",
+      "passed": false,
+      "vulnerabilities": [
+        "Offset shift detected! original_text='fever' but transcript[19:24]=' feve'"
+      ],
+      "audit_notes": {}
+    },
+    {
+      "test_id": "AUDIT-C02",
+      "domain": "offset_integrity",
+      "name": "nbsp_offset_integrity",
+      "passed": true,
+      "vulnerabilities": [],
+      "audit_notes": {}
+    },
+    {
+      "test_id": "AUDIT-D01",
+      "domain": "self_correction_scoping",
+      "name": "unrelated_symptom_not_retracted",
+      "passed": false,
+      "vulnerabilities": [
+        "AssertionStatus mismatch for fever: expected ACTIVE, got RETRACTED (over-retraction flaw in _apply_backward_self_correction)"
+      ],
+      "audit_notes": {
+        "actual_claims": [
+          {
+            "concept": "fever",
+            "status": "RETRACTED",
+            "polarity": "PRESENT"
+          },
+          {
+            "concept": "headache",
+            "status": "ACTIVE",
+            "polarity": "ABSENT"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "AUDIT-D02",
+      "domain": "self_correction_scoping",
+      "name": "targeted_retraction_in_multi_symptom_utterance",
+      "passed": false,
+      "vulnerabilities": [
+        "AssertionStatus mismatch for cough: expected ACTIVE, got RETRACTED (over-retraction flaw in _apply_backward_self_correction)"
+      ],
+      "audit_notes": {
+        "actual_claims": [
+          {
+            "concept": "fever",
+            "status": "RETRACTED",
+            "polarity": "PRESENT"
+          },
+          {
+            "concept": "cough",
+            "status": "RETRACTED",
+            "polarity": "PRESENT"
+          },
+          {
+            "concept": "fever",
+            "status": "ACTIVE",
+            "polarity": "ABSENT"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "AUDIT-E01",
+      "domain": "kinship_and_uncertainty",
+      "name": "kinship_reversal_in_subsequent_clause",
+      "passed": true,
+      "vulnerabilities": [],
+      "audit_notes": {
+        "fever_claims": [
+          {
+            "attribution": "MOTHER",
+            "status": "RETRACTED"
+          },
+          {
+            "attribution": "PATIENT",
+            "status": "ACTIVE"
+          }
+        ]
+      }
+    },
+    {
+      "test_id": "AUDIT-F01",
+      "domain": "fail_closed_isolation",
+      "name": "reconciliation_exception_fail_closed",
+      "passed": true,
+      "vulnerabilities": [],
+      "audit_notes": {}
+    }
+  ]
+}
