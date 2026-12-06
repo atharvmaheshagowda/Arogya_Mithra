@@ -7,6 +7,8 @@
  * medical histories, deterministic allergy gating, lab values, and timeline data.
  */
 
+import { createBackendPatient, updateBackendPatient } from "@/lib/api-client";
+
 export interface AllergyItem {
   id: string;
   allergen: string;
@@ -94,6 +96,7 @@ export interface TimelineEvent {
 export interface PatientProfile {
   id: string; // MRN e.g. "AM-94021"
   name: string;
+  avatar?: string;
   age: number;
   dob: string;
   gender: "Male" | "Female" | "Other";
@@ -125,8 +128,276 @@ export interface PatientProfile {
 
 export const initialPatients: PatientProfile[] = [
   {
+    id: "SYN-PAT-001",
+    name: "Ramesh Kumar (Synthetic Fictional)",
+    age: 51,
+    dob: "1975-04-12",
+    gender: "Male",
+    preferredLanguage: "Kannada",
+    phone: "+91 99999 00001",
+    email: "ramesh.kumar.syn@example.com",
+    address: "Bengaluru South OPD, Karnataka",
+    emergencyContact: "Family Contact • +91 99999 00002",
+    bloodGroup: "B+",
+    lastConsultation: "05-Nov-2026, 11:15 AM",
+    status: "In Consultation",
+    statusVariant: "teal",
+    vitals: "BP: 132/84 mmHg • HR: 82 bpm • Temp: 37.5°C • SpO2: 97%",
+    allergies: [
+      {
+        id: "syn-alg-1",
+        allergen: "Amoxicillin",
+        severity: "Severe",
+        reaction: "Urticaria and erythema (rash)",
+        documentedDate: "2024-05-10",
+        source: "Hospital Documented Allergy Registry",
+        critical: true,
+      },
+    ],
+    medications: [
+      {
+        id: "syn-med-1",
+        name: "Tab Metformin 500mg",
+        genericName: "Metformin Hydrochloride",
+        dosage: "500 mg",
+        frequency: "Twice daily after meals",
+        duration: "Ongoing",
+        prescribedDate: "2026-10-10",
+        prescribedBy: "Dr. Ananya Sharma",
+        status: "active",
+        indication: "Type 2 Diabetes Mellitus",
+        source: "OPD EMR",
+      },
+    ],
+    diagnoses: [
+      {
+        id: "syn-diag-1",
+        code: "ICD-10: E11.9",
+        condition: "Type 2 Diabetes Mellitus",
+        onset: "June 2018",
+        status: "Active",
+        notes: "Managed on oral metformin (Synthetic)",
+      },
+      {
+        id: "syn-diag-2",
+        code: "ICD-10: I10",
+        condition: "Essential Hypertension",
+        onset: "March 2021",
+        status: "Active",
+        notes: "Grade 1 hypertension noted during routine screening (Synthetic)",
+      },
+    ],
+    surgicalHistory: [],
+    familyHistory: ["Type 2 Diabetes in family"],
+    lifestyle: {
+      diet: "Vegetarian",
+      smoking: "Non-smoker",
+      alcohol: "Non-drinker",
+      physicalActivity: "Moderate",
+    },
+    labReports: [],
+    consultations: [
+      {
+        id: "SYN-ENC-001-B",
+        date: "05-Nov-2026",
+        doctor: "Dr. Ananya Sharma",
+        department: "General Medicine",
+        chiefComplaint: "Productive cough and low-grade evening chills for 4 days",
+        language: "Kannada",
+        summary: "Productive cough and low-grade chills evaluation.",
+        soapNote: {
+          subjective: "Productive cough for 4 days with chills",
+          objective: "BP 132/84, HR 82, Temp 37.5°C",
+          assessment: "Acute Bronchitis vs Upper Respiratory Tract Infection",
+          plan: "Hydration, antipyretic as needed, follow-up if worsening",
+        },
+        signed: true,
+      },
+      {
+        id: "SYN-ENC-001-A",
+        date: "10-Oct-2026",
+        doctor: "Dr. Ananya Sharma",
+        department: "General Medicine",
+        chiefComplaint: "Routine diabetes and hypertension quarterly review",
+        language: "Kannada",
+        summary: "Routine diabetes and hypertension quarterly review.",
+        soapNote: {
+          subjective: "Quarterly review, adherence confirmed",
+          objective: "BP 138/88, HR 76, Temp 36.8°C",
+          assessment: "Controlled Type 2 Diabetes & Essential Hypertension",
+          plan: "Continue Metformin 500mg, repeat fasting glucose in 3 months",
+        },
+        signed: true,
+      },
+    ],
+    timeline: [],
+  },
+  {
+    id: "SYN-PAT-002",
+    name: "Sunita Devi (Synthetic Fictional)",
+    age: 38,
+    dob: "1988-08-24",
+    gender: "Female",
+    preferredLanguage: "Hindi",
+    phone: "+91 99999 00002",
+    email: "sunita.devi.syn@example.com",
+    address: "Bengaluru OPD North, Karnataka",
+    emergencyContact: "Family Contact • +91 99999 00003",
+    bloodGroup: "O+",
+    lastConsultation: "08-Nov-2026, 10:00 AM",
+    status: "Waiting (Token #11)",
+    statusVariant: "warning",
+    vitals: "BP: 120/78 mmHg • HR: 72 bpm • Temp: 36.6°C • SpO2: 99%",
+    allergies: [
+      {
+        id: "syn-alg-2",
+        allergen: "Ciprofloxacin",
+        severity: "Mild",
+        reaction: "Nausea, severe epigastric distress",
+        documentedDate: "2023-09-12",
+        source: "Patient Reported Allergy History",
+        critical: false,
+      },
+    ],
+    medications: [
+      {
+        id: "syn-med-2",
+        name: "Tab Levothyroxine 50mcg",
+        genericName: "Levothyroxine Sodium",
+        dosage: "50 mcg",
+        frequency: "Once daily morning fasting",
+        duration: "Ongoing",
+        prescribedDate: "2026-09-01",
+        prescribedBy: "Dr. Ananya Sharma",
+        status: "active",
+        indication: "Primary Hypothyroidism",
+        source: "OPD EMR",
+      },
+    ],
+    diagnoses: [
+      {
+        id: "syn-diag-3",
+        code: "ICD-10: E03.9",
+        condition: "Hypothyroidism",
+        onset: "November 2019",
+        status: "Active",
+        notes: "On daily levothyroxine replacement (Synthetic)",
+      },
+    ],
+    surgicalHistory: [],
+    familyHistory: ["Hypothyroidism"],
+    lifestyle: {
+      diet: "Vegetarian",
+      smoking: "Non-smoker",
+      alcohol: "Non-drinker",
+      physicalActivity: "Light",
+    },
+    labReports: [],
+    consultations: [
+      {
+        id: "SYN-ENC-002-A",
+        date: "08-Nov-2026",
+        doctor: "Dr. Ananya Sharma",
+        department: "General Medicine",
+        chiefComplaint: "Persistent dry cough and lethargy",
+        language: "Hindi",
+        summary: "Evaluation of dry cough and thyroid follow-up.",
+        soapNote: {
+          subjective: "Dry cough for 1 week, mild lethargy",
+          objective: "BP 120/78, HR 72, Temp 36.6°C",
+          assessment: "Post-viral cough; stable thyroid",
+          plan: "Symptomatic relief, check TSH in 4 weeks",
+        },
+        signed: true,
+      },
+    ],
+    timeline: [],
+  },
+  {
+    id: "SYN-PAT-003",
+    name: "David D'Souza (Synthetic Fictional)",
+    age: 62,
+    dob: "1964-01-15",
+    gender: "Male",
+    preferredLanguage: "English",
+    phone: "+91 99999 00003",
+    email: "david.dsouza.syn@example.com",
+    address: "Bengaluru Central OPD, Karnataka",
+    emergencyContact: "Family Contact • +91 99999 00004",
+    bloodGroup: "A+",
+    lastConsultation: "02-Nov-2026, 09:30 AM",
+    status: "Completed",
+    statusVariant: "success",
+    vitals: "BP: 142/86 mmHg • HR: 74 bpm • Temp: 36.7°C • SpO2: 98%",
+    allergies: [
+      {
+        id: "syn-alg-3",
+        allergen: "Sulfa antibiotics",
+        severity: "Severe",
+        reaction: "Urticaria, facial edema",
+        documentedDate: "2022-03-14",
+        source: "Documented Allergy Record",
+        critical: true,
+      },
+    ],
+    medications: [
+      {
+        id: "syn-med-3",
+        name: "Tab Atorvastatin 20mg",
+        genericName: "Atorvastatin Calcium",
+        dosage: "20 mg",
+        frequency: "Once daily at bedtime",
+        duration: "Ongoing",
+        prescribedDate: "2026-08-15",
+        prescribedBy: "Dr. Vikram Deshmukh",
+        status: "active",
+        indication: "Dyslipidemia",
+        source: "Cardiology EMR",
+      },
+    ],
+    diagnoses: [
+      {
+        id: "syn-diag-4",
+        code: "ICD-10: E78.0",
+        condition: "Hypercholesterolemia",
+        onset: "August 2020",
+        status: "Active",
+        notes: "On Atorvastatin (Synthetic)",
+      },
+    ],
+    surgicalHistory: [],
+    familyHistory: ["Coronary Artery Disease"],
+    lifestyle: {
+      diet: "Mixed",
+      smoking: "Former smoker",
+      alcohol: "Occasional",
+      physicalActivity: "Sedentary",
+    },
+    labReports: [],
+    consultations: [
+      {
+        id: "SYN-ENC-003-A",
+        date: "02-Nov-2026",
+        doctor: "Dr. Vikram Deshmukh",
+        department: "Cardiology",
+        chiefComplaint: "Exertional chest heaviness, routine cardiac review",
+        language: "English",
+        summary: "Cardiology evaluation and lipid management.",
+        soapNote: {
+          subjective: "Mild exertional heaviness, denies rest pain",
+          objective: "BP 142/86, HR 74, SpO2 98%",
+          assessment: "Stable Angina vs Dyslipidemia",
+          plan: "Continue Atorvastatin, schedule TMT, avoid Aspirin due to allergy",
+        },
+        signed: true,
+      },
+    ],
+    timeline: [],
+  },
+  {
     id: "AM-94021",
     name: "Rajesh Kumar",
+    avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
     age: 54,
     dob: "1972-04-12",
     gender: "Male",
@@ -381,6 +652,7 @@ export const initialPatients: PatientProfile[] = [
   {
     id: "AM-93112",
     name: "Lakshmi Gowda",
+    avatar: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80",
     age: 48,
     dob: "1978-08-24",
     gender: "Female",
@@ -521,6 +793,7 @@ export const initialPatients: PatientProfile[] = [
   {
     id: "AM-91048",
     name: "Mohammad Farooq",
+    avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80",
     age: 62,
     dob: "1964-11-03",
     gender: "Male",
@@ -686,6 +959,7 @@ export const initialPatients: PatientProfile[] = [
   {
     id: "AM-89412",
     name: "Ananya Sharma",
+    avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80",
     age: 29,
     dob: "1997-02-18",
     gender: "Female",
@@ -825,6 +1099,7 @@ export const initialPatients: PatientProfile[] = [
   {
     id: "AM-87220",
     name: "Venkat Rao",
+    avatar: "https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?auto=format&fit=crop&w=400&q=80",
     age: 68,
     dob: "1958-09-15",
     gender: "Male",
@@ -943,6 +1218,7 @@ export const initialPatients: PatientProfile[] = [
   {
     id: "AM-85119",
     name: "Sunita Patil",
+    avatar: "https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=400&q=80",
     age: 41,
     dob: "1985-05-19",
     gender: "Female",
@@ -1050,6 +1326,7 @@ export const initialPatients: PatientProfile[] = [
   {
     id: "AM-84092",
     name: "Kavitha Murthy",
+    avatar: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80",
     age: 36,
     dob: "1990-11-29",
     gender: "Female",
@@ -1148,6 +1425,7 @@ export const initialPatients: PatientProfile[] = [
   {
     id: "AM-82910",
     name: "Arjun Nair",
+    avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80",
     age: 51,
     dob: "1975-01-08",
     gender: "Male",
@@ -1266,7 +1544,32 @@ export const initialPatients: PatientProfile[] = [
 import { apiClient, type BackendPatient, type BackendClinicalContextResponse } from "@/lib/api-client";
 
 // In-memory patient store with local persistence
-let patientStore: PatientProfile[] = [...initialPatients];
+const PATIENT_STORAGE_KEY = "arogya_patient_store_v1";
+
+function initPatientStore(): PatientProfile[] {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      const saved = localStorage.getItem(PATIENT_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    }
+  } catch {}
+  return [...initialPatients];
+}
+
+function persistPatientStore(store: PatientProfile[]) {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      localStorage.setItem(PATIENT_STORAGE_KEY, JSON.stringify(store));
+    }
+  } catch {}
+}
+
+let patientStore: PatientProfile[] = initPatientStore();
 const listeners: Array<() => void> = [];
 
 /**
@@ -1295,7 +1598,7 @@ export async function syncPatientsFromBackend(): Promise<PatientProfile[]> {
             emergencyContact: "Family Contact",
             bloodGroup: "B+",
             lastConsultation: "Registered Patient",
-            status: bp.is_active ? "Active OPD" : "Inactive",
+            status: bp.is_active ? "In Consultation" : "Completed",
             statusVariant: bp.is_active ? "teal" : "warning",
             vitals: "Vitals on file",
             allergies: [],
@@ -1422,6 +1725,9 @@ export async function addPatientRecord(record: {
   const newPatient: PatientProfile = {
     id: newId,
     name: record.name,
+    avatar: record.gender === "Female"
+      ? "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80"
+      : "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
     age: record.age,
     dob: record.dob || "1985-01-01",
     gender: record.gender,
@@ -1462,8 +1768,76 @@ export async function addPatientRecord(record: {
   };
 
   patientStore = [newPatient, ...patientStore];
+  persistPatientStore(patientStore);
   listeners.forEach((l) => l());
+
+  // Asynchronously persist newly registered patient to FastAPI/SQLite backend
+  createBackendPatient({
+    patient_id: newId,
+    full_name: record.name,
+    age: record.age,
+    gender: record.gender.toLowerCase(),
+    phone_number: record.phone,
+    preferred_language: record.preferredLanguage,
+    is_synthetic: true,
+  }).catch((err) => {
+    console.warn("Backend patient registration deferred or already synced:", err);
+  });
+
   return newPatient;
+}
+
+/**
+ * Updates demographic attributes of an existing patient without altering
+ * stable patient identifiers, clinical history, or documented allergies.
+ */
+export async function updatePatientRecord(
+  patientId: string,
+  updates: {
+    name?: string;
+    age?: number;
+    gender?: "Male" | "Female" | "Other";
+    phone?: string;
+    preferredLanguage?: string;
+    bloodGroup?: string;
+    address?: string;
+  },
+): Promise<PatientProfile> {
+  const idx = patientStore.findIndex((p) => p.id.toUpperCase() === patientId.toUpperCase());
+  if (idx === -1) {
+    throw new Error(`Patient with ID "${patientId}" not found in patient registry.`);
+  }
+
+  const existing = patientStore[idx];
+  const updated: PatientProfile = {
+    ...existing,
+    name: updates.name !== undefined && updates.name.trim() !== "" ? updates.name.trim() : existing.name,
+    age: updates.age !== undefined ? updates.age : existing.age,
+    gender: updates.gender !== undefined ? updates.gender : existing.gender,
+    phone: updates.phone !== undefined ? updates.phone.trim() : existing.phone,
+    preferredLanguage: updates.preferredLanguage !== undefined ? updates.preferredLanguage : existing.preferredLanguage,
+    bloodGroup: updates.bloodGroup !== undefined ? updates.bloodGroup : existing.bloodGroup,
+    address: updates.address !== undefined ? updates.address : existing.address,
+  };
+
+  patientStore[idx] = updated;
+  persistPatientStore(patientStore);
+  listeners.forEach((l) => l());
+
+  // Submit update to FastAPI backend
+  try {
+    await updateBackendPatient(patientId, {
+      full_name: updates.name,
+      age: updates.age,
+      gender: updates.gender?.toLowerCase(),
+      phone_number: updates.phone,
+      preferred_language: updates.preferredLanguage,
+    });
+  } catch (err) {
+    console.warn(`Backend patient update sync for ${patientId} deferred:`, err);
+  }
+
+  return updated;
 }
 
 export function subscribePatients(callback: () => void): () => void {

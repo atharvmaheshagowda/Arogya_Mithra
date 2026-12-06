@@ -68,8 +68,21 @@ import {
   type SpeechTurn,
   type StructuredClinicalNote,
 } from "@/lib/consultation-service";
-import { apiClient, type BackendClinicalNoteResponse } from "@/lib/api-client";
+import {
+  apiClient,
+  generateClinicalSOAPNote,
+  reviewClinicalSOAPNote,
+  saveClinicalSOAPNoteDraft,
+  listClinicalSOAPNotes,
+  type BackendClinicalNoteResponse,
+  type ClinicalSOAPNoteResponse,
+  type SOAPMedicationSafetyReport,
+  type SOAPPayload,
+} from "@/lib/api-client";
+import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { cn } from "@/lib/utils";
+
+type NoteProvenance = "none" | "hydrated_ehr" | "newly_generated" | "simulated";
 
 type WorkflowState =
   | "started"
@@ -93,12 +106,12 @@ export function ConsultationWorkspacePage() {
     return getConsultationSession(consultationId || "CS-101")!;
   }, [consultationId]);
 
-  // Selected patient initialization with validation
+  // Selected patient initialization with validation (default to verified synthetic patient SYN-PAT-001)
   const [selectedPatientId, setSelectedPatientId] = useState<string>(() => {
     if (urlPatientId) {
       return urlPatientId;
     }
-    return session.patientId || "AM-94021";
+    return "SYN-PAT-001";
   });
 
   // Track if explicitly supplied patient ID via URL parameter is invalid
@@ -106,9 +119,8 @@ export function ConsultationWorkspacePage() {
     if (!urlPatientId) return false;
     return !getPatientById(urlPatientId);
   }, [urlPatientId]);
-
   const patient = useMemo(() => {
-    return getPatientById(selectedPatientId) || getPatientById("AM-94021")!;
+    return getPatientById(selectedPatientId) || getPatientById("SYN-PAT-001") || getPatientById("AM-94021")!;
   }, [selectedPatientId]);
 
   const allPatients = useMemo(() => getPatients(), []);
@@ -130,24 +142,86 @@ export function ConsultationWorkspacePage() {
     });
   };
 
+  // Active encounter state derived from selected patient
+  const availableEncounters = useMemo(() => {
+    if (patient.consultations && patient.consultations.length > 0) {
+      return patient.consultations.map((c) => ({
+        id: c.id,
+        date: c.date,
+        chiefComplaint: c.chiefComplaint,
+      }));
+    }
+    return [
+      {
+        id: `${selectedPatientId}-ENC-01`,
+        date: "Today",
+        chiefComplaint: "General Outpatient Consultation",
+      },
+    ];
+  }, [patient, selectedPatientId]);
+
+  const [selectedEncounterId, setSelectedEncounterId] = useState<string>(
+    availableEncounters[0]?.id || "SYN-ENC-001-B",
+  );
+
+  // Keep encounter in sync when patient changes
+  useEffect(() => {
+    if (availableEncounters.length > 0) {
+      setSelectedEncounterId(availableEncounters[0].id);
+    }
+  }, [availableEncounters]);
+
+  // Backend response and integration state
+  const [activeBackendNote, setActiveBackendNote] = useState<ClinicalSOAPNoteResponse | null>(null);
+  const [backendNoteId, setBackendNoteId] = useState<string | null>(null);
+  const [backendMedSafety, setBackendMedSafety] = useState<SOAPMedicationSafetyReport | null>(null);
+  const [backendMissingInfo, setBackendMissingInfo] = useState<string[]>([]);
+  const [generationError, setGenerationError] = useState<string | null>(null);
+  const [isNoteEdited, setIsNoteEdited] = useState(false);
+  const [noteProvenance, setNoteProvenance] = useState<NoteProvenance>("none");
+
   // Workflow Progression State
-  const [workflowState, setWorkflowState] = useState<WorkflowState>("recording");
+  const [workflowState, setWorkflowState] = useState<WorkflowState>("draft_generated");
 
   // Audio Recording & Scribe State
-  const [isRecording, setIsRecording] = useState(true);
-  const [recordingSeconds, setRecordingSeconds] = useState(258); // 04:18
+  const [isSimulationRecording, setIsSimulationRecording] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [selectedLanguage, setSelectedLanguage] = useState<
     "Kannada" | "Hindi" | "English" | "Code-Mixed"
-  >("Code-Mixed");
+  >("English");
 
-  // Center Panel View Mode: "stream" | "manual" | "upload"
-  const [listenMode, setListenMode] = useState<"stream" | "manual" | "upload">(
-    "stream",
-  );
+  // Center Panel View Mode: "live" | "manual" | "simulation" (defaults to simulation for instant live demonstration)
+  const [listenMode, setListenMode] = useState<"live" | "manual" | "simulation">("simulation");
   const [manualTranscriptInput, setManualTranscriptInput] = useState("");
+  const [editableLiveTranscript, setEditableLiveTranscript] = useState("");
   const [transcriptTurns, setTranscriptTurns] = useState<SpeechTurn[]>(
     session.transcript,
   );
+
+  // Web Speech API Integration for Live Microphone Mode
+  const speechLang = useMemo(() => {
+    if (selectedLanguage === "Kannada") return "kn-IN";
+    if (selectedLanguage === "Hindi") return "hi-IN";
+    return "en-IN";
+  }, [selectedLanguage]);
+
+  const {
+    isSupported: isSpeechSupported,
+    isListening,
+    interimTranscript,
+    finalTranscript,
+    errorMessage: speechError,
+    startListening,
+    stopListening,
+    resetTranscript: resetSpeechTranscript,
+    setFinalTranscriptText,
+    clearError: clearSpeechError,
+  } = useSpeechRecognition({
+    language: speechLang,
+    onFinalTranscript: (text: string) => {
+      setEditableLiveTranscript(text);
+    },
+  });
 
   // Right Panel Clinical Note State
   const [isEditingNote, setIsEditingNote] = useState(false);
@@ -156,9 +230,85 @@ export function ConsultationWorkspacePage() {
   const [clinicalNote, setClinicalNote] = useState<StructuredClinicalNote>(
     session.draftNote,
   );
-  const [activeBackendNote, setActiveBackendNote] = useState<BackendClinicalNoteResponse | null>(null);
   const [isLoadingPersistedNote, setIsLoadingPersistedNote] = useState(false);
   const [noteLoadError, setNoteLoadError] = useState<string | null>(null);
+
+  // Patient switch handler
+  const handlePatientChange = (newPatientId: string) => {
+    setSelectedPatientId(newPatientId);
+    setGenerationError(null);
+    setActiveBackendNote(null);
+    setBackendNoteId(null);
+    setBackendMedSafety(null);
+    setBackendMissingInfo([]);
+    setIsNoteEdited(false);
+    setNoteProvenance("none");
+
+    if (newPatientId === "SYN-PAT-001") {
+      const synSession = getConsultationSession("CS-SYN-001");
+      if (synSession) {
+        setTranscriptTurns(synSession.transcript);
+        setSelectedLanguage("Kannada");
+      }
+    } else if (newPatientId === "SYN-PAT-002") {
+      const synSession = getConsultationSession("CS-102");
+      if (synSession) {
+        setTranscriptTurns(synSession.transcript);
+        setSelectedLanguage("Hindi");
+      }
+    } else {
+      const synSession = getConsultationSession("CS-101");
+      if (synSession) {
+        setTranscriptTurns(synSession.transcript);
+      }
+    }
+  };
+
+  // Hydrate existing draft note from backend database on patient switch
+  useEffect(() => {
+    let isMounted = true;
+    async function hydrateExistingDraft() {
+      try {
+        const patId = selectedPatientId === "AM-94021" ? "SYN-PAT-001" : selectedPatientId;
+        const notes = await listClinicalSOAPNotes("draft", patId);
+        if (isMounted && notes && notes.length > 0) {
+          const draft = notes[0];
+          setBackendNoteId(draft.note_id);
+          setActiveBackendNote(draft);
+          setNoteProvenance("hydrated_ehr");
+          if (draft.medication_safety) {
+            setBackendMedSafety(draft.medication_safety);
+          }
+          if (draft.unextracted_or_missing) {
+            setBackendMissingInfo(draft.unextracted_or_missing);
+          }
+          const activeSoap = draft.edited_soap || draft.soap;
+          if (activeSoap) {
+            setClinicalNote((prev) => ({
+              ...prev,
+              chiefComplaint: activeSoap.subjective.chief_complaint,
+              relevantHistory: activeSoap.subjective.history_of_present_illness,
+              symptoms: activeSoap.subjective.reported_symptoms || [],
+              observations: activeSoap.objective.physical_examination.join(". ") || prev.observations,
+              clinicianAssessment: activeSoap.assessment.primary_impression,
+              treatmentPlan: activeSoap.plan.patient_instructions.join(". ") || prev.treatmentPlan,
+            }));
+            setWorkflowState("draft_generated");
+          }
+        } else if (isMounted) {
+          setActiveBackendNote(null);
+          setBackendNoteId(null);
+          setNoteProvenance("none");
+        }
+      } catch (err) {
+        console.warn("Could not hydrate existing draft from backend", err);
+      }
+    }
+    hydrateExistingDraft();
+    return () => {
+      isMounted = false;
+    };
+  }, [selectedPatientId]);
 
   // Safety Panel Collapse State
   const [isSafetyOpen, setIsSafetyOpen] = useState(true);
@@ -183,9 +333,10 @@ export function ConsultationWorkspacePage() {
         if (!isMounted) return;
         const notesList = Array.isArray(response) ? response : (response as any)?.items || [];
         if (notesList.length > 0) {
-          // Rehydrate most recent persisted note, preferring edited_soap over raw soap
           const latest = notesList[0];
           setActiveBackendNote(latest);
+          setBackendNoteId(latest.note_id);
+          setNoteProvenance("hydrated_ehr");
           const effectiveSoap = latest.edited_soap || latest.soap;
           const isApproved = latest.status === "approved";
           const isReviewedWithEdits = (latest.status as any) === "reviewed_with_edits";
@@ -233,16 +384,16 @@ export function ConsultationWorkspacePage() {
     };
   }, [selectedPatientId]);
 
-  // Recording Timer Effect
+  // Simulation Recording Timer Effect
   useEffect(() => {
     let interval: any = null;
-    if (isRecording) {
+    if (isSimulationRecording) {
       interval = setInterval(() => {
         setRecordingSeconds((prev) => prev + 1);
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isRecording]);
+  }, [isSimulationRecording]);
 
   // Format Timer string
   const formatTimer = (seconds: number) => {
@@ -251,182 +402,183 @@ export function ConsultationWorkspacePage() {
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // Recording Controls
-  const handleStartRecording = () => {
-    setIsRecording(true);
+  // Simulation Controls (Clearly separated from Live Microphone mode)
+  const handleStartSimulation = () => {
+    setIsSimulationRecording(true);
     setWorkflowState("recording");
-    toast.info("Ambient Scribe Active", {
-      description: `Listening in ${selectedLanguage}. Dual-channel acoustic array engaged.`,
+    toast.info("Simulation Playback Started", {
+      description: `Simulating consultation audio stream in ${selectedLanguage}. (Demonstration data).`,
     });
   };
 
-  const handlePauseRecording = () => {
-    setIsRecording(false);
-    toast.info("Recording Paused", {
-      description: "Audio capture paused. Click resume to continue dialogue.",
+  const handlePauseSimulation = () => {
+    setIsSimulationRecording(false);
+    toast.info("Simulation Paused", {
+      description: "Demonstration playback paused.",
     });
   };
 
-  const handleStopRecording = () => {
-    setIsRecording(false);
+  const handleStopSimulation = () => {
+    setIsSimulationRecording(false);
     setWorkflowState("transcribed");
-    toast.success("Transcription Completed", {
-      description: `Captured ${formatTimer(recordingSeconds)} of multilingual dialogue.`,
+    toast.success("Simulation Completed", {
+      description: `Demonstration finished (${formatTimer(recordingSeconds)} simulated duration).`,
     });
   };
 
-  const handleResetRecording = () => {
-    setIsRecording(false);
+  const handleResetSimulation = () => {
+    setIsSimulationRecording(false);
     setRecordingSeconds(0);
     setWorkflowState("started");
-    toast.info("Scribe Reset", {
-      description: "Recording buffer reset. Ready for new consultation.",
+    toast.info("Simulation Reset", {
+      description: "Demonstration recording buffer reset.",
     });
   };
 
-  // Generate Structured Clinical Note with AI
+  // Generate Structured Clinical Note with AI (via Backend API)
   const handleGenerateNote = async () => {
     setIsGeneratingNote(true);
-
-    // Build raw consultation text from current transcript turns
-    const consultationDialogue = transcriptTurns
-      .map((t) => `${t.speaker === "doctor" ? "Doctor" : "Patient"}: ${t.originalText}`)
-      .join("\n");
-
-    const textToSubmit =
-      consultationDialogue.length >= 15
-        ? consultationDialogue
-        : "Doctor: Ramesh Kumar, what brings you in today?\nPatient: Doctor, I have had a wet cough for 3 days and fever in evenings, but no chest pain.";
-
+    setGenerationError(null);
     try {
-      const response = await apiClient.generateClinicalNote({
-        consultation_text: textToSubmit,
-        patient_id: selectedPatientId,
-        language_code: "en",
+      // 1. Gather consultation dialogue strictly based on active input mode
+      let textToProcess = "";
+      if (listenMode === "manual") {
+        textToProcess = manualTranscriptInput.trim();
+        if (!textToProcess) {
+          toast.error("Manual Text Required", {
+            description: "Please enter consultation dialogue or physician dictation before generating a SOAP note.",
+          });
+          setIsGeneratingNote(false);
+          return;
+        }
+      } else if (listenMode === "live") {
+        textToProcess = (editableLiveTranscript || finalTranscript).trim();
+        if (!textToProcess) {
+          toast.error("Microphone Speech Required", {
+            description: "No transcribed speech detected. Click 'Start Listening' to capture your voice, or switch to Manual Text Input.",
+          });
+          setIsGeneratingNote(false);
+          return;
+        }
+      } else {
+        textToProcess = transcriptTurns
+          .map((turn) => `${turn.speakerName} (${turn.speaker}): ${turn.originalText}`)
+          .join("\n");
+        if (!textToProcess) {
+          toast.error("Dialogue Required", {
+            description: "Simulation transcript buffer is empty.",
+          });
+          setIsGeneratingNote(false);
+          return;
+        }
+      }
+
+      const backendPatId = selectedPatientId === "AM-94021" ? "SYN-PAT-001" : selectedPatientId;
+      const backendEncId =
+        selectedEncounterId && selectedEncounterId.startsWith("SYN-ENC-")
+          ? selectedEncounterId
+          : undefined;
+
+      if (!backendPatId.startsWith("SYN-PAT-") && !["AM-94021", "AM-93112"].includes(backendPatId)) {
+        const err = `Patient '${backendPatId}' is not verified in the clinical EHR backend. Please select a verified synthetic record (SYN-PAT-001, SYN-PAT-002, or SYN-PAT-003).`;
+        setGenerationError(err);
+        toast.error("Unverified Patient", { description: err });
+        setIsGeneratingNote(false);
+        return;
+      }
+
+      let langCode = "en";
+      if (selectedLanguage === "Kannada") langCode = "kn";
+      else if (selectedLanguage === "Hindi") langCode = "hi";
+
+      const res = await generateClinicalSOAPNote({
+        consultation_text: textToProcess,
+        patient_id: backendPatId,
+        encounter_id: backendEncId,
+        language_code: langCode,
       });
 
-      if (response) {
-        setActiveBackendNote(response);
-        setClinicalNote({
-          chiefComplaint: response.soap.subjective.chief_complaint,
-          symptoms: response.soap.subjective.reported_symptoms,
-          duration: "3 days reported",
-          relevantHistory: response.soap.subjective.history_of_present_illness,
-          observations: response.soap.objective.vital_signs_summary || "Vital signs documented",
-          clinicianAssessment: response.soap.assessment.primary_impression,
-          treatmentPlan: response.soap.plan.proposed_medications.join(", ") || "Supportive care advised",
-          uncertaintiesAndNegations: response.soap.subjective.pertinent_negatives,
-          evidenceConfidence: response.extraction_metadata?.execution_status || "MOCK",
-          generatedAt: new Date(response.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          status: response.status === "approved" ? "Doctor Approved & Signed" : "Draft Advisory",
-        });
-        setWorkflowState("draft_generated");
-        toast.success("FastAPI SOAP Note Draft Generated", {
-          description: `Backend note #${response.note_id} generated via ${response.extraction_metadata?.execution_status || "SOAP engine"}.`,
-        });
-      } else {
-        // Fallback with visible notice
-        setWorkflowState("draft_generated");
-        toast.warning("Backend Offline — Local Clinical Template Engaged", {
-          description: "Could not reach FastAPI service; local clinical session draft generated.",
-        });
+      setActiveBackendNote(res);
+      setBackendNoteId(res.note_id);
+      setNoteProvenance(listenMode === "simulation" ? "simulated" : "newly_generated");
+
+      if (res.medication_safety) {
+        setBackendMedSafety(res.medication_safety);
       }
-    } catch (err) {
-      toast.error("Generation Error", {
-        description: "Failed to generate note from backend.",
+      if (res.unextracted_or_missing) {
+        setBackendMissingInfo(res.unextracted_or_missing);
+      }
+
+      const soap = res.soap;
+      const formattedSymptoms =
+        soap.subjective.reported_symptoms.length > 0
+          ? soap.subjective.reported_symptoms
+          : [soap.subjective.history_of_present_illness];
+
+      const formattedPlan = [
+        ...soap.plan.proposed_medications.map((m) => `• ${m}`),
+        ...soap.plan.patient_instructions.map((i) => `• ${i}`),
+        ...(soap.plan.follow_up ? [`• Follow-up: ${soap.plan.follow_up}`] : []),
+      ].join("\n");
+
+      const formattedUncertainties = [
+        ...soap.subjective.pertinent_negatives.map((neg) => `Pertinent negative: ${neg}`),
+        ...soap.plan.red_flag_warnings.map((w) => `Red flag: ${w}`),
+        ...(res.unextracted_or_missing || []).map((u) => `Information gap: ${u}`),
+      ];
+
+      setClinicalNote({
+        chiefComplaint: soap.subjective.chief_complaint,
+        symptoms: formattedSymptoms,
+        duration: soap.subjective.history_of_present_illness,
+        relevantHistory:
+          soap.patient_context?.chronic_conditions?.join(", ") ||
+          patient.diagnoses.map((d) => d.condition).join(", ") ||
+          "Comorbidities on file",
+        observations:
+          soap.objective.vital_signs_summary ||
+          soap.objective.physical_examination.join("; ") ||
+          patient.vitals,
+        clinicianAssessment: `${soap.assessment.primary_impression}${
+          soap.assessment.differential_diagnoses.length > 0
+            ? "\nDifferentials: " + soap.assessment.differential_diagnoses.join(", ")
+            : ""
+        }`,
+        treatmentPlan: formattedPlan || "Symptomatic supportive therapy.",
+        uncertaintiesAndNegations: formattedUncertainties,
+        evidenceConfidence: res.extraction_metadata?.execution_status || res.confidence_notes || "Evidence Grounded",
+        generatedAt: new Date(res.created_at).toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        status: "Draft Advisory",
+      });
+
+      setWorkflowState("draft_generated");
+      toast.success("SOAP Draft Generated", {
+        description: `Draft ID: ${res.note_id}. Verified deterministic medication safety.`,
+      });
+      setTimeout(() => {
+        setWorkflowState("awaiting_review");
+      }, 600);
+    } catch (err: any) {
+      console.error("Clinical note generation error:", err);
+      const errMsg =
+        err.response?.data?.detail || err.message || "Failed to contact backend API.";
+      const errStr = typeof errMsg === "string" ? errMsg : JSON.stringify(errMsg);
+      setGenerationError(errStr);
+      setActiveBackendNote(null);
+      setNoteProvenance("none");
+      toast.error("Generation Issue", {
+        description: errStr,
       });
     } finally {
       setIsGeneratingNote(false);
-      setTimeout(() => {
-        setWorkflowState("awaiting_review");
-      }, 500);
-    }
-  };
-
-  // Save Draft Note with Backend Amendment Persistence
-  const handleSaveDraft = async () => {
-    setIsEditingNote(false);
-
-    if (!activeBackendNote) {
-      toast.info("Draft Note Saved Locally", {
-        description: "Edits stored locally. Generate note via backend to persist in SQLite database.",
-      });
-      return;
-    }
-
-    setIsSavingDraft(true);
-    const doctorName = doctor?.name
-      ? `${doctor.name} (${doctor.role || "Consultant"})`
-      : "Dr. Anika Rao, MBBS, MD (Synthetic Demo Clinician)";
-
-    const baseSoap = activeBackendNote.edited_soap || activeBackendNote.soap;
-    const editedSoapPayload = {
-      subjective: {
-        chief_complaint: clinicalNote.chiefComplaint,
-        reported_symptoms: clinicalNote.symptoms,
-        history_of_present_illness: clinicalNote.relevantHistory,
-        pertinent_negatives: clinicalNote.uncertaintiesAndNegations,
-        evidence: baseSoap.subjective?.evidence || [],
-      },
-      objective: {
-        vital_signs_summary: clinicalNote.observations,
-        physical_examination: baseSoap.objective?.physical_examination || [],
-        investigations_reviewed: baseSoap.objective?.investigations_reviewed || [],
-        evidence: baseSoap.objective?.evidence || [],
-      },
-      assessment: {
-        primary_impression: clinicalNote.clinicianAssessment,
-        differential_diagnoses: baseSoap.assessment?.differential_diagnoses || [],
-        chronic_conditions_status: baseSoap.assessment?.chronic_conditions_status || [],
-        evidence: baseSoap.assessment?.evidence || [],
-      },
-      plan: {
-        diagnostic_workup: baseSoap.plan?.diagnostic_workup || [],
-        proposed_medications: clinicalNote.treatmentPlan
-          .split("\n")
-          .map((s) => s.replace(/^[•\-\*]\s*/, "").trim())
-          .filter(Boolean),
-        patient_instructions: baseSoap.plan?.patient_instructions || [],
-        red_flag_warnings: baseSoap.plan?.red_flag_warnings || [],
-        follow_up: baseSoap.plan?.follow_up || "[Follow-up schedule not documented]",
-        evidence: baseSoap.plan?.evidence || [],
-      },
-    };
-
-    try {
-      const reviewed = await apiClient.reviewClinicalNote(activeBackendNote.note_id, {
-        action: "amend",
-        reviewing_doctor: doctorName,
-        doctor_comments: "Draft amended by clinician during OPD consultation.",
-        edited_soap: editedSoapPayload,
-      });
-
-      if (reviewed && (reviewed.status as any) === "reviewed_with_edits") {
-        setActiveBackendNote(reviewed);
-        setClinicalNote((prev) => ({
-          ...prev,
-          status: "Draft Advisory (Amended)",
-        }));
-        toast.success("Draft Edits Persisted", {
-          description: `Backend note #${reviewed.note_id} updated with clinical amendments. Remains draft awaiting signature.`,
-        });
-      } else {
-        toast.error("Failed to Persist Draft Edits", {
-          description: "Server did not confirm amendment persistence. Local changes preserved.",
-        });
-      }
-    } catch (err: any) {
-      toast.error("Draft Persistence Error", {
-        description: err.message || "Could not reach backend to persist amended draft.",
-      });
-    } finally {
-      setIsSavingDraft(false);
     }
   };
 
   // Doctor Approval Sign-off
   const handleApproveNote = async () => {
-    // Physician identity must originate from authenticated doctor session or designated synthetic clinician
     const doctorName = doctor?.name
       ? `${doctor.name} (${doctor.role || "Consultant"})`
       : "Dr. Anika Rao, MBBS, MD (Synthetic Demo Clinician)";
@@ -462,15 +614,284 @@ export function ConsultationWorkspacePage() {
           description: `Note #${reviewed.note_id} marked '${reviewed.status}' by ${reviewed.reviewing_doctor || doctorName} in SQLite.`,
         });
       } else {
-        // Keep draft status if backend did not confirm approval
         toast.error("Approval Rejected by Backend", {
           description: "Status transition was rejected by server. Draft status preserved.",
         });
       }
-    } catch (err) {
+    } catch {
       toast.error("Backend Review Submission Failed", {
         description: "Could not persist approval status to backend server. Draft status preserved.",
       });
+    }
+  };
+
+  // Save Draft Note (Persists to backend SQLite database)
+  const handleSaveDraft = async () => {
+    setIsEditingNote(false);
+    setIsNoteEdited(true);
+
+    if (backendNoteId && activeBackendNote) {
+      setIsSavingDraft(true);
+      try {
+        const baseSoap = activeBackendNote.edited_soap || activeBackendNote.soap;
+
+        // Parse proposed medications vs patient instructions vs follow-up from treatmentPlan
+        const planLines = (clinicalNote.treatmentPlan || "")
+          .split("\n")
+          .map((l) => l.replace(/^[•\-\*]\s*/, "").trim())
+          .filter(Boolean);
+
+        const updatedFollowUp =
+          planLines.find((l) => l.toLowerCase().startsWith("follow-up:")) ||
+          baseSoap.plan.follow_up;
+        const nonFollowUpLines = planLines.filter(
+          (l) => !l.toLowerCase().startsWith("follow-up:"),
+        );
+
+        // Common dosage/medication indicators for clinical extraction
+        const medIndicators = [
+          "mg", "ml", "mcg", "tablet", "tab", "capsule", "cap", "syrup",
+          "daily", "tds", "bd", "od", "prn", "sos", "amoxicillin", "paracetamol",
+          "metformin", "azithromycin", "ciprofloxacin", "aspirin", "ibuprofen",
+          "antibiotic", "drops", "ointment", "dose", "capsules", "tablets"
+        ];
+        const updatedProposedMeds = nonFollowUpLines.filter((line) => {
+          const lower = line.toLowerCase();
+          return (
+            medIndicators.some((k) => lower.includes(k)) ||
+            baseSoap.plan.proposed_medications.some((m) =>
+              line.toLowerCase().includes(m.toLowerCase()) || m.toLowerCase().includes(line.toLowerCase())
+            )
+          );
+        });
+        const updatedInstructions = nonFollowUpLines.filter(
+          (line) => !updatedProposedMeds.includes(line),
+        );
+
+        const updatedSoapPayload: SOAPPayload = {
+          subjective: {
+            chief_complaint: clinicalNote.chiefComplaint || baseSoap.subjective.chief_complaint,
+            history_of_present_illness: clinicalNote.relevantHistory || baseSoap.subjective.history_of_present_illness,
+            reported_symptoms: clinicalNote.symptoms.length > 0 ? clinicalNote.symptoms : baseSoap.subjective.reported_symptoms,
+            pertinent_negatives: baseSoap.subjective.pertinent_negatives,
+            evidence: baseSoap.subjective.evidence,
+          },
+          objective: {
+            vital_signs_summary: baseSoap.objective.vital_signs_summary,
+            physical_examination: clinicalNote.observations ? [clinicalNote.observations] : baseSoap.objective.physical_examination,
+            investigations_reviewed: baseSoap.objective.investigations_reviewed,
+            evidence: baseSoap.objective.evidence,
+          },
+          assessment: {
+            primary_impression: clinicalNote.clinicianAssessment || baseSoap.assessment.primary_impression,
+            differential_diagnoses: baseSoap.assessment.differential_diagnoses,
+            chronic_conditions_status: baseSoap.assessment.chronic_conditions_status,
+            evidence: baseSoap.assessment.evidence,
+          },
+          plan: {
+            diagnostic_workup: baseSoap.plan.diagnostic_workup,
+            proposed_medications: updatedProposedMeds,
+            patient_instructions: updatedInstructions.length > 0 ? updatedInstructions : baseSoap.plan.patient_instructions,
+            red_flag_warnings: baseSoap.plan.red_flag_warnings,
+            follow_up: updatedFollowUp,
+            evidence: baseSoap.plan.evidence,
+          },
+          patient_context: baseSoap.patient_context,
+        };
+
+        const res = await saveClinicalSOAPNoteDraft(backendNoteId, {
+          edited_soap: updatedSoapPayload,
+          doctor_comments: "Saved interim draft edits prior to final verification.",
+        });
+
+        setActiveBackendNote(res);
+        setBackendMedSafety(res.medication_safety || null);
+        if (res.unextracted_or_missing) {
+          setBackendMissingInfo(res.unextracted_or_missing);
+        }
+
+        toast.success("Draft Note Saved", {
+          description: "Changes persisted to backend database. SAFEGUARD recalculated. Status remains Draft.",
+        });
+        return;
+      } catch (err: any) {
+        console.error("Failed to save draft to backend:", err);
+        const errMsg = err.response?.data?.detail || err.message || "Failed to persist draft note to backend.";
+        const errStr = typeof errMsg === "string" ? errMsg : JSON.stringify(errMsg);
+        setGenerationError(errStr);
+        toast.error("Save Draft Failed", {
+          description: errStr,
+        });
+        return;
+      } finally {
+        setIsSavingDraft(false);
+      }
+    }
+
+    toast.info("Draft Note Saved", {
+      description: "Note changes stored in local session. Generate a backend draft to persist to hospital database.",
+    });
+  };
+
+  // Review Modal State (TC-19)
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [reviewerName, setReviewerName] = useState("Dr. Harshitha (Demonstration Reviewer)");
+  const [reviewerComments, setReviewerComments] = useState("Clinically verified against patient EHR and approved for outpatient record.");
+  const [reviewAction, setReviewAction] = useState<"approved" | "reviewed_with_edits" | "rejected">("approved");
+  const [isSubmittingReview, setIsSubmittingReview] = useState(false);
+  const [reviewModalError, setReviewModalError] = useState<string | null>(null);
+
+  const handleOpenReviewModal = () => {
+    if (!backendNoteId) {
+      toast.error("No Note Generated", {
+        description: "Please generate a SOAP draft before performing doctor review and sign-off.",
+      });
+      return;
+    }
+    setReviewModalError(null);
+    setReviewAction(isNoteEdited ? "reviewed_with_edits" : "approved");
+    setIsReviewModalOpen(true);
+  };
+
+  const handleConfirmReview = async () => {
+    if (!reviewerName.trim()) {
+      setReviewModalError("Reviewer display name is required.");
+      return;
+    }
+    if (!backendNoteId || !activeBackendNote) {
+      setReviewModalError("No active clinical note selected for review.");
+      return;
+    }
+
+    // Check for unresolved critical contraindication before approval
+    if (reviewAction === "approved" || reviewAction === "reviewed_with_edits") {
+      const activeSafety = backendMedSafety || activeBackendNote.medication_safety;
+      if (activeSafety && (activeSafety.has_critical_contraindication || activeSafety.overall_status === "critical")) {
+        const contra = activeSafety.warnings?.find(
+          (w) => w.severity === "critical" || w.rule_id === "ALLERGY-CONF-001"
+        );
+        const contraMsg = contra
+          ? `[${contra.rule_id}] ${contra.affected_medication}: ${contra.explanation || contra.message}`
+          : "Unresolved critical allergy contraindication.";
+        setReviewModalError(
+          `Cannot sign off on clinical note with unresolved critical contraindication: ${contraMsg}. Please remove or amend the contraindicated medication in the treatment plan first.`
+        );
+        return;
+      }
+    }
+
+    setIsSubmittingReview(true);
+    setReviewModalError(null);
+
+    try {
+      let editedSoapPayload: SOAPPayload | undefined = undefined;
+      if (reviewAction === "reviewed_with_edits" || isNoteEdited) {
+        const baseSoap = activeBackendNote.edited_soap || activeBackendNote.soap;
+        const planLines = (clinicalNote.treatmentPlan || "")
+          .split("\n")
+          .map((l) => l.replace(/^[•\-\*]\s*/, "").trim())
+          .filter(Boolean);
+
+        const updatedFollowUp =
+          planLines.find((l) => l.toLowerCase().startsWith("follow-up:")) ||
+          baseSoap.plan.follow_up;
+        const nonFollowUpLines = planLines.filter(
+          (l) => !l.toLowerCase().startsWith("follow-up:"),
+        );
+
+        const medIndicators = [
+          "mg", "ml", "mcg", "tablet", "tab", "capsule", "cap", "syrup",
+          "daily", "tds", "bd", "od", "prn", "sos", "amoxicillin", "paracetamol",
+          "metformin", "azithromycin", "ciprofloxacin", "aspirin", "ibuprofen",
+          "antibiotic", "drops", "ointment", "dose", "capsules", "tablets"
+        ];
+        const updatedProposedMeds = nonFollowUpLines.filter((line) => {
+          const lower = line.toLowerCase();
+          return (
+            medIndicators.some((k) => lower.includes(k)) ||
+            baseSoap.plan.proposed_medications.some((m) =>
+              line.toLowerCase().includes(m.toLowerCase()) || m.toLowerCase().includes(line.toLowerCase())
+            )
+          );
+        });
+        const updatedInstructions = nonFollowUpLines.filter(
+          (line) => !updatedProposedMeds.includes(line),
+        );
+
+        editedSoapPayload = {
+          subjective: {
+            chief_complaint: clinicalNote.chiefComplaint || baseSoap.subjective.chief_complaint,
+            history_of_present_illness: clinicalNote.relevantHistory || baseSoap.subjective.history_of_present_illness,
+            reported_symptoms: clinicalNote.symptoms.length > 0 ? clinicalNote.symptoms : baseSoap.subjective.reported_symptoms,
+            pertinent_negatives: baseSoap.subjective.pertinent_negatives,
+            evidence: baseSoap.subjective.evidence,
+          },
+          objective: {
+            vital_signs_summary: baseSoap.objective.vital_signs_summary,
+            physical_examination: clinicalNote.observations ? [clinicalNote.observations] : baseSoap.objective.physical_examination,
+            investigations_reviewed: baseSoap.objective.investigations_reviewed,
+            evidence: baseSoap.objective.evidence,
+          },
+          assessment: {
+            primary_impression: clinicalNote.clinicianAssessment || baseSoap.assessment.primary_impression,
+            differential_diagnoses: baseSoap.assessment.differential_diagnoses,
+            chronic_conditions_status: baseSoap.assessment.chronic_conditions_status,
+            evidence: baseSoap.assessment.evidence,
+          },
+          plan: {
+            diagnostic_workup: baseSoap.plan.diagnostic_workup,
+            proposed_medications: updatedProposedMeds,
+            patient_instructions: updatedInstructions.length > 0 ? updatedInstructions : baseSoap.plan.patient_instructions,
+            red_flag_warnings: baseSoap.plan.red_flag_warnings,
+            follow_up: updatedFollowUp,
+            evidence: baseSoap.plan.evidence,
+          },
+          patient_context: baseSoap.patient_context,
+        };
+      }
+
+      const res = await reviewClinicalSOAPNote(backendNoteId, {
+        reviewing_doctor: reviewerName.trim(),
+        action: reviewAction,
+        doctor_comments: reviewerComments.trim(),
+        edited_soap: editedSoapPayload,
+      });
+
+      setActiveBackendNote(res);
+      if (res.medication_safety) {
+        setBackendMedSafety(res.medication_safety);
+      }
+
+      const statusLabel =
+        reviewAction === "approved"
+          ? "Doctor Approved & Signed"
+          : reviewAction === "reviewed_with_edits"
+            ? "Doctor Reviewed with Edits & Signed"
+            : "Doctor Rejected Note";
+
+      setClinicalNote((prev) => ({
+        ...prev,
+        status: statusLabel as any,
+        signedBy: reviewerName.trim(),
+        signedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      }));
+      setWorkflowState("approved");
+      setIsEditingNote(false);
+      setIsReviewModalOpen(false);
+
+      toast.success("Clinical Note Reviewed & Signed", {
+        description: `Signed by ${reviewerName.trim()} with action '${reviewAction}'. Stored in EHR repository.`,
+      });
+    } catch (err: any) {
+      console.error("Review sign-off failure:", err);
+      const errMsg = err.response?.data?.detail || err.message || "Failed to sign note on backend.";
+      const errStr = typeof errMsg === "string" ? errMsg : JSON.stringify(errMsg);
+      setReviewModalError(errStr);
+      toast.error("Review Sign-off Failed", {
+        description: errStr,
+      });
+    } finally {
+      setIsSubmittingReview(false);
     }
   };
 
@@ -491,7 +912,7 @@ export function ConsultationWorkspacePage() {
 
     setTranscriptTurns((prev) => [...prev, newTurn]);
     setManualTranscriptInput("");
-    setListenMode("stream");
+    setListenMode("live");
     toast.success("Transcript Appended", {
       description: "Manual clinical dictation processed into dialogue stream.",
     });
@@ -505,7 +926,7 @@ export function ConsultationWorkspacePage() {
         description: `Processing ${file.name} (${(file.size / 1024 / 1024).toFixed(1)} MB)...`,
       });
       setTimeout(() => {
-        setListenMode("stream");
+        setListenMode("live");
         setWorkflowState("transcribed");
         toast.success("Audio File Ingested", {
           description: "Multilingual transcription generated with 98.6% speech confidence.",
@@ -533,15 +954,15 @@ export function ConsultationWorkspacePage() {
       {/* ====================================================================
           TOP WORKFLOW PROGRESSION STEPPER & ACTION BAR
           ==================================================================== */}
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-xs">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-xs overflow-hidden max-w-full">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           {/* Left: Consultation ID & Encounter Context */}
           <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-xl bg-accent/15 text-accent font-bold text-sm">
+            <div className="grid size-10 place-items-center rounded-xl bg-accent/15 text-accent font-bold text-sm shrink-0">
               <Stethoscope className="size-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-display text-base font-bold text-foreground">
                   Clinical Consultation Workspace
                 </span>
@@ -552,26 +973,57 @@ export function ConsultationWorkspacePage() {
                   {session.room}
                 </Badge>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5 truncate">
                 Attending: {doctor?.name || session.doctorName} • Department: {session.department} • Started: {session.startedAt}
               </p>
             </div>
           </div>
 
-          {/* Right: Quick Patient Switcher & Status */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-muted-foreground">
-              Active Patient:
+          {/* Right: Quick Patient Switcher & Encounter Selection */}
+          <div className="flex flex-wrap items-center gap-2 max-w-full">
+            <span className="text-xs font-semibold text-muted-foreground shrink-0">
+              Patient:
             </span>
             <select
               value={selectedPatientId}
               onChange={(e) => handlePatientSwitch(e.target.value)}
               aria-label="Switch active patient for consultation"
-              className="h-8 rounded-lg border border-border bg-input px-2.5 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="h-8 max-w-[210px] sm:max-w-xs md:max-w-none truncate rounded-lg border border-border bg-input px-2.5 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
-              {allPatients.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} (#{p.id}) — {p.age}y {p.gender}
+              <optgroup label="Verified Synthetic EHR Patients">
+                <option value="SYN-PAT-001">
+                  Ramesh Kumar (SYN-PAT-001) — 51y Male [Verified EHR]
+                </option>
+                <option value="SYN-PAT-002">
+                  Sunita Devi (SYN-PAT-002) — 38y Female [Verified EHR]
+                </option>
+                <option value="SYN-PAT-003">
+                  David D&apos;Souza (SYN-PAT-003) — 64y Male [Verified EHR]
+                </option>
+              </optgroup>
+              <optgroup label="Other Demonstration Profiles">
+                {allPatients
+                  .filter((p) => !["SYN-PAT-001", "SYN-PAT-002", "SYN-PAT-003"].includes(p.id))
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name} (#{p.id}) — {p.age}y {p.gender}
+                    </option>
+                  ))}
+              </optgroup>
+            </select>
+
+            <span className="text-xs font-semibold text-muted-foreground ml-1 shrink-0">
+              Encounter:
+            </span>
+            <select
+              value={selectedEncounterId}
+              onChange={(e) => setSelectedEncounterId(e.target.value)}
+              aria-label="Select encounter"
+              className="h-8 max-w-[150px] sm:max-w-none truncate rounded-lg border border-border bg-input px-2.5 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            >
+              {availableEncounters.map((enc) => (
+                <option key={enc.id} value={enc.id}>
+                  {enc.id} ({enc.date})
                 </option>
               ))}
             </select>
@@ -580,19 +1032,23 @@ export function ConsultationWorkspacePage() {
               variant={
                 workflowState === "approved"
                   ? "success"
-                  : workflowState === "recording"
-                    ? "teal"
-                    : "warning"
+                  : isListening
+                    ? "danger"
+                    : workflowState === "draft_generated"
+                      ? "teal"
+                      : "outline"
               }
               size="sm"
-              dot={workflowState === "recording"}
-              pulse={workflowState === "recording"}
+              dot={isListening}
+              pulse={isListening}
             >
               {workflowState === "approved"
                 ? "Signed & EHR Committed"
-                : workflowState === "recording"
-                  ? "Live Ambient Audio"
-                  : "Review Pending"}
+                : isListening
+                  ? "Live Microphone Active"
+                  : workflowState === "draft_generated"
+                    ? "Draft Generated"
+                    : "Standby"}
             </Badge>
           </div>
         </div>
@@ -655,13 +1111,36 @@ export function ConsultationWorkspacePage() {
               Browse Patient Directory
             </Button>
             <Button
-              variant="danger"
+              variant="destructive"
               size="xs"
-              onClick={() => handlePatientSwitch("AM-94021")}
+              onClick={() => handlePatientSwitch("SYN-PAT-001")}
             >
-              Reset to Demo Patient (AM-94021)
+              Reset to Demo Patient (SYN-PAT-001)
             </Button>
           </div>
+        </div>
+      )}
+
+      {/* Backend Generation Error Notification */}
+      {generationError && (
+        <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive flex items-center justify-between shadow-xs">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="size-4 shrink-0 text-destructive" />
+            <div>
+              <span className="font-bold block text-[11px] uppercase tracking-wider">
+                Backend LLM Service Notification
+              </span>
+              <span className="text-destructive/90">{generationError}</span>
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={() => setGenerationError(null)}
+            className="text-destructive hover:bg-destructive/20 h-6 px-1.5 shrink-0"
+          >
+            <X className="size-3.5" />
+          </Button>
         </div>
       )}
 
@@ -708,34 +1187,49 @@ export function ConsultationWorkspacePage() {
       {/* ====================================================================
           THREE-PANEL CLINICAL WORKSPACE
           1. LEFT PANEL: Patient Context (3 cols)
-          2. CENTRE PANEL: LISTEN Scribe (5 cols)
-          3. RIGHT PANEL: Clinical Notes & Safety (4 cols)
+          2. CENTRE PANEL: LISTEN Scribe (4 cols)
+          3. RIGHT PANEL: Clinical Notes & Safety (5 cols)
           ==================================================================== */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start lg:h-[calc(100vh-13.5rem)] lg:min-h-[600px]">
         {/* ==================================================================
             PANEL 1: PATIENT CONTEXT (LEFT PANEL — 3 COLS)
             ================================================================== */}
         <div
           className={cn(
-            "space-y-4 lg:col-span-3",
+            "space-y-4 lg:col-span-3 lg:h-full lg:overflow-y-auto lg:pr-1.5 clinical-scrollbar",
             activeMobilePanel !== "context" && "hidden lg:block",
           )}
         >
           {/* Patient Identity & Demographics */}
           <Card>
             <CardHeader className="pb-3 border-b border-border/70">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <CardTitle className="text-base">{patient.name}</CardTitle>
+              <div className="flex items-center gap-3">
+                <div className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border/80 shadow-xs bg-muted">
+                  {patient.avatar ? (
+                    <img
+                      src={patient.avatar}
+                      alt={patient.name}
+                      className="size-full object-cover"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = "none";
+                      }}
+                    />
+                  ) : null}
+                  <div className="absolute inset-0 grid place-items-center bg-accent/15 font-bold text-xs text-accent -z-10">
+                    {patient.name.slice(0, 2).toUpperCase()}
+                  </div>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <CardTitle className="text-base truncate">{patient.name}</CardTitle>
+                    <Badge variant="outline" size="sm" className="shrink-0 text-[10px]">
+                      {patient.age}y • {patient.gender}
+                    </Badge>
                   </div>
                   <CardDescription className="text-xs mt-0.5">
                     MRN: <span className="font-mono font-bold text-accent">#{patient.id}</span>
                   </CardDescription>
                 </div>
-                <Badge variant="outline" size="sm">
-                  {patient.age}y • {patient.gender}
-                </Badge>
               </div>
             </CardHeader>
             <CardContent className="space-y-3 pt-3 text-xs">
@@ -915,11 +1409,11 @@ export function ConsultationWorkspacePage() {
         </div>
 
         {/* ==================================================================
-            PANEL 2: LISTEN (CENTRE PANEL — 5 COLS)
+            PANEL 2: LISTEN (CENTRE PANEL — 4 COLS)
             ================================================================== */}
         <div
           className={cn(
-            "space-y-4 lg:col-span-5",
+            "space-y-4 lg:col-span-4 lg:h-full lg:overflow-y-auto lg:pr-1.5 clinical-scrollbar",
             activeMobilePanel !== "listen" && "hidden lg:block",
           )}
         >
@@ -928,339 +1422,469 @@ export function ConsultationWorkspacePage() {
               <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Mic className="size-4.5 text-accent animate-pulse" />
+                    <Mic className={cn("size-4.5 text-accent", isListening && "animate-pulse text-red-500")} />
                     <CardTitle className="text-base font-bold text-foreground">
-                      LISTEN — Multilingual Clinical Scribe
+                      LISTEN — Clinical Consultation Scribe
                     </CardTitle>
                   </div>
                   <CardDescription className="text-xs mt-0.5">
-                    Real-time ambient consultation capture with speech-to-clinical entity extraction.
+                    Live speech-to-text dictation and multilingual consultation capture.
                   </CardDescription>
                 </div>
 
-                {/* Recording Status & Live Timer */}
+                {/* Microphone Recording Status & Indicator */}
                 <div className="flex items-center gap-2 self-start rounded-xl border border-border bg-muted/40 px-3 py-1.5">
                   <span
                     className={cn(
-                      "size-2.5 rounded-full",
-                      isRecording ? "bg-red-500 animate-ping" : "bg-muted-foreground",
+                      "size-2.5 rounded-full transition-all",
+                      isListening ? "bg-red-500 animate-ping" : isSimulationRecording ? "bg-amber-500 animate-ping" : "bg-muted-foreground/60",
                     )}
                   />
-                  <span className="font-mono font-bold text-sm text-foreground">
-                    {formatTimer(recordingSeconds)}
+                  <span className="font-mono font-bold text-xs text-foreground">
+                    {isListening ? "RECORDING" : isSimulationRecording ? formatTimer(recordingSeconds) : "IDLE"}
                   </span>
                   <span className="text-[10px] text-muted-foreground uppercase font-semibold">
-                    {isRecording ? "Live" : "Paused"}
+                    {listenMode === "live" ? "Live Mic" : listenMode === "manual" ? "Manual" : "Simulation"}
                   </span>
                 </div>
               </div>
 
-              {/* Language Selector Strip */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2.5">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Languages className="size-3.5 text-accent" />
-                  <span className="font-medium text-foreground">Target Language:</span>
-                </div>
+              {/* Mode Selection Strip */}
+              <div className="mt-3 flex rounded-lg border border-border bg-card p-1 text-xs font-semibold gap-1">
+                <button
+                  type="button"
+                  onClick={() => setListenMode("live")}
+                  className={cn(
+                    "flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md transition-colors",
+                    listenMode === "live"
+                      ? "bg-accent text-accent-foreground shadow-xs font-bold"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Mic className="size-3.5" />
+                  <span>Live Microphone</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setListenMode("manual")}
+                  className={cn(
+                    "flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md transition-colors",
+                    listenMode === "manual"
+                      ? "bg-accent text-accent-foreground shadow-xs font-bold"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Edit3 className="size-3.5" />
+                  <span>Manual Input</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setListenMode("simulation")}
+                  className={cn(
+                    "flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md transition-colors",
+                    listenMode === "simulation"
+                      ? "bg-amber-600 text-white shadow-xs font-bold"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Play className="size-3.5" />
+                  <span>Simulation Mode</span>
+                </button>
+              </div>
 
-                <div className="flex gap-1 rounded-lg border border-border bg-muted/30 p-0.5 text-xs">
-                  {(["Kannada", "Hindi", "English", "Code-Mixed"] as const).map((lang) => (
+              {/* Target Language Strip */}
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-border/50 pt-2 text-xs">
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <Languages className="size-3.5 text-accent" />
+                  <span className="font-medium text-foreground">Speech Language:</span>
+                </div>
+                <div className="flex gap-1 rounded-lg border border-border bg-muted/30 p-0.5">
+                  {(["English", "Kannada", "Hindi"] as const).map((lang) => (
                     <button
                       key={lang}
                       type="button"
                       onClick={() => setSelectedLanguage(lang)}
                       className={cn(
-                        "rounded px-2.5 py-1 font-medium transition-colors text-xs",
+                        "rounded px-2.5 py-0.5 text-xs font-medium transition-colors",
                         selectedLanguage === lang
                           ? "bg-card text-foreground font-bold shadow-xs"
                           : "text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      {lang === "Kannada" ? "ಕನ್ನಡ" : lang === "Hindi" ? "हिंदी" : lang}
+                      {lang === "Kannada" ? "ಕನ್ನಡ (kn-IN)" : lang === "Hindi" ? "हिंदी (hi-IN)" : "English (en-IN)"}
                     </button>
                   ))}
                 </div>
               </div>
             </CardHeader>
 
-            <CardContent className="space-y-4 pt-4">
-              {/* Audio Visualizer Waveform Bar */}
-              <div className="rounded-xl border border-border bg-card p-3 space-y-2">
-                <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                  <span className="flex items-center gap-1.5 font-medium text-foreground">
-                    <Volume2 className="size-3.5 text-accent" />
-                    Acoustic Input Spectrum (Dual Channel Array)
-                  </span>
-                  <span className="font-mono text-[10px]">Sampling: 44.1 kHz PCM</span>
-                </div>
+            <CardContent className="space-y-4 pt-4 text-xs">
+              {/* ==========================================================
+                  MODE 1: LIVE MICROPHONE SCRIBE (Web Speech API)
+                  ========================================================== */}
+              {listenMode === "live" && (
+                <div className="space-y-3.5">
+                  {/* Privacy Disclosure Notice */}
+                  <div className="rounded-xl border border-border/80 bg-muted/40 p-3 text-xs text-muted-foreground flex items-start gap-2.5">
+                    <Lock className="size-4 shrink-0 text-accent mt-0.5" />
+                    <div className="space-y-0.5">
+                      <span className="font-bold text-foreground text-[11px] uppercase tracking-wider block">
+                        Live Speech Privacy Disclosure
+                      </span>
+                      <p className="text-[11px] leading-relaxed">
+                        Live microphone speech uses your browser&apos;s native SpeechRecognition service.
+                        Audio signals may be evaluated by browser cloud providers.
+                        <strong> Do NOT speak real Protected Health Information (PHI)</strong> or real patient identifiers during testing.
+                      </p>
+                    </div>
+                  </div>
 
-                {/* Animated Waveform Bars */}
-                <div className="flex h-10 items-end justify-between gap-1 px-1">
-                  {[
-                    30, 65, 80, 45, 95, 55, 75, 90, 40, 85, 90, 35, 60, 75, 90,
-                    50, 70, 85, 40, 60, 95, 80, 50, 35, 65, 80, 45, 90, 60, 75,
-                    85, 40, 70, 90, 55, 35, 65, 80, 50, 95,
-                  ].map((height, i) => (
-                    <span
-                      key={i}
-                      style={{
-                        height: isRecording ? `${height}%` : "18%",
-                      }}
-                      className={cn(
-                        "w-1 rounded-full transition-all duration-200",
-                        isRecording
-                          ? "bg-accent/80 hover:bg-accent"
-                          : "bg-muted-foreground/30",
-                      )}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              {/* Primary Recording Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/20 p-2.5">
-                <div className="flex items-center gap-2">
-                  {isRecording ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={handlePauseRecording}
-                      leftIcon={<Pause className="size-4 text-warning" />}
-                    >
-                      Pause
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="teal"
-                      size="sm"
-                      onClick={handleStartRecording}
-                      leftIcon={<Play className="size-4" />}
-                    >
-                      Resume Scribe
-                    </Button>
+                  {/* Browser Support Check Warning */}
+                  {!isSpeechSupported && (
+                    <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive flex items-start gap-2.5">
+                      <AlertCircle className="size-4 shrink-0 text-destructive mt-0.5" />
+                      <div>
+                        <span className="font-bold block text-[11px] uppercase tracking-wider">
+                          Web Speech Recognition Unsupported
+                        </span>
+                        <p className="text-[11px] text-destructive/90 leading-relaxed">
+                          Your current web browser does not support the Web Speech API (window.SpeechRecognition).
+                          Please open this application in <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong>, or use the <strong>Manual Input</strong> tab.
+                        </p>
+                      </div>
+                    </div>
                   )}
 
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={handleStopRecording}
-                    leftIcon={<Square className="size-3.5" />}
-                  >
-                    Stop & Process
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={handleResetRecording}
-                    leftIcon={<RotateCcw className="size-3.5" />}
-                  >
-                    Reset
-                  </Button>
-                </div>
-
-                {/* Scribe Input Mode Selector */}
-                <div className="flex rounded-lg border border-border bg-card p-0.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => setListenMode("stream")}
-                    className={cn(
-                      "px-2.5 py-1 rounded font-medium transition-colors",
-                      listenMode === "stream"
-                        ? "bg-muted text-foreground font-bold"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    Live Speech
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setListenMode("manual")}
-                    className={cn(
-                      "px-2.5 py-1 rounded font-medium transition-colors",
-                      listenMode === "manual"
-                        ? "bg-muted text-foreground font-bold"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    Manual Note
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setListenMode("upload")}
-                    className={cn(
-                      "px-2.5 py-1 rounded font-medium transition-colors",
-                      listenMode === "upload"
-                        ? "bg-muted text-foreground font-bold"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    Upload Audio
-                  </button>
-                </div>
-              </div>
-
-              {/* Simulation Disclaimer Callout */}
-              <div className="rounded-lg border border-border/80 bg-muted/40 p-2.5 text-[11px] text-muted-foreground flex items-center gap-2">
-                <Info className="size-4 shrink-0 text-accent" />
-                <span>
-                  <strong>Interactive Simulation:</strong> Ambient speech playback demonstrating real-time Kannada-English code mixing and clinical extraction. Zero live external audio recorded.
-                </span>
-              </div>
-
-              {/* MODE 1: LIVE SPEECH DIALOGUE STREAM */}
-              {listenMode === "stream" && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs font-semibold text-foreground">
-                    <span>Multi-turn Transcription Stream ({transcriptTurns.length} turns)</span>
-                    <Badge variant="teal" size="sm">Code-Mixed ASR</Badge>
-                  </div>
-
-                  <div className="max-h-[380px] overflow-y-auto space-y-3 pr-1 text-xs">
-                    {transcriptTurns.map((turn) => {
-                      const isDoc = turn.speaker === "doctor";
-                      return (
-                        <div
-                          key={turn.id}
-                          className={cn(
-                            "rounded-xl border p-3 space-y-1.5 transition-colors",
-                            isDoc
-                              ? "border-border/80 bg-muted/30 ml-4"
-                              : "border-accent/30 bg-card mr-4",
-                          )}
-                        >
-                          <div className="flex items-center justify-between text-[11px]">
-                            <div className="flex items-center gap-1.5">
-                              <span
-                                className={cn(
-                                  "font-bold",
-                                  isDoc ? "text-foreground" : "text-accent",
-                                )}
-                              >
-                                {turn.speakerName}
-                              </span>
-                              <span className="text-muted-foreground">({turn.language})</span>
-                            </div>
-                            <span className="font-mono text-muted-foreground text-[10px]">
-                              {turn.timestamp}
-                            </span>
-                          </div>
-
-                          {/* Original Native Speech */}
-                          <p className="text-foreground leading-relaxed font-normal">
-                            &quot;{turn.originalText}&quot;
-                          </p>
-
-                          {/* Clinical Translation */}
-                          {turn.translation && turn.translation !== turn.originalText && (
-                            <div className="rounded-md bg-accent/5 p-2 text-[11px] text-accent border border-accent/15 leading-relaxed">
-                              <span className="font-bold mr-1">[Clinical Translation]:</span>
-                              {turn.translation}
-                            </div>
-                          )}
-
-                          {/* Turn-level Extracted Entities */}
-                          {turn.entities && turn.entities.length > 0 && (
-                            <div className="flex flex-wrap gap-1 pt-1">
-                              {turn.entities.map((ent, i) => (
-                                <Badge
-                                  key={i}
-                                  variant={ent.includes("Negated") ? "success" : "teal"}
-                                  size="sm"
-                                  className="text-[10px]"
-                                >
-                                  {ent}
-                                </Badge>
-                              ))}
-                            </div>
-                          )}
+                  {/* Recognition Error Alert */}
+                  {speechError && (
+                    <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200 flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="size-4 shrink-0 text-amber-600 mt-0.5" />
+                        <div>
+                          <span className="font-bold block text-[11px] uppercase tracking-wider">
+                            Speech Recognition Error
+                          </span>
+                          <p className="text-[11px] leading-relaxed">{speechError}</p>
                         </div>
-                      );
-                    })}
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        onClick={clearSpeechError}
+                        className="h-6 px-1.5 text-amber-900 dark:text-amber-200 hover:bg-amber-500/20"
+                      >
+                        <X className="size-3.5" />
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* Microphone Action Control Bar */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card p-3 shadow-2xs">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={cn(
+                          "size-3 rounded-full transition-all",
+                          isListening ? "bg-red-500 animate-ping" : "bg-muted-foreground/40",
+                        )}
+                      />
+                      <span className="font-bold text-xs text-foreground">
+                        {isListening ? "Listening Active (Speak now)" : "Microphone Inactive"}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {isListening ? (
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={stopListening}
+                          leftIcon={<MicOff className="size-4" />}
+                        >
+                          Stop Listening
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="teal"
+                          size="sm"
+                          onClick={startListening}
+                          disabled={!isSpeechSupported}
+                          leftIcon={<Mic className="size-4" />}
+                        >
+                          Start Listening
+                        </Button>
+                      )}
+
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          resetSpeechTranscript();
+                          setEditableLiveTranscript("");
+                        }}
+                        leftIcon={<RotateCcw className="size-3.5" />}
+                      >
+                        Clear
+                      </Button>
+                    </div>
                   </div>
 
-                  {/* Extracted Clinical Concepts Strip */}
-                  <div className="pt-2 border-t border-border space-y-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                      Continuous Concept Extraction (NLP Engine)
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {session.extractedEntities.map((ent, idx) => (
-                        <Badge
-                          key={idx}
-                          variant={
-                            ent.category === "Contraindication"
-                              ? "danger"
-                              : ent.category === "Negation"
-                                ? "success"
-                                : ent.category === "Symptom"
-                                  ? "teal"
-                                  : "outline"
-                          }
-                          size="sm"
-                          className="text-[10px]"
-                        >
-                          {ent.text} {ent.code && `(${ent.code})`}
-                        </Badge>
-                      ))}
+                  {/* Interim Speech Hypothesis (Active only while speaking) */}
+                  {interimTranscript && (
+                    <div className="rounded-xl border border-accent/40 bg-accent/10 p-3 text-xs text-accent italic space-y-1">
+                      <div className="flex items-center gap-1.5 not-italic font-bold text-[10px] uppercase tracking-wider">
+                        <span className="size-2 rounded-full bg-accent animate-pulse" />
+                        <span>Live Interim Hypothesis</span>
+                      </div>
+                      <p className="leading-relaxed">&quot;{interimTranscript}...&quot;</p>
+                    </div>
+                  )}
+
+                  {/* Live Finalized / Editable Transcript Area */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-semibold text-foreground">
+                      <span>Transcribed Consultation Speech (Editable)</span>
+                      <span className="text-[11px] text-muted-foreground font-mono">
+                        {(editableLiveTranscript || finalTranscript).split(/\s+/).filter(Boolean).length} words
+                      </span>
+                    </div>
+
+                    <textarea
+                      rows={7}
+                      value={editableLiveTranscript || finalTranscript}
+                      onChange={(e) => {
+                        setEditableLiveTranscript(e.target.value);
+                        setFinalTranscriptText(e.target.value);
+                      }}
+                      placeholder="Live microphone transcription will appear here in real time as you speak. You can also edit, correct, or add clinical dictation directly into this box..."
+                      className="w-full rounded-xl border border-border bg-input p-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent leading-relaxed"
+                    />
+
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
+                      <span>Exact text above will be sent for clinical SOAP structuring.</span>
+                      <Button
+                        variant="teal"
+                        size="xs"
+                        onClick={handleGenerateNote}
+                        loading={isGeneratingNote}
+                        disabled={isListening}
+                        leftIcon={<Sparkles className="size-3.5" />}
+                      >
+                        Generate SOAP Draft
+                      </Button>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* MODE 2: MANUAL TRANSCRIPT / DICTATION INPUT */}
+              {/* ==========================================================
+                  MODE 2: MANUAL TEXT INPUT / DICTATION (Authoritative)
+                  ========================================================== */}
               {listenMode === "manual" && (
-                <form onSubmit={handleManualTranscriptSubmit} className="space-y-3">
-                  <div className="flex items-center justify-between text-xs font-semibold text-foreground">
-                    <span>Manual Clinician Input / Dictation</span>
-                    <span className="text-muted-foreground text-[11px]">Type or paste transcript</span>
-                  </div>
-
-                  <textarea
-                    rows={6}
-                    value={manualTranscriptInput}
-                    onChange={(e) => setManualTranscriptInput(e.target.value)}
-                    placeholder="Type or paste doctor-patient conversation here in Kannada, Hindi, or English..."
-                    className="w-full rounded-xl border border-border bg-input p-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent leading-relaxed"
-                  />
-
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-muted-foreground">
-                      Will append as timestamped clinician turn in active transcript.
+                <div className="space-y-3.5">
+                  <div className="rounded-xl border border-accent/30 bg-accent/5 p-3 text-xs text-foreground space-y-1">
+                    <span className="font-bold text-accent text-[11px] uppercase tracking-wider block">
+                      Authoritative Clinician Input
                     </span>
-                    <Button
-                      type="submit"
-                      variant="teal"
-                      size="sm"
-                      leftIcon={<Plus className="size-3.5" />}
-                    >
-                      Append to Dialogue
-                    </Button>
-                  </div>
-                </form>
-              )}
-
-              {/* MODE 3: AUDIO UPLOAD SIMULATOR */}
-              {listenMode === "upload" && (
-                <div className="rounded-xl border border-dashed border-border p-6 text-center space-y-3">
-                  <Upload className="mx-auto size-8 text-muted-foreground" />
-                  <div>
-                    <h4 className="font-semibold text-xs text-foreground">
-                      Upload Audio Consultation File
-                    </h4>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
-                      Supports WAV, MP3, M4A, OGG up to 25 MB.
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      The exact text entered below will be passed directly to the SOAP generation engine without alteration or simulated text injection.
                     </p>
                   </div>
 
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition-colors">
-                    <span>Choose Audio File</span>
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      onChange={handleAudioFileUpload}
-                      className="sr-only"
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-semibold text-foreground">
+                      <span>Doctor-Patient Consultation Text</span>
+                      <span className="text-[11px] text-muted-foreground font-mono">
+                        {manualTranscriptInput.length} chars • {manualTranscriptInput.split(/\s+/).filter(Boolean).length} words
+                      </span>
+                    </div>
+
+                    <textarea
+                      rows={8}
+                      value={manualTranscriptInput}
+                      onChange={(e) => setManualTranscriptInput(e.target.value)}
+                      placeholder="Type or paste doctor-patient conversation or clinical dictation here..."
+                      className="w-full rounded-xl border border-border bg-input p-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent leading-relaxed font-sans"
                     />
-                  </label>
+
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1">
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        onClick={() => setManualTranscriptInput("")}
+                        leftIcon={<RotateCcw className="size-3" />}
+                      >
+                        Clear Text
+                      </Button>
+
+                      <Button
+                        variant="teal"
+                        size="sm"
+                        onClick={handleGenerateNote}
+                        loading={isGeneratingNote}
+                        leftIcon={<Sparkles className="size-3.5" />}
+                      >
+                        Generate SOAP Draft
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ==========================================================
+                  MODE 3: SIMULATION MODE (Pre-recorded Demonstration)
+                  ========================================================== */}
+              {listenMode === "simulation" && (
+                <div className="space-y-3.5">
+                  {/* Simulation Banner */}
+                  <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+                    <Info className="size-4 shrink-0 text-amber-600 mt-0.5" />
+                    <div>
+                      <span className="font-bold block text-[11px] uppercase tracking-wider">
+                        Interactive Simulation (Demonstration Only)
+                      </span>
+                      <p className="text-[11px] leading-relaxed">
+                        Pre-recorded synthetic consultation dialogue demonstrating bilingual Kannada-English code mixing and clinical NLP extraction. <strong>Zero live audio is captured.</strong>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Audio Visualizer Waveform Bar */}
+                  <div className="rounded-xl border border-border bg-card p-3 space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+                      <span className="flex items-center gap-1.5 font-medium text-foreground">
+                        <Volume2 className="size-3.5 text-accent" />
+                        Simulated Acoustic Array Spectrum
+                      </span>
+                      <span className="font-mono text-[10px]">Sampling: 44.1 kHz PCM (Sim)</span>
+                    </div>
+
+                    <div className="flex h-10 items-end justify-between gap-1 px-1">
+                      {[
+                        30, 65, 80, 45, 95, 55, 75, 90, 40, 85, 90, 35, 60, 75, 90,
+                        50, 70, 85, 40, 60, 95, 80, 50, 35, 65, 80, 45, 90, 60, 75,
+                        85, 40, 70, 90, 55, 35, 65, 80, 50, 95,
+                      ].map((height, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            height: isSimulationRecording ? `${height}%` : "18%",
+                          }}
+                          className={cn(
+                            "w-1 rounded-full transition-all duration-200",
+                            isSimulationRecording
+                              ? "bg-amber-500/80 hover:bg-amber-500"
+                              : "bg-muted-foreground/30",
+                          )}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Simulation Controls */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/20 p-2.5">
+                    <div className="flex items-center gap-2">
+                      {isSimulationRecording ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handlePauseSimulation}
+                          leftIcon={<Pause className="size-4 text-warning" />}
+                        >
+                          Pause Simulation
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="teal"
+                          size="sm"
+                          onClick={handleStartSimulation}
+                          leftIcon={<Play className="size-4" />}
+                        >
+                          Resume Simulation
+                        </Button>
+                      )}
+
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={handleStopSimulation}
+                        leftIcon={<Square className="size-3.5" />}
+                      >
+                        Stop
+                      </Button>
+
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleResetSimulation}
+                        leftIcon={<RotateCcw className="size-3.5" />}
+                      >
+                        Reset
+                      </Button>
+                    </div>
+
+                    <Button
+                      variant="teal"
+                      size="sm"
+                      onClick={handleGenerateNote}
+                      loading={isGeneratingNote}
+                      leftIcon={<Sparkles className="size-3.5" />}
+                    >
+                      Generate Draft
+                    </Button>
+                  </div>
+
+                  {/* Simulated Dialogue Turns */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs font-semibold text-foreground">
+                      <span>Simulated Multi-turn Dialogue ({transcriptTurns.length} turns)</span>
+                      <Badge variant="warning" size="sm">Canned Demo</Badge>
+                    </div>
+
+                    <div className="max-h-[320px] overflow-y-auto space-y-3 pr-1 text-xs">
+                      {transcriptTurns.map((turn) => {
+                        const isDoc = turn.speaker === "doctor";
+                        return (
+                          <div
+                            key={turn.id}
+                            className={cn(
+                              "rounded-xl border p-3 space-y-1.5 transition-colors",
+                              isDoc
+                                ? "border-border/80 bg-muted/30 ml-4"
+                                : "border-accent/30 bg-card mr-4",
+                            )}
+                          >
+                            <div className="flex items-center justify-between text-[11px]">
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  className={cn(
+                                    "font-bold",
+                                    isDoc ? "text-foreground" : "text-accent",
+                                  )}
+                                >
+                                  {turn.speakerName}
+                                </span>
+                                <span className="text-muted-foreground">({turn.language})</span>
+                              </div>
+                              <span className="font-mono text-muted-foreground text-[10px]">
+                                {turn.timestamp}
+                              </span>
+                            </div>
+
+                            <p className="text-foreground leading-relaxed font-normal">
+                              &quot;{turn.originalText}&quot;
+                            </p>
+
+                            {turn.translation && turn.translation !== turn.originalText && (
+                              <div className="rounded-md bg-accent/5 p-2 text-[11px] text-accent border border-accent/15 leading-relaxed">
+                                <span className="font-bold mr-1">[Clinical Translation]:</span>
+                                {turn.translation}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
               )}
             </CardContent>
@@ -1268,11 +1892,11 @@ export function ConsultationWorkspacePage() {
         </div>
 
         {/* ==================================================================
-            PANEL 3: CLINICAL NOTES & SAFETY (RIGHT PANEL — 4 COLS)
+            PANEL 3: CLINICAL NOTES & SAFETY (RIGHT PANEL — 5 COLS)
             ================================================================== */}
         <div
           className={cn(
-            "space-y-4 lg:col-span-4",
+            "space-y-4 lg:col-span-5 lg:h-full lg:overflow-y-auto lg:pr-1.5 clinical-scrollbar",
             activeMobilePanel !== "notes" && "hidden lg:block",
           )}
         >
@@ -1287,11 +1911,26 @@ export function ConsultationWorkspacePage() {
                   </CardTitle>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Badge variant="warning" size="sm">
-                    {session.safetyAudit.allergyAlerts.length +
-                      session.safetyAudit.patientHistoryInconsistencies.length}{" "}
-                    Flags
-                  </Badge>
+                  {backendMedSafety ? (
+                    <Badge
+                      variant={
+                        backendMedSafety.overall_status === "critical"
+                          ? "danger"
+                          : backendMedSafety.overall_status === "warning"
+                            ? "warning"
+                            : "success"
+                      }
+                      size="sm"
+                    >
+                      {backendMedSafety.overall_status.toUpperCase()}
+                    </Badge>
+                  ) : (
+                    <Badge variant="warning" size="sm">
+                      {session.safetyAudit.allergyAlerts.length +
+                        session.safetyAudit.patientHistoryInconsistencies.length}{" "}
+                      Flags
+                    </Badge>
+                  )}
                   <ChevronRight
                     className={cn(
                       "size-3.5 text-muted-foreground transition-transform",
@@ -1303,53 +1942,162 @@ export function ConsultationWorkspacePage() {
             </CardHeader>
 
             {isSafetyOpen && (
-              <CardContent className="space-y-2.5 pt-1 text-xs border-t border-border/50">
-                {/* 1. Allergy Alerts */}
-                {session.safetyAudit.allergyAlerts.map((alert, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-lg border border-destructive/30 bg-destructive/10 p-2.5 text-xs text-destructive space-y-1"
-                  >
-                    <span className="font-bold flex items-center gap-1">
-                      <AlertTriangle className="size-3.5 shrink-0" />
-                      {alert.title}
+              <CardContent className="space-y-3 pt-2 text-xs border-t border-border/50">
+                {/* DOMAIN A: VERIFIED PATIENT ALLERGIES (EHR BASELINE) */}
+                <div className="rounded-lg border border-border bg-muted/20 p-2.5 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <ShieldAlert className="size-3 text-destructive" />
+                      Domain A: Documented Patient Allergies
                     </span>
-                    <p className="text-[11px] leading-relaxed text-destructive/90">
-                      {alert.description}
-                    </p>
-                    <span className="block text-[10px] text-muted-foreground">
-                      Ref: {alert.ruleSource}
-                    </span>
+                    <Badge variant={patient.allergies.length > 0 ? "danger" : "outline"} size="sm">
+                      {patient.allergies.length > 0 ? `${patient.allergies.length} on file` : "NKDA"}
+                    </Badge>
                   </div>
-                ))}
-
-                {/* 2. Patient History Inconsistencies */}
-                {session.safetyAudit.patientHistoryInconsistencies.map((inc, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-300 space-y-0.5"
-                  >
-                    <span className="font-bold flex items-center gap-1">
-                      <AlertCircle className="size-3.5 shrink-0" />
-                      History Inconsistency Detected
-                    </span>
-                    <p className="text-[11px] leading-relaxed">{inc}</p>
-                  </div>
-                ))}
-
-                {/* 3. Missing Information */}
-                {session.safetyAudit.missingInformation.length > 0 && (
-                  <div className="rounded-lg border border-border bg-muted/20 p-2.5 text-xs space-y-1">
-                    <span className="font-semibold text-muted-foreground text-[11px] uppercase tracking-wider">
-                      Information Gap / Clarification Needed
-                    </span>
-                    <ul className="list-disc pl-4 text-[11px] text-muted-foreground space-y-0.5">
-                      {session.safetyAudit.missingInformation.map((item, idx) => (
-                        <li key={idx}>{item}</li>
+                  {patient.allergies.length > 0 ? (
+                    <div className="space-y-1">
+                      {patient.allergies.map((alg, idx) => (
+                        <div key={idx} className="flex items-center justify-between text-[11px] p-1.5 rounded bg-background/50 border border-border/40">
+                          <span className="font-semibold text-destructive">{alg.allergen}</span>
+                          <span className="text-muted-foreground text-[10px]">{alg.reaction} ({alg.severity})</span>
+                        </div>
                       ))}
-                    </ul>
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-muted-foreground italic">No drug allergies recorded in EHR profile.</p>
+                  )}
+                </div>
+
+                {/* DOMAIN B: PROPOSED MEDICATIONS IN ACTIVE SOAP PLAN */}
+                <div className="rounded-lg border border-border bg-muted/20 p-2.5 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Pill className="size-3 text-teal-600 dark:text-teal-400" />
+                      Domain B: Proposed Medications in Plan
+                    </span>
+                    <Badge variant="outline" size="sm">
+                      {(activeBackendNote?.edited_soap?.plan?.proposed_medications || activeBackendNote?.soap?.plan?.proposed_medications || []).length} Candidates
+                    </Badge>
                   </div>
-                )}
+                  {(activeBackendNote?.edited_soap?.plan?.proposed_medications || activeBackendNote?.soap?.plan?.proposed_medications || []).length > 0 ? (
+                    <div className="space-y-1">
+                      {(activeBackendNote?.edited_soap?.plan?.proposed_medications || activeBackendNote?.soap?.plan?.proposed_medications || []).map((med, idx) => (
+                        <div key={idx} className="flex items-center gap-1.5 text-[11px] p-1.5 rounded bg-background/50 border border-border/40 font-mono">
+                          <Pill className="size-3 text-accent shrink-0" />
+                          <span className="text-foreground">{med}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-[11px] text-muted-foreground italic">No pharmacological therapies proposed in this plan.</p>
+                  )}
+                </div>
+
+                {/* DOMAIN C: DETERMINISTIC SAFETY EVALUATION FINDINGS */}
+                <div className="space-y-2">
+                  <span className="font-bold text-[10px] uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                    <Activity className="size-3 text-warning" />
+                    Domain C: Deterministic Safety Evaluation
+                  </span>
+
+                  {/* Active Warnings */}
+                  {backendMedSafety && backendMedSafety.warnings.length > 0 && (
+                    <div className="space-y-2">
+                      {backendMedSafety.warnings.map((warn, idx) => (
+                        <div
+                          key={idx}
+                          className={cn(
+                            "rounded-lg border p-2.5 text-xs space-y-1.5",
+                            warn.severity === "critical"
+                              ? "border-destructive/50 bg-destructive/10 text-destructive"
+                              : "border-amber-500/50 bg-amber-500/10 text-amber-900 dark:text-amber-200"
+                          )}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold flex items-center gap-1 text-[11px]">
+                              <AlertTriangle className="size-3.5 shrink-0" />
+                              Rule [{warn.rule_id}]
+                            </span>
+                            <Badge variant={warn.severity === "critical" ? "danger" : "warning"} size="sm">
+                              {warn.severity.toUpperCase()}
+                            </Badge>
+                          </div>
+                          <div className="text-[11px] font-semibold">
+                            {warn.explanation || warn.message}
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 text-[10px] opacity-90 pt-1 border-t border-current/20">
+                            <div>
+                              <span className="font-medium text-muted-foreground block">Proposed Med:</span>
+                              <span>{warn.affected_medication || "Extracted in plan"}</span>
+                            </div>
+                            <div>
+                              <span className="font-medium text-muted-foreground block">Contraindication:</span>
+                              <span>{warn.contraindicated_allergen || warn.interacting_medication || "Allergy conflict"}</span>
+                            </div>
+                          </div>
+                          {(warn.clinical_rationale || warn.evidence) && (
+                            <p className="text-[10px] leading-relaxed opacity-85 pt-1">
+                              Rationale: {warn.clinical_rationale || warn.evidence}
+                            </p>
+                          )}
+                          <p className="text-[9px] text-muted-foreground italic pt-0.5">
+                            * Limitation: Evaluated deterministically against active hospital formulary rules &amp; documented patient allergies.
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Unable to Verify */}
+                  {backendMedSafety && backendMedSafety.unable_to_verify.length > 0 && (
+                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs space-y-1">
+                      <span className="font-bold flex items-center gap-1 text-amber-800 dark:text-amber-300 text-[11px]">
+                        <AlertCircle className="size-3.5 shrink-0" />
+                        Unverified Formulary Candidates
+                      </span>
+                      <p className="text-[11px] text-muted-foreground">
+                        Could not resolve trusted hospital catalogue match for:{" "}
+                        <strong>{backendMedSafety.unable_to_verify.join(", ")}</strong>. Clinical manual review required.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* All Cleared / Safe */}
+                  {backendMedSafety && backendMedSafety.warnings.length === 0 && (
+                    <div className="rounded-lg border border-success/40 bg-success/10 p-2.5 text-xs text-success flex items-start gap-2">
+                      <CheckCircle2 className="size-4 shrink-0 text-success mt-0.5" />
+                      <div>
+                        <span className="font-bold block text-[11px]">All Proposed Medications Cleared</span>
+                        <p className="text-[11px] text-success/90">
+                          Deterministic safety engine evaluated proposed prescriptions against patient allergies and active medications. No conflicts found.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Idle / Uninitialized state */}
+                  {!backendMedSafety && (
+                    <div className="rounded-lg border border-dashed border-border p-3 text-center text-xs text-muted-foreground">
+                      <ShieldCheck className="mx-auto size-5 text-muted-foreground/60 mb-1" />
+                      <p className="text-[11px]">Safety evaluation idle. Generate a draft note or save plan amendments to trigger deterministic checks.</p>
+                    </div>
+                  )}
+
+                  {/* Information Gaps */}
+                  {backendMissingInfo.length > 0 && (
+                    <div className="rounded-lg border border-border bg-muted/20 p-2.5 text-xs space-y-1">
+                      <span className="font-semibold text-muted-foreground text-[10px] uppercase tracking-wider flex items-center gap-1">
+                        <Info className="size-3 text-accent" />
+                        Clinical Information Gaps
+                      </span>
+                      <ul className="list-disc pl-4 text-[10px] text-muted-foreground space-y-0.5">
+                        {backendMissingInfo.map((gap, idx) => (
+                          <li key={idx}>{gap}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
               </CardContent>
             )}
           </Card>
@@ -1387,7 +2135,7 @@ export function ConsultationWorkspacePage() {
                   loading={isGeneratingNote}
                   leftIcon={<Sparkles className="size-3.5" />}
                 >
-                  Generate Note
+                  Generate SOAP Draft
                 </Button>
 
                 <div className="flex items-center gap-1.5">
@@ -1414,13 +2162,13 @@ export function ConsultationWorkspacePage() {
                     <Button
                       variant="teal"
                       size="xs"
-                      onClick={handleApproveNote}
-                      disabled={clinicalNote.status === "Doctor Approved & Signed"}
+                      onClick={handleOpenReviewModal}
+                      disabled={clinicalNote.status === "Doctor Approved & Signed" || isGeneratingNote}
                       leftIcon={<Check className="size-3" />}
                     >
                       {clinicalNote.status === "Doctor Approved & Signed"
                         ? "Approved"
-                        : "Approve & Sign"}
+                        : "Review & Sign Note"}
                     </Button>
                   )}
                 </div>
@@ -1442,83 +2190,106 @@ export function ConsultationWorkspacePage() {
                 </div>
               )}
 
-              {/* Document Paper Container */}
-              <div className="rounded-xl border border-border bg-card p-4 space-y-4 shadow-2xs font-sans">
-                {/* Hospital & Note Header */}
-                <div className="border-b border-border pb-2.5 flex items-center justify-between text-[11px] text-muted-foreground">
-                  <div>
-                    <span className="font-bold text-foreground uppercase tracking-wider block">
-                      Apollo Hospitals Bengaluru • Outpatient Clinical Record
-                    </span>
-                    <div className="flex items-center gap-2 mt-0.5">
-                      <span>Date: {clinicalNote.generatedAt}</span>
-                      {activeBackendNote?.note_id && (
-                        <span className="font-mono text-[10px] text-accent font-semibold">
-                          • Note #{activeBackendNote.note_id}
-                        </span>
-                      )}
+              {isGeneratingNote ? (
+                <div className="rounded-xl border border-accent/30 bg-accent/5 p-8 text-center space-y-3">
+                  <RefreshCw className="mx-auto size-8 text-accent animate-spin" />
+                  <h4 className="font-semibold text-sm text-foreground">Generating Evidence-Grounded SOAP Draft...</h4>
+                  <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+                    Structuring subjective symptoms, preserving pertinent negations, assessing differential diagnoses, and running deterministic medication safety checks.
+                  </p>
+                </div>
+              ) : (!activeBackendNote && noteProvenance === "none") ? (
+                <div className="rounded-xl border border-dashed border-border p-8 text-center space-y-3 bg-muted/10">
+                  <FileText className="mx-auto size-10 text-muted-foreground/60" />
+                  <h4 className="font-semibold text-sm text-foreground">No Clinical SOAP Note Draft</h4>
+                  <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+                    Capture consultation speech using the Live Microphone or enter dictation in Manual Input, then click &quot;Generate SOAP Draft&quot;.
+                  </p>
+                  <Button
+                    variant="teal"
+                    size="sm"
+                    onClick={handleGenerateNote}
+                    disabled={isListening}
+                    leftIcon={<Sparkles className="size-3.5" />}
+                  >
+                    Generate SOAP Draft
+                  </Button>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-border bg-card p-4 space-y-4 shadow-2xs font-sans">
+                  {/* Hospital & Note Header */}
+                  <div className="border-b border-border pb-2.5 flex items-center justify-between text-[11px] text-muted-foreground">
+                    <div>
+                      <span className="font-bold text-foreground uppercase tracking-wider block">
+                        Apollo Hospitals Bengaluru • Outpatient Clinical Record
+                      </span>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <span>Date: {clinicalNote.generatedAt}</span>
+                        {activeBackendNote?.note_id && (
+                          <span className="font-mono text-[10px] text-accent font-semibold">
+                            • Note #{activeBackendNote.note_id}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    {activeBackendNote?.extraction_metadata?.execution_status === "MODEL_ASSISTED" && (
-                      <Badge variant="teal" size="sm">
-                        MODEL_ASSISTED
-                      </Badge>
-                    )}
-                    {activeBackendNote?.extraction_metadata?.execution_status === "DETERMINISTIC_ONLY" && (
-                      <Badge variant="warning" size="sm">
-                        DETERMINISTIC_ONLY
-                      </Badge>
-                    )}
-                    {activeBackendNote?.extraction_metadata?.execution_status === "MOCK" && (
-                      <Badge variant="outline" size="sm">
-                        MOCK
-                      </Badge>
-                    )}
-                    {!activeBackendNote?.extraction_metadata?.execution_status && (
-                      <span className="font-mono text-[10px] text-accent font-semibold">
+                    <div className="flex items-center gap-1.5">
+                      {noteProvenance === "newly_generated" && (
+                        <Badge variant="teal" size="sm">
+                          Newly Generated AI Draft ({backendNoteId})
+                        </Badge>
+                      )}
+                      {noteProvenance === "hydrated_ehr" && (
+                        <Badge variant="outline" size="sm">
+                          Existing EHR Note ({backendNoteId})
+                        </Badge>
+                      )}
+                      {noteProvenance === "simulated" && (
+                        <Badge variant="warning" size="sm">
+                          Simulated Demonstration Draft
+                        </Badge>
+                      )}
+                      {activeBackendNote?.extraction_metadata?.execution_status === "DETERMINISTIC_ONLY" && (
+                        <Badge variant="warning" size="sm">
+                          DETERMINISTIC_ONLY
+                        </Badge>
+                      )}
+                      <span className="font-mono text-[10px] text-accent font-semibold ml-1">
                         {clinicalNote.evidenceConfidence}
                       </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Deterministic Fallback Warning Callout */}
-                {activeBackendNote?.extraction_metadata?.execution_status === "DETERMINISTIC_ONLY" && (
-                  <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 space-y-2 text-warning">
-                    <div className="flex items-center gap-2">
-                      <AlertTriangle className="size-4 shrink-0 text-warning" />
-                      <span className="font-bold text-xs">
-                        Deterministic Fallback Engaged — Mandatory Physician Review Required
-                      </span>
                     </div>
-                    <p className="text-[11px] text-foreground/90 leading-relaxed">
-                      Model inference did not succeed. Clinical concepts were extracted using deterministic fallback rules. All clinical claims require physician review prior to sign-off.
-                      {activeBackendNote.extraction_metadata.fallback_reason && (
-                        <span className="block mt-1 font-mono text-[10px] text-muted-foreground">
-                          Reason: {activeBackendNote.extraction_metadata.fallback_reason}
-                        </span>
-                      )}
-                    </p>
-                    {activeBackendNote.extraction_metadata.review_reasons &&
-                      activeBackendNote.extraction_metadata.review_reasons.length > 0 && (
-                        <div className="space-y-1 pt-1.5 border-t border-warning/20">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-warning">
-                            Physician Review Flags:
-                          </span>
-                          <ul className="list-disc pl-4 text-[10px] text-foreground/80 space-y-0.5">
-                            {activeBackendNote.extraction_metadata.review_reasons.map((reason, i) => (
-                              <li key={i}>{reason}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
                   </div>
-                )}
 
-                {/* FIELD 1: Chief Complaint */}
+                  {/* Deterministic Fallback Warning Callout */}
+                  {activeBackendNote?.extraction_metadata?.execution_status === "DETERMINISTIC_ONLY" && (
+                    <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 space-y-2 text-warning">
+                      <div className="flex items-center gap-2">
+                        <AlertTriangle className="size-4 shrink-0 text-warning" />
+                        <span className="font-bold text-xs">
+                          Deterministic Fallback Engaged — Mandatory Physician Review Required
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-foreground/90 leading-relaxed">
+                        Model inference did not succeed. Clinical concepts were extracted using deterministic fallback rules. All clinical claims require physician review prior to sign-off.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Mandatory Clinical AI Draft Disclaimer Notice */}
+                  <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-[11px] text-amber-900 dark:text-amber-200 font-medium flex items-start gap-2">
+                    <AlertTriangle className="size-4 shrink-0 text-amber-600 mt-0.5" />
+                    <div>
+                      <span className="font-bold block uppercase tracking-wider text-[10px]">
+                        Mandatory Clinical AI Draft Notice
+                      </span>
+                      {activeBackendNote?.disclaimer ||
+                        "AI-GENERATED CLINICAL DRAFT. Unverified clinical aid for outpatient documentation. Must be reviewed, verified, and signed by a licensed physician before clinical decisions or dispensing."}
+                    </div>
+                  </div>
+
+                  {/* FIELD 1: Chief Complaint [Subjective] */}
                 <div className="space-y-1">
-                  <span className="font-bold text-accent text-[11px] uppercase tracking-wider">
+                  <span className="font-bold text-accent text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+                    <Badge variant="teal" size="sm" className="px-1 py-0 text-[9px] font-bold">S</Badge>
                     1. Chief Complaint
                   </span>
                   {isEditingNote ? (
@@ -1537,10 +2308,11 @@ export function ConsultationWorkspacePage() {
                   )}
                 </div>
 
-                {/* FIELD 2 & 3: Symptoms & Duration */}
+                {/* FIELD 2 & 3: Symptoms & Duration [Subjective] */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
-                    <span className="font-bold text-accent text-[11px] uppercase tracking-wider">
+                    <span className="font-bold text-accent text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+                      <Badge variant="teal" size="sm" className="px-1 py-0 text-[9px] font-bold">S</Badge>
                       2. Extracted Symptoms
                     </span>
                     <ul className="list-disc pl-4 text-foreground/90 space-y-0.5 leading-relaxed">
@@ -1551,7 +2323,8 @@ export function ConsultationWorkspacePage() {
                   </div>
 
                   <div className="space-y-1">
-                    <span className="font-bold text-accent text-[11px] uppercase tracking-wider">
+                    <span className="font-bold text-accent text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+                      <Badge variant="teal" size="sm" className="px-1 py-0 text-[9px] font-bold">S</Badge>
                       3. Duration & Onset
                     </span>
                     <p className="text-foreground leading-relaxed">
@@ -1560,9 +2333,10 @@ export function ConsultationWorkspacePage() {
                   </div>
                 </div>
 
-                {/* FIELD 4: Relevant Medical History */}
+                {/* FIELD 4: Relevant Medical History [Subjective] */}
                 <div className="space-y-1">
-                  <span className="font-bold text-accent text-[11px] uppercase tracking-wider">
+                  <span className="font-bold text-accent text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+                    <Badge variant="teal" size="sm" className="px-1 py-0 text-[9px] font-bold">S</Badge>
                     4. Relevant Medical History
                   </span>
                   {isEditingNote ? (
@@ -1581,9 +2355,10 @@ export function ConsultationWorkspacePage() {
                   )}
                 </div>
 
-                {/* FIELD 5: Observations (Physical Exam & Vitals) */}
+                {/* FIELD 5: Observations [Objective] */}
                 <div className="space-y-1">
-                  <span className="font-bold text-accent text-[11px] uppercase tracking-wider">
+                  <span className="font-bold text-accent text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+                    <Badge variant="navy" size="sm" className="px-1 py-0 text-[9px] font-bold">O</Badge>
                     5. Clinical Observations & Physical Exam
                   </span>
                   {isEditingNote ? (
@@ -1602,9 +2377,10 @@ export function ConsultationWorkspacePage() {
                   )}
                 </div>
 
-                {/* FIELD 6: Clinician Assessment */}
+                {/* FIELD 6: Clinician Assessment [Assessment] */}
                 <div className="space-y-1">
-                  <span className="font-bold text-accent text-[11px] uppercase tracking-wider">
+                  <span className="font-bold text-accent text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+                    <Badge variant="warning" size="sm" className="px-1 py-0 text-[9px] font-bold">A</Badge>
                     6. Clinician Assessment & Differential
                   </span>
                   {isEditingNote ? (
@@ -1623,10 +2399,11 @@ export function ConsultationWorkspacePage() {
                   )}
                 </div>
 
-                {/* FIELD 7: Treatment Plan & Prescriptions */}
+                {/* FIELD 7: Treatment Plan & Prescriptions [Plan] */}
                 <div className="space-y-1">
-                  <span className="font-bold text-accent text-[11px] uppercase tracking-wider">
-                    7. Treatment Plan & Prescriptions
+                  <span className="font-bold text-accent text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+                    <Badge variant="teal" size="sm" className="px-1 py-0 text-[9px] font-bold">P</Badge>
+                    7. Treatment Plan & Prescriptions (Advisory)
                   </span>
                   {isEditingNote ? (
                     <textarea
@@ -1750,10 +2527,130 @@ export function ConsultationWorkspacePage() {
                   </div>
                 )}
               </div>
+              )}
             </CardContent>
           </Card>
         </div>
       </div>
+
+      {/* ====================================================================
+          PHYSICIAN REVIEW & SIGN-OFF MODAL (TC-19)
+          ==================================================================== */}
+      <Modal
+        open={isReviewModalOpen}
+        onOpenChange={setIsReviewModalOpen}
+        title="Physician Review & Clinical Sign-off"
+        description="Verify, amend, or officially sign off on this outpatient clinical SOAP draft."
+        size="md"
+        footer={
+          <div className="flex items-center justify-between w-full">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsReviewModalOpen(false)}
+              disabled={isSubmittingReview}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="teal"
+              size="sm"
+              onClick={handleConfirmReview}
+              loading={isSubmittingReview}
+              leftIcon={<Check className="size-4" />}
+            >
+              Confirm &amp; Sign Note
+            </Button>
+          </div>
+        }
+      >
+        <div className="space-y-4 py-1 text-xs">
+          {/* Critical Warning Hard-Stop Banner */}
+          {(backendMedSafety?.has_critical_contraindication || backendMedSafety?.overall_status === "critical") && (
+            <div className="rounded-xl border border-destructive/50 bg-destructive/10 p-3 text-destructive space-y-1">
+              <div className="flex items-center gap-1.5 font-bold text-xs">
+                <AlertTriangle className="size-4 shrink-0" />
+                Unresolved Critical Medication Safety Contraindication
+              </div>
+              <p className="text-[11px] leading-relaxed text-destructive/90">
+                This note proposes a medication that conflicts with a documented patient allergy.
+                Clinical safety policy requires that contraindicated medications must be removed from the treatment plan before sign-off.
+              </p>
+            </div>
+          )}
+
+          {reviewModalError && (
+            <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-2.5 text-xs text-destructive flex items-center gap-2">
+              <AlertCircle className="size-4 shrink-0" />
+              <span>{reviewModalError}</span>
+            </div>
+          )}
+
+          {/* Reviewer Display Name */}
+          <div className="space-y-1.5">
+            <label className="font-semibold text-foreground flex items-center justify-between">
+              <span>Reviewing Physician Display Name *</span>
+              <span className="text-[10px] text-muted-foreground">Required</span>
+            </label>
+            <Input
+              value={reviewerName}
+              onChange={(e) => setReviewerName(e.target.value)}
+              placeholder="e.g. Dr. Harshitha, MBBS"
+              className="text-xs"
+            />
+            {/* Synthetic Testing Quick-Select Buttons */}
+            <div className="flex items-center gap-1.5 pt-1">
+              <span className="text-[10px] text-muted-foreground">Demo shortcuts:</span>
+              <button
+                type="button"
+                onClick={() => setReviewerName("Dr. Harshitha (Demonstration Reviewer)")}
+                className="text-[10px] text-accent hover:underline"
+              >
+                Dr. Harshitha
+              </button>
+              <span className="text-[10px] text-muted-foreground">•</span>
+              <button
+                type="button"
+                onClick={() => setReviewerName("Dr. Ananya Sharma, MD")}
+                className="text-[10px] text-accent hover:underline"
+              >
+                Dr. Ananya Sharma
+              </button>
+            </div>
+          </div>
+
+          {/* Review Action */}
+          <div className="space-y-1.5">
+            <label className="font-semibold text-foreground">Review Action</label>
+            <select
+              value={reviewAction}
+              onChange={(e) => setReviewAction(e.target.value as any)}
+              className="w-full rounded-lg border border-border bg-input p-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            >
+              <option value="approved">Approve Note (Verified without amendments)</option>
+              <option value="reviewed_with_edits">Reviewed with Edits (Doctor amended draft)</option>
+              <option value="rejected">Reject Draft (Unusable or erroneous)</option>
+            </select>
+          </div>
+
+          {/* Review Comments */}
+          <div className="space-y-1.5">
+            <label className="font-semibold text-foreground">Physician Review Remarks / Comments</label>
+            <textarea
+              rows={3}
+              value={reviewerComments}
+              onChange={(e) => setReviewerComments(e.target.value)}
+              placeholder="Enter clinical rationale, verification remarks, or instructions..."
+              className="w-full rounded-lg border border-border bg-input p-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            />
+          </div>
+
+          {/* Academic Demonstration Disclaimer */}
+          <div className="rounded-lg border border-border bg-muted/30 p-2.5 text-[10px] text-muted-foreground leading-relaxed">
+            <strong>Demonstration Notice:</strong> This electronic verification is committed to the local hospital SQLite EHR database for academic evaluation. It does not constitute a legally authenticated digital signature under IT Act 2000.
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

@@ -1,13 +1,14 @@
 import { Clock, FileWarning, Globe2, ShieldAlert, Sparkles, Building2, CheckCircle2 } from "lucide-react";
+import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 
-const partnerHospitals = [
-  { name: "Apollo Hospitals", city: "Bengaluru & Chennai" },
-  { name: "Manipal Hospitals", city: "PAN India" },
-  { name: "Narayana Health", city: "Health City" },
-  { name: "AIIMS", city: "New Delhi" },
-  { name: "Fortis Healthcare", city: "National Network" },
+const healthcareTiers = [
+  { name: "Tertiary Care Hospitals", detail: "High-acuity outpatient departments" },
+  { name: "Multi-Specialty Networks", detail: "Cross-department EHR sync" },
+  { name: "District Civil Hospitals", detail: "High-volume patient queues" },
+  { name: "Community Health Centers", detail: "Multilingual regional care" },
+  { name: "Private Clinical Suites", detail: "Streamlined single-physician OPDs" },
 ];
 
 const challenges = [
@@ -46,29 +47,46 @@ const challenges = [
 ];
 
 const metrics = [
-  { value: "3.2x", label: "Faster OPD note generation", detail: "from ambient speech to structured draft" },
-  { value: "3 Languages", label: "Concurrent code-mixed AI", detail: "Kannada, Hindi & Indian English" },
-  { value: "100%", label: "Clinician oversight gate", detail: "Zero autonomous prescription approval" },
-  { value: "ABDM", label: "FHIR & ICD-10 aligned", detail: "Ready for Indian digital health integration" },
+  {
+    value: "3.2x",
+    label: "Faster OPD note generation",
+    detail: "from ambient speech to structured draft",
+  },
+  {
+    value: "3",
+    suffix: "Languages",
+    label: "Concurrent code-mixed AI",
+    detail: "Kannada, Hindi & Indian English",
+  },
+  {
+    value: "100%",
+    label: "Clinician oversight gate",
+    detail: "Zero autonomous prescription approval",
+  },
+  {
+    value: "ABDM",
+    label: "FHIR & ICD-10 aligned",
+    detail: "Ready for Indian digital health integration",
+  },
 ];
 
 export function TrustMetricsSection() {
   return (
     <section className="relative border-y border-border/80 bg-muted/20 py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
-        {/* Hospital Trust Strip (Inspired by reference brand ribbon) */}
+        {/* Healthcare Tiers Strip */}
         <div className="text-center space-y-4">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Benchmarked for High-Volume Outpatient Clinical Workflows
+            Engineered for Outpatient Workflows Across India&apos;s Healthcare Tiers
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 lg:gap-14 pt-1 opacity-75">
-            {partnerHospitals.map((hosp) => (
+          <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-10 lg:gap-12 pt-1 opacity-80">
+            {healthcareTiers.map((tier) => (
               <div
-                key={hosp.name}
-                className="flex items-center gap-2 text-foreground/80 font-display text-base sm:text-lg font-medium tracking-tight hover:opacity-100 transition-opacity"
+                key={tier.name}
+                className="flex items-center gap-2 text-foreground/80 font-sans text-xs sm:text-sm font-medium tracking-tight hover:opacity-100 transition-opacity"
               >
-                <Building2 className="size-4 text-accent/80 shrink-0" />
-                <span>{hosp.name}</span>
+                <Building2 className="size-3.5 text-accent/80 shrink-0" />
+                <span>{tier.name}</span>
               </div>
             ))}
           </div>
@@ -87,54 +105,74 @@ export function TrustMetricsSection() {
 
         {/* 4 Problem / Solution Grid with Rounded-3xl Cards */}
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {challenges.map((item) => (
-            <Card
+          {challenges.map((item, idx) => (
+            <motion.div
               key={item.title}
-              className="flex flex-col justify-between rounded-3xl border border-border/80 bg-card p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:shadow-lg"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="space-y-4">
-                <span className="grid size-12 place-items-center rounded-2xl bg-accent/10 text-accent dark:bg-accent/20">
-                  <item.icon className="size-6" />
-                </span>
-                <div className="space-y-1">
-                  <h3 className="font-display text-xl font-semibold text-foreground">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs font-semibold text-accent uppercase tracking-wider">
-                    {item.subtitle}
+              <Card
+                className="h-full flex flex-col justify-between rounded-3xl glass-morph-card p-6 sm:p-7 border border-white/60 dark:border-white/15"
+              >
+                <div className="space-y-4">
+                  <span className="grid size-12 place-items-center rounded-2xl bg-accent/10 text-accent dark:bg-accent/20">
+                    <item.icon className="size-6" />
+                  </span>
+                  <div className="space-y-1">
+                    <h3 className="font-display text-xl font-semibold text-foreground">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs font-semibold text-accent uppercase tracking-wider">
+                      {item.subtitle}
+                    </p>
+                  </div>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    {item.description}
                   </p>
                 </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">
-                  {item.description}
-                </p>
-              </div>
 
-              <div className="pt-4 mt-4 border-t border-border/70 text-[11px] font-semibold text-foreground/85 flex items-center gap-2">
-                <span className="size-1.5 rounded-full bg-accent" />
-                <span>{item.impact}</span>
-              </div>
-            </Card>
+                <div className="pt-4 mt-4 border-t border-border/70 text-[11px] font-semibold text-foreground/85 flex items-center gap-2">
+                  <span className="size-1.5 rounded-full bg-accent" />
+                  <span>{item.impact}</span>
+                </div>
+              </Card>
+            </motion.div>
           ))}
         </div>
 
         {/* Trust Metrics Ribbon */}
-        <div className="rounded-3xl border border-border/80 bg-card p-6 sm:p-8 lg:p-10 shadow-xs">
+        <div className="rounded-3xl glass-morph-card p-6 sm:p-8 lg:p-10 shadow-lg border border-white/60 dark:border-white/15">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-border/80">
             {metrics.map((metric, idx) => (
-              <div
+              <motion.div
                 key={metric.label}
-                className={idx === 0 ? "space-y-1" : "pt-6 sm:pt-0 lg:pl-8 space-y-1"}
+                initial={{ opacity: 0, scale: 0.94 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.45, delay: idx * 0.08, ease: "easeOut" }}
+                className="flex flex-col justify-between pt-6 sm:pt-0 lg:px-6 first:lg:pl-0 last:lg:pr-0 space-y-3"
               >
-                <p className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-foreground">
-                  {metric.value}
-                </p>
-                <p className="text-sm font-semibold text-foreground">
-                  {metric.label}
-                </p>
-                <p className="text-xs text-muted-foreground">
+                <div className="space-y-1.5">
+                  <div className="flex items-baseline gap-1.5 h-10 sm:h-12">
+                    <span className="font-sans text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-foreground">
+                      {metric.value}
+                    </span>
+                    {"suffix" in metric && metric.suffix && (
+                      <span className="font-sans text-base sm:text-lg font-bold text-accent tracking-tight">
+                        {metric.suffix}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm font-semibold text-foreground tracking-tight leading-snug">
+                    {metric.label}
+                  </p>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
                   {metric.detail}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>

@@ -13,12 +13,23 @@ from app.models.vital_sign import VitalSign
 from app.schemas.clinical_note import (
     ClinicalNoteStatus,
     ExtractionExecutionStatus,
+    NoteDraftUpdateRequest,
     NoteReviewRequest,
     SOAPGenerateRequest,
     SOAPPayload,
 )
 from app.services.adapters.base import ClinicalNoteAdapter
 from app.services.adapters.factory import get_clinical_note_adapter
+from app.services.adapters.gemini_adapter import (
+    GeminiAdapterError,
+    GeminiAuthenticationError,
+    GeminiConfigurationError,
+    GeminiModelNotFoundError,
+    GeminiRateLimitError,
+    GeminiResponseParsingError,
+    GeminiServiceUnavailableError,
+    GeminiTimeoutError,
+)
 from app.services.adapters.mock_adapter import DeterministicMockSOAPAdapter
 from app.services.clinical_context import (
     ClinicalContextEncounterMismatchError,
@@ -35,7 +46,17 @@ MANDATORY_DISCLAIMER = (
 
 class SOAPNoteService:
     def __init__(self, adapter: Optional[ClinicalNoteAdapter] = None):
-        self.adapter = adapter if adapter is not None else get_clinical_note_adapter()
+        self._custom_adapter = adapter
+
+    @property
+    def adapter(self) -> ClinicalNoteAdapter:
+        if self._custom_adapter is not None:
+            return self._custom_adapter
+        return get_clinical_note_adapter()
+
+    @adapter.setter
+    def adapter(self, value: Optional[ClinicalNoteAdapter]) -> None:
+        self._custom_adapter = value
 
     def generate_draft(self, db: Session, request: SOAPGenerateRequest) -> ClinicalSOAPNote:
         # 1. Validate language code
@@ -281,6 +302,46 @@ class SOAPNoteService:
         # 3. Generate SOAP extraction via adapter
         try:
             soap_payload: SOAPPayload = self.adapter.generate_soap_note(request, context)
+        except GeminiAuthenticationError:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail="External LLM authentication failure. Please verify provider credentials with system administrator.",
+            )
+        except GeminiRateLimitError:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="External LLM rate limit exceeded. Please retry your request shortly.",
+            )
+        except GeminiServiceUnavailableError:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="External LLM service is temporarily unavailable (HTTP 503). Please retry shortly.",
+            )
+        except GeminiTimeoutError:
+            raise HTTPException(
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+                detail="External LLM generation request timed out. Please retry.",
+            )
+        except GeminiModelNotFoundError as err:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=str(err),
+            )
+        except GeminiResponseParsingError as err:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Clinical note generation produced invalid structured output: {str(err)}",
+            )
+        except GeminiConfigurationError as err:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail=str(err),
+            )
+        except GeminiAdapterError as err:
+            raise HTTPException(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                detail=f"Clinical note generation provider error: {str(err)}",
+            )
         except ValueError as err:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -396,26 +457,32 @@ class SOAPNoteService:
         limit: int = 20,
         patient_identifier: Optional[str] = None,
         status_filter: Optional[str] = None,
+        patient_id: Optional[str] = None,
     ) -> List[ClinicalSOAPNote]:
         stmt = select(ClinicalSOAPNote)
-        if patient_identifier:
-            stmt = stmt.where(ClinicalSOAPNote.patient_identifier == patient_identifier)
+        pid = patient_identifier or patient_id
+        if pid:
+            stmt = stmt.where(ClinicalSOAPNote.patient_identifier == pid)
         if status_filter:
             valid_statuses = {s.value for s in ClinicalNoteStatus}
-            if status_filter not in valid_statuses:
+            normalized_status = status_filter.lower()
+            if normalized_status not in valid_statuses:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=f"Invalid status filter '{status_filter}'. Must be one of: {', '.join(sorted(valid_statuses))}",
                 )
-            stmt = stmt.where(ClinicalSOAPNote.status == status_filter)
-        
+            stmt = stmt.where(ClinicalSOAPNote.status == normalized_status)
+
         stmt = stmt.order_by(ClinicalSOAPNote.created_at.desc()).offset(skip).limit(limit)
         return list(db.execute(stmt).scalars().all())
 
     def get_by_note_id(self, db: Session, note_id: str) -> ClinicalSOAPNote:
-        note = db.execute(
-            select(ClinicalSOAPNote).where(ClinicalSOAPNote.note_id == note_id)
-        ).scalar_one_or_none()
+        stmt = select(ClinicalSOAPNote).where(ClinicalSOAPNote.note_id == note_id)
+        note = db.execute(stmt).scalar_one_or_none()
+        if not note and str(note_id).isdigit():
+            note = db.execute(
+                select(ClinicalSOAPNote).where(ClinicalSOAPNote.id == int(note_id))
+            ).scalar_one_or_none()
         if not note:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -461,6 +528,33 @@ class SOAPNoteService:
                 detail="Action 'reviewed_with_edits' requires an 'edited_soap' payload containing the modified sections.",
             )
 
+        if not review_req.reviewing_doctor or not review_req.reviewing_doctor.strip():
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="Reviewing doctor name cannot be empty.",
+            )
+
+        # Validate that unresolved critical medication safety warnings prevent approval
+        if review_req.action == ClinicalNoteStatus.APPROVED:
+            current_safety = None
+            if note.edited_soap_data and isinstance(note.edited_soap_data, dict):
+                current_safety = note.edited_soap_data.get("medication_safety")
+            elif note.soap_data and isinstance(note.soap_data, dict):
+                current_safety = note.soap_data.get("medication_safety")
+
+            if current_safety and isinstance(current_safety, dict):
+                has_critical = current_safety.get("has_critical_contraindication") is True
+                if not has_critical:
+                    for w in current_safety.get("warnings", []):
+                        if isinstance(w, dict) and (w.get("severity") == "critical" or w.get("rule_id") == "ALLERGY-CONF-001"):
+                            has_critical = True
+                            break
+                if has_critical:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Cannot approve clinical note with unresolved critical medication safety contraindications. Amend the treatment plan to remove contraindicated medications before approval.",
+                    )
+
         note.status = review_req.action.value
         note.reviewing_doctor = review_req.reviewing_doctor.strip()
         note.reviewed_at = datetime.now()
@@ -484,7 +578,70 @@ class SOAPNoteService:
                     )
             else:
                 review_req.edited_soap.medication_safety = None
+
+            # Enforce that critical contraindications cannot be signed off even with edits if retained
+            if review_req.action == ClinicalNoteStatus.APPROVED and review_req.edited_soap.medication_safety:
+                med_safety = review_req.edited_soap.medication_safety
+                has_crit = getattr(med_safety, "has_critical_contraindication", False) or any(
+                    getattr(w, "severity", "").lower() == "critical" or getattr(w, "rule_id", "") == "ALLERGY-CONF-001"
+                    for w in getattr(med_safety, "warnings", [])
+                )
+                if has_crit:
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="Cannot sign off on clinical note with unresolved critical medication contraindications. Remove contraindicated medications from the treatment plan before sign-off.",
+                    )
+
             note.edited_soap_data = review_req.edited_soap.model_dump(mode="json")
+
+        db.commit()
+        db.refresh(note)
+        return note
+
+    def update_draft(
+        self,
+        db: Session,
+        note_id: str,
+        draft_req: NoteDraftUpdateRequest,
+    ) -> ClinicalSOAPNote:
+        note = self.get_by_note_id(db, note_id)
+
+        # Cannot edit a rejected note
+        if note.status == ClinicalNoteStatus.REJECTED.value:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Clinical note '{note_id}' was previously rejected and cannot be modified.",
+            )
+
+        # Cannot edit an already approved note as draft
+        if note.status == ClinicalNoteStatus.APPROVED.value:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Clinical note '{note_id}' has already been officially approved.",
+            )
+
+        # Re-evaluate medication safety on edited plan proposed medications
+        if note.patient_id and draft_req.edited_soap.plan.proposed_medications:
+            patient = db.execute(
+                select(Patient)
+                .where(Patient.id == note.patient_id)
+                .options(
+                    selectinload(Patient.allergies),
+                    selectinload(Patient.medications).selectinload(PatientMedication.medication),
+                )
+            ).scalar_one_or_none()
+            if patient:
+                draft_req.edited_soap.medication_safety = evaluate_soap_plan_safety(
+                    patient=patient,
+                    proposed_medications=draft_req.edited_soap.plan.proposed_medications,
+                    db=db,
+                )
+        else:
+            draft_req.edited_soap.medication_safety = None
+
+        note.edited_soap_data = draft_req.edited_soap.model_dump(mode="json")
+        if draft_req.doctor_comments:
+            note.doctor_comments = draft_req.doctor_comments
 
         db.commit()
         db.refresh(note)

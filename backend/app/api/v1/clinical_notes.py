@@ -6,6 +6,7 @@ from app.database.session import get_db
 from app.models.clinical_note import ClinicalSOAPNote
 from app.schemas.clinical_note import (
     ClinicalSOAPNoteResponse,
+    NoteDraftUpdateRequest,
     NoteReviewRequest,
     SOAPGenerateRequest,
     SOAPPayload,
@@ -16,13 +17,13 @@ router = APIRouter(prefix="/clinical-notes", tags=["Clinical SOAP Notes & Docume
 
 
 def _format_note_response(note: ClinicalSOAPNote) -> ClinicalSOAPNoteResponse:
-    soap = SOAPPayload.model_validate(note.soap_data)
+    orig_soap = SOAPPayload.model_validate(note.soap_data)
     edited_soap = SOAPPayload.model_validate(note.edited_soap_data) if note.edited_soap_data else None
-    active_safety = edited_soap.medication_safety if edited_soap is not None else soap.medication_safety
+    active_safety = edited_soap.medication_safety if edited_soap is not None else orig_soap.medication_safety
     active_metadata = (
         edited_soap.extraction_metadata
         if (edited_soap is not None and edited_soap.extraction_metadata is not None)
-        else soap.extraction_metadata
+        else orig_soap.extraction_metadata
     )
     return ClinicalSOAPNoteResponse(
         id=note.id,
@@ -34,7 +35,7 @@ def _format_note_response(note: ClinicalSOAPNote) -> ClinicalSOAPNoteResponse:
         encounter_id=note.encounter_identifier,
         language_code=note.language_code,
         consultation_text=note.consultation_text,
-        soap=soap,
+        soap=orig_soap,
         unextracted_or_missing=note.unextracted_or_missing or [],
         confidence_notes=note.confidence_notes,
         created_at=note.created_at,
@@ -42,7 +43,7 @@ def _format_note_response(note: ClinicalSOAPNote) -> ClinicalSOAPNoteResponse:
         reviewing_doctor=note.reviewing_doctor,
         doctor_comments=note.doctor_comments,
         edited_soap=edited_soap,
-        patient_context=soap.patient_context,
+        patient_context=orig_soap.patient_context,
         medication_safety=active_safety,
         extraction_metadata=active_metadata,
     )
@@ -83,6 +84,7 @@ def list_clinical_notes(
     limit: int = Query(20, ge=1, le=100, description="Max records to return (up to 100)"),
     patient_id: Optional[str] = Query(None, description="Filter by patient identifier"),
     status: Optional[str] = Query(None, description="Filter by note status (draft, reviewed_with_edits, approved, rejected)"),
+    status_filter: Optional[str] = Query(None, description="Alias for status filter"),
     db: Session = Depends(get_db),
 ):
     notes = default_soap_service.list_notes(
@@ -90,7 +92,7 @@ def list_clinical_notes(
         skip=skip,
         limit=limit,
         patient_identifier=patient_id,
-        status_filter=status,
+        status_filter=status or status_filter,
     )
     return [_format_note_response(note) for note in notes]
 
@@ -106,6 +108,25 @@ def get_clinical_note(
     db: Session = Depends(get_db),
 ):
     note = default_soap_service.get_by_note_id(db, note_id)
+    return _format_note_response(note)
+
+
+@router.patch(
+    "/{note_id}/draft",
+    response_model=ClinicalSOAPNoteResponse,
+    summary="Save draft amendments to a clinical SOAP note without approving",
+    description=(
+        "Persists clinician modifications to an unapproved clinical SOAP note draft. "
+        "Re-evaluates medication safety on the amended proposed medications and preserves "
+        "the draft status until explicit clinician approval."
+    ),
+)
+def update_clinical_note_draft(
+    note_id: str,
+    draft_req: NoteDraftUpdateRequest,
+    db: Session = Depends(get_db),
+):
+    note = default_soap_service.update_draft(db, note_id, draft_req)
     return _format_note_response(note)
 
 

@@ -18,16 +18,16 @@ from app.schemas.clinical_note import ClinicalNoteStatus, SOAPPayload
 
 def test_soap_generate_contract_aliases(client, db_session):
     """Verifies that both canonical patient_id/encounter_id and legacy aliases work identically."""
-    # Seed a patient in the isolated test database
+    # Seed patients in the isolated test database (distinct from lifespan-seeded SYN-PAT-* IDs)
     p1 = Patient(
-        patient_id="SYN-PAT-001",
+        patient_id="H1-PAT-001",
         full_name="Ramesh Kumar",
         age=45,
         gender="Male",
         is_active=True,
     )
     p2 = Patient(
-        patient_id="SYN-PAT-002",
+        patient_id="H1-PAT-002",
         full_name="Sunita Sharma",
         age=38,
         gender="Female",
@@ -41,13 +41,13 @@ def test_soap_generate_contract_aliases(client, db_session):
         "/api/v1/clinical-notes/generate",
         json={
             "consultation_text": "Patient has acute dry cough and throat irritation for 3 days.",
-            "patient_id": "SYN-PAT-001",
+            "patient_id": "H1-PAT-001",
             "language_code": "en",
         },
     )
     assert resp1.status_code == 201
     data1 = resp1.json()
-    assert data1["patient_id"] == "SYN-PAT-001"
+    assert data1["patient_id"] == "H1-PAT-001"
     assert data1["status"] == "draft"
 
     # Test with legacy aliases (patient_identifier, encounter_identifier)
@@ -55,13 +55,13 @@ def test_soap_generate_contract_aliases(client, db_session):
         "/api/v1/clinical-notes/generate",
         json={
             "consultation_text": "Patient has mild chest tightness and wheezing for 2 days.",
-            "patient_identifier": "SYN-PAT-002",
+            "patient_identifier": "H1-PAT-002",
             "language_code": "en",
         },
     )
     assert resp2.status_code == 201
     data2 = resp2.json()
-    assert data2["patient_id"] == "SYN-PAT-002"
+    assert data2["patient_id"] == "H1-PAT-002"
     assert data2["status"] == "draft"
 
 
@@ -243,6 +243,10 @@ def test_clinical_notes_listing_and_filtering(client, db_session):
 
 def test_dashboard_summary_metrics(client, db_session):
     """Tests GET /api/v1/dashboard/summary calculation and schema adherence."""
+    baseline_resp = client.get("/api/v1/dashboard/summary")
+    assert baseline_resp.status_code == 200
+    baseline = baseline_resp.json()
+
     # 1. Add Patients
     p1 = Patient(
         patient_id="SYN-PAT-D1",
@@ -341,15 +345,15 @@ def test_dashboard_summary_metrics(client, db_session):
     assert resp.status_code == 200
     data = resp.json()
 
-    assert data["total_patients"] == 1  # Only active patient p1
-    assert data["pending_clinical_note_reviews"] == 1  # cn1 is draft
-    # Active alerts: Documented severe/high allergy only (1). Active medications (1) are tracked separately.
-    assert data["active_alerts"] == 1
-    assert data["today_consultations"] == 1
-    assert data["breakdown"]["notes_draft"] == 1
-    assert data["breakdown"]["notes_approved"] == 1
-    assert data["breakdown"]["high_severity_allergies"] == 1
-    assert data["breakdown"]["active_prescriptions"] == 1
+    assert data["total_patients"] == baseline["total_patients"] + 1  # Only active patient p1
+    assert data["pending_clinical_note_reviews"] == baseline["pending_clinical_note_reviews"] + 1  # cn1 is draft
+    # Active alerts: Documented severe/high allergy only (+1). Active medications (+1) are tracked separately.
+    assert data["active_alerts"] == baseline["active_alerts"] + 1
+    assert data["today_consultations"] == baseline["today_consultations"] + 1
+    assert data["breakdown"]["notes_draft"] == baseline["breakdown"]["notes_draft"] + 1
+    assert data["breakdown"]["notes_approved"] == baseline["breakdown"]["notes_approved"] + 1
+    assert data["breakdown"]["high_severity_allergies"] == baseline["breakdown"]["high_severity_allergies"] + 1
+    assert data["breakdown"]["active_prescriptions"] == baseline["breakdown"]["active_prescriptions"] + 1
     assert "total_patients" in data["methodology"]
 
 

@@ -49,6 +49,7 @@ import { Modal } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/lib/auth";
 import { getPatientById, getPatients } from "@/lib/patient-service";
+import { checkDirectMedicationInteraction } from "@/lib/api-client";
 import {
   getSafetyAlerts,
   getSafetyMetrics,
@@ -272,7 +273,6 @@ export function MedicationSafetyPage() {
         });
         return;
       } else if (backendCheck && backendCheck.overall_status) {
-        // Backend returned response with zero findings or clean status
         const isSafe = backendCheck.overall_status === "SAFE";
         setTestResult({
           matched: !isSafe,
@@ -291,9 +291,27 @@ export function MedicationSafetyPage() {
         return;
       }
     } catch {
-      // Fall through to deterministic rules engine if patient check unlinked
+      // Fall through to direct pair DDI check or deterministic rules engine
     }
 
+    // 2. Fallback to backend direct drug-drug interaction pair check
+    try {
+      const res = await checkDirectMedicationInteraction({
+        drug_a: testDrugA,
+        drug_b: testDrugB,
+      });
+      const normalizedSev = normalizeSafetySeverity(res.severity);
+      setTestResult({
+        matched: res.matched,
+        title: res.title,
+        severity: normalizedSev,
+        rawSeverity: res.severity,
+        evidence: res.evidence,
+      });
+      return;
+    } catch {
+      // Fall through to local heuristic fallback
+    }
     const a = testDrugA.toLowerCase();
     const b = testDrugB.toLowerCase();
 
@@ -310,13 +328,6 @@ export function MedicationSafetyPage() {
         title: "Lactic Acidosis Contraindication: Withhold Metformin 48h prior to iodinated contrast",
         severity: "Critical",
         evidence: "CDSCO Guidelines & American College of Radiology (ACR)",
-      });
-    } else if ((a.includes("pantoprazole") && b.includes("rabeprazole")) || (b.includes("pantoprazole") && a.includes("rabeprazole"))) {
-      setTestResult({
-        matched: true,
-        title: "Therapeutic Duplication: Simultaneous prescription of dual proton pump inhibitors",
-        severity: "Moderate",
-        evidence: "NICE Guideline CG184",
       });
     } else {
       setTestResult({
@@ -502,7 +513,7 @@ export function MedicationSafetyPage() {
               Browse Patient Directory
             </Button>
             <Button
-              variant="danger"
+              variant="destructive"
               size="xs"
               onClick={() => handlePatientSwitch(patientsList[0]?.id || "AM-94021")}
             >

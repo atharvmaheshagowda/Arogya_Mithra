@@ -66,6 +66,13 @@ import {
 import { apiClient, type BackendDashboardMetrics } from "@/lib/api-client";
 import { addPatientRecord } from "@/lib/patient-service";
 import { cn } from "@/lib/utils";
+import {
+  getClinicalStats,
+  listClinicalSOAPNotes,
+  reviewClinicalSOAPNote,
+  createBackendPatient,
+  type ClinicalStatsResponse,
+} from "@/lib/api-client";
 
 /* ==========================================================================
    1. DASHBOARD PAGE
@@ -75,6 +82,26 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const { doctor } = useAuth();
   const { toast } = useToast();
+
+  const [liveStats, setLiveStats] = useState<ClinicalStatsResponse | null>(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [statsError, setStatsError] = useState<string | null>(null);
+
+  const fetchDashboardStats = async () => {
+    setStatsLoading(true);
+    setStatsError(null);
+    try {
+      const stats = await getClinicalStats();
+      setLiveStats(stats);
+    } catch (err: any) {
+      console.warn("Failed to fetch live clinical stats:", err);
+      setStatsError(
+        "Unable to fetch real-time clinical statistics from backend. Verify FastAPI server is running on port 8000.",
+      );
+    } finally {
+      setStatsLoading(false);
+    }
+  };
 
   // State management for interactive actions
   const [pendingApprovals, setPendingApprovals] = useState<PendingApproval[]>(
@@ -101,6 +128,37 @@ export function DashboardPage() {
     };
   }, []);
 
+  // Fetch live stats & draft notes from FastAPI backend on mount
+  useEffect(() => {
+    let isMounted = true;
+    fetchDashboardStats();
+
+    listClinicalSOAPNotes("draft")
+      .then((notes) => {
+        if (!isMounted || !notes || notes.length === 0) return;
+        const liveApprovals: PendingApproval[] = notes.map((n) => ({
+          id: n.note_id,
+          patientName: n.patient_id ? `Patient (${n.patient_id})` : "OPD Consultation",
+          mrn: n.patient_id || "AM-LIVE",
+          time: new Date(n.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          type: "AI SOAP Draft",
+          language: "Multilingual",
+          urgency: "medium",
+          summary: n.soap?.assessment?.primary_impression || "Clinical SOAP documentation pending sign-off.",
+        }));
+        setPendingApprovals((prev) => {
+          const existingIds = new Set(prev.map((p) => p.id));
+          const newUnique = liveApprovals.filter((a) => !existingIds.has(a.id));
+          return [...newUnique, ...prev];
+        });
+      })
+      .catch(() => {});
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   // Modal states
   const [isAddPatientOpen, setIsAddPatientOpen] = useState(false);
   const [isSubmittingPatient, setIsSubmittingPatient] = useState(false);
@@ -118,8 +176,19 @@ export function DashboardPage() {
   });
 
   // Handle Signing a Pending Clinical Note
-  const handleSignNote = (approvalId: string, patientName: string) => {
+  const handleSignNote = async (approvalId: string, patientName: string) => {
     setPendingApprovals((prev) => prev.filter((item) => item.id !== approvalId));
+
+    if (approvalId.startsWith("note-")) {
+      try {
+        await reviewClinicalSOAPNote(approvalId, {
+          reviewing_doctor: doctor?.name || "Dr. Rajesh",
+          action: "approved",
+        });
+      } catch (err) {
+        console.warn("Backend note review persistence fallback:", err);
+      }
+    }
 
     // Update corresponding activity status if exists
     setRecentActivity((prev) =>
@@ -284,42 +353,65 @@ export function DashboardPage() {
       {/* ====================================================================
           1. TOP SECTION — GREETING & START CONSULTATION
           ==================================================================== */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-6 shadow-xs sm:flex-row sm:items-center">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-eyebrow">Clinical Copilot Active</span>
-            <Badge variant="teal" size="sm" dot pulse>
-              Live OPD Session • Room 04
-            </Badge>
-            <span className="hidden text-xs text-muted-foreground sm:inline">•</span>
-            <span className="text-xs text-muted-foreground">
-              {doctor?.clinic || "Apollo Hospitals, Bengaluru"} • General Medicine
-            </span>
+      <div className="flex flex-col justify-between gap-6 rounded-3xl border border-border/80 bg-card p-6 sm:p-8 shadow-sm xl:flex-row xl:items-center">
+        <div className="flex items-start sm:items-center gap-4">
+          <div className="relative size-16 sm:size-20 shrink-0 overflow-hidden rounded-2xl border-2 border-accent/30 shadow-md bg-muted">
+            <img
+              src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=400&q=80"
+              alt="Dr. Maya Shah"
+              className="size-full object-cover"
+            />
+            <div className="absolute bottom-0 inset-x-0 bg-accent text-[8.5px] font-bold text-white text-center py-0.5 tracking-wider uppercase">
+              MD
+            </div>
           </div>
-          <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Good morning, Doctor.
-          </h1>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            Here is your clinical activity overview. 28 consultations scheduled across Kannada, Hindi, and English.
-          </p>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <span className="text-eyebrow">Clinical Copilot Active</span>
+              <Badge variant="teal" size="sm" dot pulse>
+                Live OPD Session • Room 04
+              </Badge>
+              <span className="hidden text-xs text-muted-foreground sm:inline">•</span>
+              <span className="text-xs sm:text-sm font-medium text-muted-foreground">
+                {doctor?.clinic || "Apollo Hospitals, Bengaluru"} • General Medicine
+              </span>
+            </div>
+            <h1 className="font-display text-2xl sm:text-4xl font-semibold tracking-tight text-foreground">
+              Good morning, {doctor?.name || "Dr. Maya Shah"}.
+            </h1>
+            <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground max-w-2xl">
+              Here is your clinical activity overview. 28 consultations scheduled across Kannada, Hindi, and English.
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           <Button
             variant="outline"
-            size="md"
+            size="lg"
+            onClick={fetchDashboardStats}
+            leftIcon={<RefreshCw className={cn("size-4", statsLoading && "animate-spin")} />}
+            className="rounded-full px-5 font-semibold"
+            disabled={statsLoading}
+          >
+            {statsLoading ? "Refreshing..." : "Refresh Stats"}
+          </Button>
+          <Button
+            variant="outline"
+            size="lg"
             onClick={() => setIsAddPatientOpen(true)}
             leftIcon={<Plus className="size-4" />}
+            className="rounded-full px-5 font-semibold"
           >
             Add Patient
           </Button>
           <Button
             variant="teal"
-            size="md"
+            size="lg"
             onClick={() => navigate("/app/consultations")}
             leftIcon={<Mic className="size-4" />}
             rightIcon={<ArrowRight className="size-4" />}
-            className="shadow-sm font-semibold"
+            className="rounded-full px-6 shadow-md shadow-accent/20 font-semibold"
           >
             Start Consultation
           </Button>
@@ -329,89 +421,122 @@ export function DashboardPage() {
       {/* ====================================================================
           2. QUICK ACTIONS BAR
           ==================================================================== */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
         <button
           type="button"
           onClick={() => setIsAddPatientOpen(true)}
-          className="group flex items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-xs"
+          className="group flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-md"
         >
-          <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 group-hover:bg-teal-500 group-hover:text-white transition-colors">
-            <Plus className="size-4.5" />
+          <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 group-hover:bg-teal-500 group-hover:text-white transition-all duration-300">
+            <Plus className="size-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-foreground group-hover:text-accent transition-colors">
+            <div className="text-sm font-bold text-foreground group-hover:text-accent transition-colors">
               Add Patient
             </div>
-            <div className="text-[11px] text-muted-foreground">Enroll to OPD queue</div>
+            <div className="text-xs text-muted-foreground">Enroll to OPD queue</div>
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => navigate("/app/consultations")}
-          className="group flex items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-xs"
+          className="group flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-md"
         >
-          <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent/10 text-accent group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
-            <Mic className="size-4.5" />
+          <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent group-hover:bg-accent group-hover:text-white transition-all duration-300">
+            <Mic className="size-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-foreground group-hover:text-accent transition-colors">
+            <div className="text-sm font-bold text-foreground group-hover:text-accent transition-colors">
               Start Consultation
             </div>
-            <div className="text-[11px] text-muted-foreground">LISTEN ambient scribe</div>
+            <div className="text-xs text-muted-foreground">LISTEN ambient scribe</div>
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => navigate("/app/reports")}
-          className="group flex items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-xs"
+          className="group flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-md"
         >
-          <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition-colors">
-            <Upload className="size-4.5" />
+          <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300">
+            <Upload className="size-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-foreground group-hover:text-accent transition-colors">
-              Upload Medical Report
+            <div className="text-sm font-bold text-foreground group-hover:text-accent transition-colors">
+              Upload Report
             </div>
-            <div className="text-[11px] text-muted-foreground">READ diagnostic OCR</div>
+            <div className="text-xs text-muted-foreground">READ diagnostic OCR</div>
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => navigate("/app/safety")}
-          className="group flex items-center gap-3 rounded-xl border border-border bg-card p-3 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-xs"
+          className="group flex items-center gap-3.5 rounded-2xl border border-border/80 bg-card p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-md"
         >
-          <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 group-hover:bg-amber-600 group-hover:text-white transition-colors">
-            <ShieldAlert className="size-4.5" />
+          <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 group-hover:bg-amber-600 group-hover:text-white transition-all duration-300">
+            <ShieldAlert className="size-5" />
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-semibold text-foreground group-hover:text-accent transition-colors">
-              View Safety Alerts
+            <div className="text-sm font-bold text-foreground group-hover:text-accent transition-colors">
+              Safety Alerts
             </div>
-            <div className="text-[11px] text-muted-foreground">SAFEGUARD drug rules</div>
+            <div className="text-xs text-muted-foreground">SAFEGUARD drug rules</div>
           </div>
         </button>
       </div>
 
       {/* ====================================================================
-          3. STATISTICS (5 CARDS)
+          3. STATISTICS (5 CARDS) — WITH LOADING, ERROR, SUCCESS & EMPTY STATES
           ==================================================================== */}
+      {statsError && (
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-xs text-destructive flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="size-4 shrink-0 text-destructive" />
+            <span className="font-medium">{statsError}</span>
+          </div>
+          <Button
+            variant="outline"
+            size="xs"
+            onClick={fetchDashboardStats}
+            leftIcon={<RefreshCw className="size-3" />}
+          >
+            Retry Connection
+          </Button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {/* 1. Total Patients */}
         <MetricCard
           label="Registered Patients"
-          value={backendMetrics ? backendMetrics.total_patients.toString() : mockDashboardData.stats.totalPatients.value}
+          value={
+            backendMetrics
+              ? backendMetrics.total_patients.toString()
+              : statsLoading
+                ? "..."
+                : liveStats
+                  ? liveStats.total_patients.toString()
+                  : mockDashboardData.stats.totalPatients.value
+          }
           subtitle={backendMetrics ? "Active in SQLite registry" : mockDashboardData.stats.totalPatients.change}
           icon={Users}
           trend={{ value: backendMetrics ? "FastAPI Live" : "+14 this wk", isPositive: true }}
         />
 
-        {/* 2. Today's Consultations */}
+        {/* 2. Total Consultations / Encounters */}
         <MetricCard
           label="Today's Consultations"
-          value={backendMetrics ? backendMetrics.today_consultations.toString() : mockDashboardData.stats.todayConsultations.value}
+          value={
+            backendMetrics
+              ? backendMetrics.today_consultations.toString()
+              : statsLoading
+                ? "..."
+                : liveStats
+                  ? liveStats.total_encounters.toString()
+                  : mockDashboardData.stats.todayConsultations.value
+          }
           subtitle={backendMetrics ? "Logged in today's encounters" : mockDashboardData.stats.todayConsultations.change}
           icon={HeartPulse}
           badge={<Badge variant="teal" size="sm" dot>Live OPD</Badge>}
@@ -420,7 +545,13 @@ export function DashboardPage() {
         {/* 3. Pending Clinical Notes */}
         <MetricCard
           label="Pending Review Notes"
-          value={backendMetrics ? backendMetrics.pending_clinical_note_reviews.toString() : pendingApprovals.length.toString()}
+          value={
+            backendMetrics
+              ? backendMetrics.pending_clinical_note_reviews.toString()
+              : liveStats
+                ? liveStats.pending_notes.toString()
+                : pendingApprovals.length.toString()
+          }
           subtitle="Awaiting doctor signature"
           icon={FileText}
           badge={
@@ -428,27 +559,35 @@ export function DashboardPage() {
               variant={(backendMetrics ? backendMetrics.pending_clinical_note_reviews : pendingApprovals.length) > 0 ? "warning" : "success"}
               size="sm"
             >
-              {(backendMetrics ? backendMetrics.pending_clinical_note_reviews : pendingApprovals.length) > 0 ? `${backendMetrics ? backendMetrics.pending_clinical_note_reviews : pendingApprovals.length} Pending` : "All Signed"}
+              {(backendMetrics ? backendMetrics.pending_clinical_note_reviews : pendingApprovals.length) > 0
+                ? `${backendMetrics ? backendMetrics.pending_clinical_note_reviews : pendingApprovals.length} Pending`
+                : "All Signed"}
             </Badge>
           }
         />
 
-        {/* 4. Reports Processed */}
+        {/* 4. Approved & Signed Notes */}
         <MetricCard
-          label={mockDashboardData.stats.reportsProcessed.label}
-          value={mockDashboardData.stats.reportsProcessed.value}
-          subtitle={mockDashboardData.stats.reportsProcessed.change}
+          label="Approved Clinical Notes"
+          value={
+            statsLoading
+              ? "..."
+              : liveStats
+                ? liveStats.approved_notes.toString()
+                : "0"
+          }
+          subtitle="Committed to hospital EHR"
           icon={FileCheck2}
-          trend={{ value: "98.6% OCR", isPositive: true }}
+          badge={<Badge variant="success" size="sm">Verified</Badge>}
         />
 
-        {/* 5. Medication Safety Alerts */}
+        {/* 5. Medication Safety Rules */}
         <MetricCard
           label="Active Safety Alerts"
           value={backendMetrics ? backendMetrics.active_alerts.toString() : mockDashboardData.stats.safetyAlerts.value}
           subtitle={backendMetrics ? "High/severe allergies flagged" : mockDashboardData.stats.safetyAlerts.change}
           icon={ShieldAlert}
-          badge={<Badge variant="danger" size="sm">SafeGuarded</Badge>}
+          badge={<Badge variant="danger" size="sm">Formulary</Badge>}
         />
       </div>
 
@@ -457,7 +596,7 @@ export function DashboardPage() {
              Left: Consultation Activity Chart + Weekly Patient Statistics
              Right: Pending Approvals + Safety Alert Summary
           ==================================================================== */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* LEFT COLUMN: CHARTS & ANALYTICS */}
         <div className="space-y-6 lg:col-span-7 xl:col-span-8">
           {/* Card A: Consultation Activity Chart (Hourly) */}
@@ -684,6 +823,207 @@ export function DashboardPage() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Card E: OPD Queue & Real-Time Patient Triage */}
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <CardTitle className="text-lg">OPD Queue & Active Triage</CardTitle>
+                    <Badge variant="teal" size="sm" dot>Room 04 • Live</Badge>
+                  </div>
+                  <CardDescription className="mt-1">
+                    Real-time outpatient queue, active consultation status & intake triage.
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" size="sm">
+                    18 Done • 3 Waiting
+                  </Badge>
+                </div>
+              </div>
+            </CardHeader>
+
+            <CardContent className="space-y-4">
+              {/* Active In-Consultation Patient Banner */}
+              <div className="rounded-xl border border-teal-500/30 bg-teal-500/5 p-3.5 transition-all">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="relative size-10 shrink-0 overflow-hidden rounded-full border border-teal-500/40 bg-teal-500/10 grid place-items-center">
+                      <Mic className="size-5 text-teal-600 dark:text-teal-400 animate-pulse" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-sm text-foreground">
+                          Rajesh Kumar
+                        </span>
+                        <Badge variant="teal" size="sm">Token #18</Badge>
+                        <span className="text-xs text-muted-foreground font-mono">AM-94021</span>
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                        <span>54y Male</span>
+                        <span>•</span>
+                        <span className="text-teal-700 dark:text-teal-300 font-medium">In Consultation (7m 14s)</span>
+                        <span>•</span>
+                        <span className="text-xs">LISTEN Ambient Scribe (Kannada/English)</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 self-end sm:self-center">
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => navigate("/app/patients/AM-94021")}
+                      leftIcon={<Eye className="size-3" />}
+                    >
+                      EHR
+                    </Button>
+                    <Button
+                      variant="teal"
+                      size="xs"
+                      onClick={() => navigate("/app/consultations")}
+                      leftIcon={<Mic className="size-3" />}
+                    >
+                      Resume Scribe
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Waiting Room Triage Queue */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-foreground px-1">
+                  <span className="flex items-center gap-1.5">
+                    <Clock className="size-3.5 text-muted-foreground" />
+                    Next in Waiting Room (3 Patients)
+                  </span>
+                  <span className="text-muted-foreground font-normal">Est. avg wait: ~11 min</span>
+                </div>
+
+                <div className="divide-y divide-border/50 rounded-xl border border-border bg-card">
+                  {/* Queue Item 1 */}
+                  <div className="flex items-center justify-between p-3 transition-colors hover:bg-muted/30">
+                    <div className="flex items-center gap-3">
+                      <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-xs font-bold text-foreground">
+                        #19
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h5 className="text-xs font-semibold text-foreground">Lakshmi Gowda</h5>
+                          <span className="text-[11px] text-muted-foreground font-mono">AM-93112</span>
+                          <Badge variant="navy" size="sm">Routine</Badge>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground">
+                          48y F • Hypothyroidism & HTN Review • Waiting 14m
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => {
+                        toast({
+                          title: "Patient Called to Room 04",
+                          description: "Calling Token #19 (Lakshmi Gowda) into consultation.",
+                        });
+                        navigate("/app/consultations");
+                      }}
+                      rightIcon={<ArrowRight className="size-3" />}
+                      className="text-xs text-accent font-semibold"
+                    >
+                      Call Next
+                    </Button>
+                  </div>
+
+                  {/* Queue Item 2 */}
+                  <div className="flex items-center justify-between p-3 transition-colors hover:bg-muted/30">
+                    <div className="flex items-center gap-3">
+                      <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-destructive/10 text-xs font-bold text-destructive">
+                        #20
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h5 className="text-xs font-semibold text-foreground">Mohammad Farooq</h5>
+                          <span className="text-[11px] text-muted-foreground font-mono">AM-91048</span>
+                          <Badge variant="danger" size="sm">Priority</Badge>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground">
+                          62y M • CAD / Exertional Dyspnea • Waiting 9m
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => {
+                        toast({
+                          title: "Priority Patient Called",
+                          description: "Calling Token #20 (Mohammad Farooq) into consultation.",
+                        });
+                        navigate("/app/consultations");
+                      }}
+                      rightIcon={<ArrowRight className="size-3" />}
+                      className="text-xs text-accent font-semibold"
+                    >
+                      Call Next
+                    </Button>
+                  </div>
+
+                  {/* Queue Item 3 */}
+                  <div className="flex items-center justify-between p-3 transition-colors hover:bg-muted/30">
+                    <div className="flex items-center gap-3">
+                      <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-muted text-xs font-bold text-foreground">
+                        #21
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h5 className="text-xs font-semibold text-foreground">Ananya Sharma</h5>
+                          <span className="text-[11px] text-muted-foreground font-mono">AM-89412</span>
+                          <Badge variant="outline" size="sm">Scheduled</Badge>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground">
+                          29y F • Migraine with Aura Follow-up • Waiting 4m
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={() => {
+                        toast({
+                          title: "Patient Called to Room 04",
+                          description: "Calling Token #21 (Ananya Sharma) into consultation.",
+                        });
+                        navigate("/app/consultations");
+                      }}
+                      rightIcon={<ArrowRight className="size-3" />}
+                      className="text-xs text-accent font-semibold"
+                    >
+                      Call Next
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Quick Actions & Link */}
+              <div className="flex items-center justify-between pt-1 border-t border-border/40 text-xs">
+                <span className="text-muted-foreground text-[11px]">
+                  OPD Intake active until 02:00 PM
+                </span>
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => navigate("/app/patients")}
+                  rightIcon={<ArrowRight className="size-3" />}
+                  className="text-xs font-semibold text-accent"
+                >
+                  Manage OPD Queue & Registry
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* RIGHT COLUMN: PENDING APPROVALS & SAFETY ALERTS */}
@@ -719,7 +1059,7 @@ export function DashboardPage() {
                   </p>
                 </div>
               ) : (
-                pendingApprovals.map((approval) => (
+                pendingApprovals.slice(0, 3).map((approval) => (
                   <div
                     key={approval.id}
                     className="group rounded-xl border border-border bg-card p-3.5 transition-all duration-150 hover:border-accent/40 hover:shadow-xs"
@@ -734,10 +1074,10 @@ export function DashboardPage() {
                             {approval.mrn}
                           </span>
                         </div>
-                        <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                          <span>{approval.type}</span>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                          <span className="whitespace-nowrap font-medium text-foreground/80">{approval.type}</span>
                           <span>•</span>
-                          <span>{approval.time}</span>
+                          <span className="whitespace-nowrap">{approval.time}</span>
                         </div>
                       </div>
 
@@ -773,6 +1113,20 @@ export function DashboardPage() {
                     </div>
                   </div>
                 ))
+              )}
+
+              {pendingApprovals.length > 3 && (
+                <div className="pt-1 text-center">
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => navigate("/app/consultations")}
+                    rightIcon={<ArrowRight className="size-3" />}
+                    className="text-xs text-accent font-semibold"
+                  >
+                    View All {pendingApprovals.length} Pending Notes
+                  </Button>
+                </div>
               )}
 
               <p className="text-[11px] leading-relaxed text-muted-foreground text-center pt-1">
@@ -870,7 +1224,7 @@ export function DashboardPage() {
       {/* ====================================================================
           5. RECENT ACTIVITY TABLE
           ==================================================================== */}
-      <Card>
+      <Card className="overflow-hidden">
         <CardHeader className="pb-3">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div>
@@ -932,23 +1286,23 @@ export function DashboardPage() {
         </CardHeader>
 
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-border bg-muted/30 text-xs font-semibold text-muted-foreground">
+          <div className="overflow-x-auto clinical-scrollbar">
+            <table className="w-full text-left text-sm border-collapse">
+              <thead className="border-b border-border/80 bg-muted/40 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 <tr>
-                  <th className="px-6 py-3">Patient</th>
-                  <th className="px-4 py-3">Patient ID</th>
-                  <th className="px-4 py-3">Consultation Date</th>
-                  <th className="px-4 py-3">Language</th>
-                  <th className="px-4 py-3">Diagnosis / Complaint</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-6 py-3 text-right">Action</th>
+                  <th className="px-6 py-4">Patient</th>
+                  <th className="px-4 py-4">Patient ID</th>
+                  <th className="px-4 py-4">Encounter Time</th>
+                  <th className="px-4 py-4">Language</th>
+                  <th className="px-4 py-4">Chief Complaint / Diagnosis</th>
+                  <th className="px-4 py-4">Oversight Status</th>
+                  <th className="px-6 py-4 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody className="divide-y divide-border/70">
                 {filteredActivity.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-6 py-8 text-center text-muted-foreground">
+                    <td colSpan={7} className="px-6 py-10 text-center text-muted-foreground">
                       No clinical consultations match your filter.
                     </td>
                   </tr>
@@ -956,16 +1310,28 @@ export function DashboardPage() {
                   filteredActivity.map((item) => (
                     <tr
                       key={item.id}
-                      className="group transition-colors hover:bg-muted/30"
+                      className="group transition-colors hover:bg-muted/40"
                     >
                       {/* Patient */}
-                      <td className="px-6 py-3.5">
+                      <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="grid size-8 shrink-0 place-items-center rounded-full bg-accent/15 text-xs font-bold text-accent">
-                            {item.initials}
+                          <div className="relative size-9 shrink-0 overflow-hidden rounded-xl border border-border/80 shadow-xs bg-muted">
+                            {item.avatar ? (
+                              <img
+                                src={item.avatar}
+                                alt={item.patientName}
+                                className="size-full object-cover"
+                                onError={(e) => {
+                                  (e.target as HTMLElement).style.display = "none";
+                                }}
+                              />
+                            ) : null}
+                            <div className="absolute inset-0 grid place-items-center bg-accent/15 text-xs font-bold text-accent -z-10">
+                              {item.initials}
+                            </div>
                           </div>
                           <div>
-                            <span className="font-medium text-foreground block">
+                            <span className="font-semibold text-foreground text-sm block">
                               {item.patientName}
                             </span>
                           </div>
@@ -973,31 +1339,31 @@ export function DashboardPage() {
                       </td>
 
                       {/* MRN */}
-                      <td className="px-4 py-3.5">
-                        <span className="font-mono text-xs text-muted-foreground">
+                      <td className="px-4 py-4">
+                        <span className="font-mono text-xs font-medium text-muted-foreground">
                           {item.mrn}
                         </span>
                       </td>
 
                       {/* Consultation Date */}
-                      <td className="px-4 py-3.5 text-xs text-muted-foreground">
+                      <td className="px-4 py-4 text-xs font-medium text-muted-foreground">
                         {item.dateTime}
                       </td>
 
                       {/* Language */}
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-4">
                         <Badge variant="outline" size="sm">
                           {item.language}
                         </Badge>
                       </td>
 
                       {/* Diagnosis */}
-                      <td className="px-4 py-3.5 text-xs text-foreground max-w-xs truncate">
+                      <td className="px-4 py-4 text-xs sm:text-sm font-medium text-foreground max-w-xs truncate">
                         {item.diagnosis}
                       </td>
 
                       {/* Status */}
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-4">
                         <Badge
                           variant={
                             item.statusVariant === "warning"
@@ -1015,9 +1381,9 @@ export function DashboardPage() {
                       </td>
 
                       {/* Action */}
-                      <td className="px-6 py-3.5 text-right">
+                      <td className="px-6 py-4 text-right">
                         <Button
-                          variant="ghost"
+                          variant={item.status === "Pending Doctor Sign-off" ? "teal" : "ghost"}
                           size="xs"
                           onClick={() => {
                             if (item.status === "Pending Doctor Sign-off") {
@@ -1036,6 +1402,7 @@ export function DashboardPage() {
                             }
                           }}
                           rightIcon={<ArrowRight className="size-3" />}
+                          className="font-semibold"
                         >
                           {item.status === "Pending Doctor Sign-off"
                             ? "Sign Note"
@@ -1084,9 +1451,21 @@ export function DashboardPage() {
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="grid size-9 place-items-center rounded-full bg-accent/10 font-bold text-xs text-accent">
-                      {pat.initials}
+                  <div className="flex items-center gap-3">
+                    <div className="relative size-10 shrink-0 overflow-hidden rounded-full border border-border/80 shadow-xs bg-muted">
+                      {pat.avatar ? (
+                        <img
+                          src={pat.avatar}
+                          alt={pat.name}
+                          className="size-full object-cover"
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = "none";
+                          }}
+                        />
+                      ) : null}
+                      <div className="absolute inset-0 grid place-items-center bg-accent/15 font-bold text-xs text-accent -z-10">
+                        {pat.initials}
+                      </div>
                     </div>
                     <div>
                       <h4 className="font-semibold text-sm text-foreground group-hover:text-accent transition-colors">

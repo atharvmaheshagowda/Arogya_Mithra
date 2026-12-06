@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import {
   Activity,
   AlertCircle,
@@ -44,10 +45,25 @@ export function CoreCapabilitiesSection() {
         {/* ====================================================================
             MODULE 1: LISTEN — Multilingual Clinical Scribe
            ==================================================================== */}
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="grid gap-12 lg:grid-cols-12 lg:items-center"
+        >
           <div className="space-y-6 lg:col-span-5">
-            <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-accent/10 text-accent dark:bg-accent/20">
-              <Mic className="size-7" />
+            <div className="flex items-center gap-3">
+              <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-accent/10 text-accent dark:bg-accent/20 shrink-0">
+                <Mic className="size-7" />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-border/80 shadow-xs size-14 shrink-0">
+                <img
+                  src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=240&q=80"
+                  alt="Doctor patient outpatient consultation"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -83,7 +99,7 @@ export function CoreCapabilitiesSection() {
 
           {/* Interactive Scribe UI Showcase */}
           <div className="lg:col-span-7">
-            <Card className="overflow-hidden border-border/80 bg-card shadow-xl">
+            <Card className="overflow-hidden glass-morph-card shadow-2xl border border-white/60 dark:border-white/15">
               <div className="flex items-center justify-between border-b border-border bg-muted/30 px-5 py-3">
                 <div className="flex items-center gap-2">
                   <span className="size-2.5 rounded-full bg-accent animate-pulse" />
@@ -178,15 +194,21 @@ export function CoreCapabilitiesSection() {
               </div>
             </Card>
           </div>
-        </div>
+        </motion.div>
 
         {/* ====================================================================
             MODULE 2: READ — Medical Report Intelligence
            ==================================================================== */}
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="grid gap-12 lg:grid-cols-12 lg:items-center"
+        >
           {/* Interactive OCR & Report Visualizer */}
           <div className="order-2 lg:order-1 lg:col-span-7">
-            <Card className="overflow-hidden border-border/80 bg-card shadow-xl">
+            <Card className="overflow-hidden glass-morph-card shadow-2xl border border-white/60 dark:border-white/15">
               <div className="flex items-center justify-between border-b border-border bg-muted/30 px-5 py-3">
                 <div className="flex items-center gap-2">
                   <ScanLine className="size-4 text-accent" />
@@ -261,8 +283,17 @@ export function CoreCapabilitiesSection() {
           </div>
 
           <div className="order-1 lg:order-2 space-y-6 lg:col-span-5">
-            <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:bg-primary/20 dark:text-teal-400">
-              <FileSearch className="size-7" />
+            <div className="flex items-center gap-3">
+              <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary dark:bg-primary/20 dark:text-teal-400 shrink-0">
+                <FileSearch className="size-7" />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-border/80 shadow-xs size-14 shrink-0">
+                <img
+                  src="https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=240&q=80"
+                  alt="Medical laboratory reports and pathology diagnostics"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -297,15 +328,30 @@ export function CoreCapabilitiesSection() {
               </li>
             </ul>
           </div>
-        </div>
+        </motion.div>
 
         {/* ====================================================================
             MODULE 3: CONNECT — Patient Context Engine
            ==================================================================== */}
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="grid gap-12 lg:grid-cols-12 lg:items-center"
+        >
           <div className="space-y-6 lg:col-span-5">
-            <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-accent/10 text-accent dark:bg-accent/20">
-              <Network className="size-7" />
+            <div className="flex items-center gap-3">
+              <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-accent/10 text-accent dark:bg-accent/20 shrink-0">
+                <Network className="size-7" />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-border/80 shadow-xs size-14 shrink-0">
+                <img
+                  src="https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=240&q=80"
+                  alt="Doctor reviewing connected digital patient health records"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -341,7 +387,7 @@ export function CoreCapabilitiesSection() {
 
           {/* Interactive Timeline Preview */}
           <div className="lg:col-span-7">
-            <Card className="overflow-hidden border-border/80 bg-card shadow-xl p-6 space-y-4">
+            <Card className="overflow-hidden glass-morph-card shadow-2xl border border-white/60 dark:border-white/15 p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-border/80 pb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-foreground">
                   Longitudinal Patient Timeline
@@ -401,15 +447,21 @@ export function CoreCapabilitiesSection() {
               </div>
             </Card>
           </div>
-        </div>
+        </motion.div>
 
         {/* ====================================================================
             MODULE 4: SAFEGUARD — Medication Safety Engine
            ==================================================================== */}
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+        <motion.div
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+          className="grid gap-12 lg:grid-cols-12 lg:items-center"
+        >
           {/* Interactive Safeguard Preview */}
           <div className="order-2 lg:order-1 lg:col-span-7">
-            <Card className="overflow-hidden border-border/80 bg-card shadow-xl p-6 space-y-4">
+            <Card className="overflow-hidden glass-morph-card shadow-2xl border border-white/60 dark:border-white/15 p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-border/80 pb-3">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="size-4 text-success" />
@@ -468,8 +520,17 @@ export function CoreCapabilitiesSection() {
           </div>
 
           <div className="order-1 lg:order-2 space-y-6 lg:col-span-5">
-            <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive dark:bg-destructive/20">
-              <ShieldAlert className="size-7" />
+            <div className="flex items-center gap-3">
+              <div className="inline-flex size-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive dark:bg-destructive/20 shrink-0">
+                <ShieldAlert className="size-7" />
+              </div>
+              <div className="overflow-hidden rounded-2xl border border-border/80 shadow-xs size-14 shrink-0">
+                <img
+                  src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=240&q=80"
+                  alt="Pharmacological medication safety verification"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             </div>
 
             <div className="space-y-2">
@@ -504,7 +565,7 @@ export function CoreCapabilitiesSection() {
               </li>
             </ul>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
